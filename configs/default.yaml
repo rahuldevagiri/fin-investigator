@@ -1,0 +1,101 @@
+# =====================================================================
+# fin-investigator: central configuration.
+# Every tunable number lives here (no magic numbers in code).
+# Paths are relative to the project root.
+# Sections marked (Px) are first used in that phase and may be refined there.
+# =====================================================================
+
+project:
+  name: fin-investigator
+  seed: 42                      # one seed for every random step (splits, training, sampling)
+
+paths:
+  raw_dir: data/raw             # downloaded EDGAR files (gitignored)
+  processed_dir: data/processed # parsed text, SQLite, indexes (gitignored)
+  manifest: data/manifest.csv   # committed: URL + date + SHA-256 per file
+  db: data/processed/fin.sqlite
+  index_dir: data/processed/index
+  models_dir: models            # fine-tuned models (gitignored)
+  results_dir: results          # committed: CSVs, plots, run logs
+  logs_dir: logs                # gitignored
+
+logging:
+  level: INFO
+  file_name: app.log
+  format: "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
+
+# ---------------------------------------------------------------- (P1)
+edgar:
+  user_agent_env: EDGAR_USER_AGENT   # read from .env, never hard-coded
+  max_requests_per_second: 5         # SEC limit is 10/s; we stay well below it
+  timeout_seconds: 30
+  base_archive_url: https://www.sec.gov/Archives/edgar/data
+  submissions_url: https://data.sec.gov/submissions/CIK{cik}.json
+  companyfacts_url: https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json
+
+companies:
+  - name: Apple Inc.
+    ticker: AAPL
+    cik: "0000320193"
+    fiscal_year_end_rule: "last Saturday of September"
+  - name: Microsoft Corporation
+    ticker: MSFT
+    cik: "0000789019"
+    fiscal_year_end_rule: "June 30"
+  - name: NVIDIA Corporation
+    ticker: NVDA
+    cik: "0001045810"
+    fiscal_year_end_rule: "last Sunday of January"
+
+fiscal_years: [2022, 2023, 2024]
+
+# ---------------------------------------------------------------- (P2)
+chunking:
+  chunk_size_tokens: 512
+  chunk_overlap_tokens: 64
+
+dedup:
+  shingle_size_words: 5
+  minhash_num_perm: 128
+  lsh_bands: 16                 # 16 bands x 8 rows: candidate threshold ~ (1/16)^(1/8) = 0.71
+  jaccard_threshold: 0.8        # confirmed near-duplicate if estimated Jaccard >= this
+
+classification:
+  test_size: 0.2
+  max_features: 20000
+
+# ---------------------------------------------------------------- (P3)
+retrieval:
+  top_k: 10
+  bm25:
+    k1: 1.5
+    b: 0.75
+  dense:
+    model_name: BAAI/bge-small-en-v1.5
+    alt_model_name: sentence-transformers/all-MiniLM-L6-v2
+    batch_size: 32
+    index_type: flat            # flat (exact) | hnsw (approximate)
+    hnsw_m: 32
+    hnsw_ef_search: 64
+  rrf_k: 60
+
+# ---------------------------------------------------------------- (P6)
+nlu:
+  intent_model_base: distilbert-base-uncased
+  intent_labels: [exact, semantic, temporal, relational, multi_hop, unanswerable]
+  nli_model: cross-encoder/nli-deberta-v3-small
+  overlap_similarity_threshold: 0.85
+
+# ---------------------------------------------------------------- (P8)
+llm:
+  provider: ollama              # ollama | openai_compatible | none (extractive only)
+  ollama_base_url: http://localhost:11434
+  model: qwen2.5:3b-instruct
+  temperature: 0.0
+  max_tokens: 512
+  timeout_seconds: 120
+
+verification:
+  numeric_rel_tolerance: 0.005  # 0.5% to absorb rounding (e.g. 383,285 vs 383.3 bn)
+  nli_entail_threshold: 0.5
+  max_retries: 2

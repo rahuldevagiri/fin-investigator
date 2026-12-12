@@ -1,0 +1,68 @@
+# fin-investigator: Financial Multi-Document Investigation System
+
+An NLP application that investigates SEC EDGAR filings (10-K, 10-Q, 8-K earnings releases, XBRL
+facts) of **Apple, Microsoft and NVIDIA (FY2022-FY2024)**. It connects information across
+documents, routes each query to the best retrieval strategy, answers multi-step questions,
+separates genuine contradictions from period/scope/terminology differences, and verifies its
+own answers against the evidence before showing them.
+
+> Status: **Phase 0 (setup)**. Sections marked *TODO* are filled in by later phases.
+
+## Requirement mapping (exam brief, Section 4)
+
+| Req. | What the brief asks | Where it lives |
+|---|---|---|
+| A | Doc processing: >=3 formats, classification, dedup, NER/relations, metadata, incremental indexing | `src/ingest/`, `src/storage/` *(P2)* |
+| B | Adaptive retrieval: lexical + semantic + graph, router, temporal, BM25 from scratch | `src/retrieval/` *(P3, P6)* |
+| C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/`, `notebooks/` *(P6)* |
+| D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py` *(P7)* |
+| E | Contradiction & evidence intelligence | `src/reasoning/contradictions.py` *(P7)* |
+| F | Self-evaluating generation + independent verifier evaluation | `src/verification/` *(P8)* |
+| G | Resource-constrained optimisation experiments | `experiments/`, `results/` *(P9)* |
+| Eval | >=50 verified queries, metrics, baselines, ablation, failure analysis | `eval/`, `results/` *(P5, P9)* |
+
+## Setup (Windows 11, PowerShell)
+
+Requirements: Python 3.11, Git, and optionally [Ollama](https://ollama.com) for answer generation
+(the app also works without an LLM, in extractive mode).
+
+```powershell
+git clone <this repo URL>
+cd fin-investigator
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+Copy-Item .env.example .env      # then edit .env: set EDGAR_USER_AGENT to "Your Name your@email"
+ollama pull qwen2.5:3b-instruct  # optional
+python -m scripts.check_env      # should end with "all checks passed"
+```
+
+## Run
+
+*TODO (P1-P4)*: download data, build the index, start the app.
+
+## Reproduce the evaluation
+
+*TODO (P9)*: `python -m eval.run_all --config configs/default.yaml`
+
+## Repository layout
+
+```
+configs/      all settings (default.yaml)
+data/         DATASET_CARD.md, manifest.csv (raw/ and processed/ are rebuilt by scripts)
+scripts/      data download, index build, environment check
+src/          ingest, retrieval, nlu, reasoning, verification, llm, storage, utils
+app/          Streamlit UI
+eval/         evaluation queries, metrics, run_all
+experiments/  resource-constrained optimisation grids
+notebooks/    Colab fine-tuning notebook
+results/      CSVs, plots, run logs
+docs/         exam brief, viva notes, references, report
+```
+
+## AI usage
+
+Generative AI (Claude Code) was used as a pair programmer. Every significant prompt, generated
+component, verification step and correction is logged in [AI_USAGE_LOG.md](AI_USAGE_LOG.md) and
+summarised in the AI usage declaration (`docs/AI_USAGE_DECLARATION.md`, final phase).

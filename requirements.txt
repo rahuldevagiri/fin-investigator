@@ -1,0 +1,31 @@
+# Python 3.11, Windows 11, CPU-only. Versions pinned to what was installed and tested.
+# Full install: pip install -r requirements.txt ; python -m spacy download en_core_web_sm
+
+# config / utilities
+PyYAML==6.0.4
+python-dotenv==1.2.4
+requests==2.34.2
+tqdm==4.70.1
+psutil==7.2.2
+
+# document parsing
+beautifulsoup4==4.15.0
+lxml==6.2.1
+pypdf==7.3.1
+
+# classic NLP / ML
+spacy==3.8.21
+scikit-learn==1.9.1
+numpy==2.4.6
+pandas==3.1.2
+RapidFuzz==3.14.7
+
+# transformers and vector search
+torch==2.15.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+faiss-cpu==1.16.1
+
+# UI and plots
+streamlit==1.68.0
+matplotlib==3.11.2

@@ -19,6 +19,7 @@ _CHAR_MAP = str.maketrans({
     "‘": "'", "’": "'",   # ‘ ’
     "“": '"', "”": '"',   # “ ”
     "–": "-", "—": "-",   # – —
+    "―": "-",                  # ― horizontal bar (seen in NVIDIA press releases)
     "−": "-",                  # minus sign
     "•": "-",                  # bullet
     "​": "",                   # zero-width space

@@ -53,6 +53,7 @@ fiscal_years: [2022, 2023, 2024]
 # ---------------------------------------------------------------- (P2)
 ingest:
   max_heading_chars: 150        # a line longer than this is body text, never a section heading
+  txt_exhibit_types: [EX-99.1]  # which <DOCUMENT> of an EDGAR submission .txt to keep (press release)
 
 chunking:
   chunk_size_tokens: 512

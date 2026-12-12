@@ -51,6 +51,9 @@ companies:
 fiscal_years: [2022, 2023, 2024]
 
 # ---------------------------------------------------------------- (P2)
+ingest:
+  max_heading_chars: 150        # a line longer than this is body text, never a section heading
+
 chunking:
   chunk_size_tokens: 512
   chunk_overlap_tokens: 64

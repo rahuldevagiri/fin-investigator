@@ -69,7 +69,7 @@ def main() -> int:
     ua = os.getenv(cfg["edgar"]["user_agent_env"], "")
     if not ua or "example.com" in ua:
         log.error("EDGAR_USER_AGENT not set in .env (needed from Phase 1)")
-        ok = False
+        ok = False  
     else:
         log.info("OK   EDGAR_USER_AGENT is set")
 

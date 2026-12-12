@@ -6,12 +6,18 @@ Run from the project root:
 """
 from __future__ import annotations
 
+import argparse
+import csv
+import hashlib
 import os
+import sys
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 
 import requests
 
-from src.utils.config import load_config
+from src.utils.config import PROJECT_ROOT, load_config
 from src.utils.logging_setup import get_logger
 
 log = get_logger("download_edgar")
@@ -141,15 +147,132 @@ def select_filings(company: dict, rows: list[dict]) -> list[dict]:
     return selected
 
 
-if __name__ == "__main__":
-    # Temporary test (becomes --dry-run in step 1.9): print the selected filings per company.
-    total = 0
+def make_facts_record(company: dict) -> dict:
+    """Record for the company's XBRL 'company facts' JSON (all tagged numbers, all years).
+
+    Unlike a filing, this is a LIVE API answer: the SEC adds facts as new filings arrive,
+    so its SHA-256 changes over time. retrieved_at in the manifest records when we got it.
+    """
+    return {
+        "ticker": company["ticker"],
+        "cik": company["cik"],
+        "form": "XBRL-FACTS",
+        "fiscal_period": "all",
+        "report_date": "",
+        "event_date": "",
+        "filing_date": "",
+        "accession": "",
+        "format": "json",
+        "url": cfg["edgar"]["companyfacts_url"].format(cik=company["cik"]),
+    }
+
+
+# ----------------------------------------------------------------------------- download
+
+RAW_DIR = cfg.path("raw_dir")
+EXTENSIONS = {"html": ".htm", "txt": ".txt", "json": ".json"}
+
+# Column order of data/manifest.csv
+MANIFEST_FIELDS = ["ticker", "cik", "form", "fiscal_period", "report_date", "event_date",
+                   "filing_date", "accession", "format", "url", "local_path", "size_bytes",
+                   "sha256", "retrieved_at"]
+
+
+def local_path_for(rec: dict) -> Path:
+    """Where a record is saved, e.g. data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm"""
+    if rec["form"] == "XBRL-FACTS":
+        name = f"companyfacts_CIK{rec['cik']}.json"
+    else:
+        period = rec["fiscal_period"].replace(" ", "_")          # "Q4 FY2024" -> "Q4_FY2024"
+        name = f"{rec['form']}_{period}_{rec['accession']}{EXTENSIONS[rec['format']]}"
+    return RAW_DIR / rec["ticker"] / name
+
+
+def sha256_of(data: bytes) -> str:
+    """64-character hex fingerprint of the bytes (identical bytes <=> identical hash)."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def download_one(rec: dict) -> dict:
+    """Download one file (or reuse the cached copy) and add local_path, size and SHA-256."""
+    path = local_path_for(rec)
+
+    if path.exists():
+        # Cache: never download the same file twice (fast re-runs, polite to the SEC).
+        data = path.read_bytes()
+        log.info("cached      %s", path.relative_to(PROJECT_ROOT).as_posix())
+    else:
+        data = fetch(rec["url"]).content       # raw bytes, exactly as the SEC served them
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Write to a temporary ".part" file first and rename it only when complete:
+        # a crash mid-write leaves a .part file, never a truncated file with the real name.
+        tmp = path.with_name(path.name + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(path)
+        log.info("downloaded  %s", path.relative_to(PROJECT_ROOT).as_posix())
+
+    rec["local_path"] = path.relative_to(PROJECT_ROOT).as_posix()
+    rec["size_bytes"] = len(data)
+    rec["sha256"] = sha256_of(data)
+    # File modification time = when we downloaded it (UTC, ISO format)
+    rec["retrieved_at"] = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat(timespec="seconds")
+    return rec
+
+
+def write_manifest(records: list[dict]) -> Path:
+    """Write data/manifest.csv: one row per file, enough to rebuild and verify the dataset."""
+    manifest = cfg.path("manifest")
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    with manifest.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=MANIFEST_FIELDS)
+        writer.writeheader()
+        writer.writerows(records)
+    return manifest
+
+
+# ----------------------------------------------------------------------------- main
+
+def build_download_list() -> list[dict]:
+    """All records to download: the selected filings + one company-facts JSON per company."""
+    records = []
     for company in cfg["companies"]:
         data = fetch(cfg["edgar"]["submissions_url"].format(cik=company["cik"])).json()
-        selected = select_filings(company, to_rows(data["filings"]["recent"]))
-        total += len(selected)
-        for rec in selected:
-            log.info("%-4s %-5s %-10s period %s filed %s  %-4s %s",
-                     rec["ticker"], rec["form"], rec["fiscal_period"], rec["report_date"],
-                     rec["filing_date"], rec["format"], rec["url"])
-    log.info("Selected %d filings (+ %d XBRL company-facts JSON files)", total, len(cfg["companies"]))
+        records += select_filings(company, to_rows(data["filings"]["recent"]))
+        records.append(make_facts_record(company))
+    return records
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Download the SEC EDGAR dataset and write data/manifest.csv")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="only print the files that would be downloaded")
+    args = parser.parse_args()
+
+    if not user_agent or "example.com" in user_agent:
+        log.error("Set EDGAR_USER_AGENT in .env (\"Your Name your@email\"); the SEC requires it")
+        return 1
+
+    records = build_download_list()
+    for rec in records:
+        log.info("%-4s %-10s %-10s period %-10s filed %-10s %-4s %s",
+                 rec["ticker"], rec["form"], rec["fiscal_period"], rec["report_date"],
+                 rec["filing_date"], rec["format"], rec["url"])
+    log.info("%d files selected", len(records))
+
+    if args.dry_run:
+        log.info("Dry run: nothing downloaded")
+        return 0
+
+    start = time.monotonic()
+    for rec in records:
+        download_one(rec)
+    manifest = write_manifest(records)
+
+    total_mb = sum(rec["size_bytes"] for rec in records) / 1_000_000
+    log.info("%d files (%.1f MB) ready in %.1f s; manifest written to %s",
+             len(records), total_mb, time.monotonic() - start, manifest.relative_to(PROJECT_ROOT).as_posix())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

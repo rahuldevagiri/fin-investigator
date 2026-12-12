@@ -88,6 +88,7 @@ def make_record(company: dict, row: dict, fiscal_period: str, fmt: str, filename
         "form": row["form"],
         "fiscal_period": fiscal_period,          # e.g. "FY2024", "Q4 FY2024", "Q1 FY2024"
         "report_date": row["reportDate"],        # end of the period the filing covers
+        "event_date": "",                        # only used for 8-Ks (see select_filings)
         "filing_date": row["filingDate"],
         "accession": row["accessionNumber"],
         "format": fmt,                           # html | txt | json
@@ -121,7 +122,13 @@ def select_filings(company: dict, rows: list[dict]) -> list[dict]:
             if (r["form"] == "8-K" and "2.02" in r["items"].split(",")
                     and r["filingDate"] > k["reportDate"]):
                 # the full submission .txt contains the press release (Exhibit 99.1)
-                selected.append(make_record(company, r, f"Q4 FY{fy}", "txt", f"{r['accessionNumber']}.txt"))
+                rec = make_record(company, r, f"Q4 FY{fy}", "txt", f"{r['accessionNumber']}.txt")
+                # For an 8-K, EDGAR's reportDate is the EVENT date (release day), not the end of
+                # the fiscal period it reports on. Store the 10-K's period end as the period, so
+                # the release and the 10-K for the same year share one period; keep the event date.
+                rec["event_date"] = rec["report_date"]
+                rec["report_date"] = k["reportDate"]
+                selected.append(rec)
                 break                                  # only the FIRST one after year end
 
     # Rule 3: the first N 10-Qs of the last fiscal year in scope

@@ -10,6 +10,8 @@ The five rules (each one fixes a problem we saw in the raw files, see VIVA_NOTES
 4. Each table row becomes one line "cell | cell | cell", so numbers stay next to their labels
    ("Total net sales | $391,035 | $383,285") instead of becoming a column of loose numbers.
 5. Unicode normalisation (normalize.py), e.g. non-breaking spaces -> normal spaces.
+6. Drop page furniture left over from the printed layout: page numbers, running footers
+   ("Apple Inc. | 2024 Form 10-K | 21") and "Table of Contents" links.
 
 Try it:  python -m src.ingest.html_loader data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm
 """
@@ -45,6 +47,13 @@ TABLE_START, TABLE_END = "[[TABLE]]", "[[/TABLE]]"
 ITEM_RE = re.compile(r"^item\s+(\d{1,2}[a-c]?)\b\s*[.:\-]?\s*(.*)$", re.IGNORECASE)
 # "PART I", "PART II - OTHER INFORMATION", "Part II Item 7" (running page header)
 PART_RE = re.compile(r"^part\s+(iv|i{1,3})\b\s*[.:\-]?\s*(.*)$", re.IGNORECASE)
+
+# Rule 6 (page furniture): lines that come from page breaks of the printed layout, not content.
+PAGE_FURNITURE_RE = re.compile(
+    r"^\d{1,3}$"                                          # page number alone (Microsoft, NVIDIA)
+    r"|^table of contents$"                               # link back to the TOC (NVIDIA)
+    r"|^.{0,40}\|\s*(19|20)\d{2} form 10-[kq]\s*\|\s*\d{1,3}$",   # "Apple Inc. | 2024 Form 10-K | 21"
+    re.IGNORECASE)
 
 
 # ----------------------------------------------------------------------------- tables
@@ -127,6 +136,8 @@ def lines_to_sections(lines: list[str]) -> list[Section]:
         if line == TABLE_END:
             in_table = False
             continue
+        if PAGE_FURNITURE_RE.match(line):
+            continue                    # rule 6: page numbers, footers, "Table of Contents" links
 
         if not in_table and _is_heading_candidate(line):
             # "PART II" (possibly followed by "Item 7" on the same line, as in page headers)

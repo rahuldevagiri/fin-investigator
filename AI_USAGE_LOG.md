@@ -199,3 +199,43 @@ command and review every output, and it writes code only when I ask it to. Rule 
   line items now count as exact only without explanatory wording.
 - A comment claimed k = 60 is "the value of Cormack et al. 2009" before the paper was checked;
   reworded until the reference is verified.
+
+---
+
+## Phase 4: Streamlit app v1 and extractive answers (2026-12-13)
+
+**What I asked / did myself:**
+- Asked the AI to build the first app version and the no-LLM answer mode.
+- **[Student]** _(what you tried in the app yourself: your questions, the file you uploaded)_
+
+**What the AI generated:**
+- `app/app.py` (tabs: Ask, Compare retrievers, Upload, Corpus)
+- `src/reasoning/facts.py` (XBRL fact lookup by company, metric and period, with restatements)
+- `src/reasoning/extractive.py` (best evidence sentences, ranked with our own BM25 class)
+- `scripts/build_index.py`: indexing moved into `index_files()` so the app can call it; skipped
+  files are reported with their reason; uploads get their company from the text
+- small changes: `connect(check_same_thread=False)` for the app, `upload_dir` and `upload` in the
+  config, `data/uploads/` gitignored, `.claude/launch.json` to start the app in the preview pane
+- the Phase 4 sections of this log, `docs/VIVA_NOTES.md` and the README
+
+**How it was verified:**
+- The AI ran the app in a browser and tested each tab:
+  - Ask, "What was NVIDIA diluted EPS in FY2024?": 11.93 (FY2024 10-K) and 1.19 (latest filing,
+    after the 10-for-1 split), with the restatement warning. Top sentence: "GAAP earnings per
+    diluted share was $11.93"
+  - Compare showed the overlap table
+  - Corpus showed the build totals: 27 documents, 1,941 chunks, 171 near-duplicates
+- Fact lookup run from the command line for NVIDIA EPS and revenue FY2024, Apple revenue FY2023
+  (383,285 million USD, the same as the 10-K table) and Microsoft revenue Q2 FY2024
+- Upload path: an existing Apple 8-K under a new file name was skipped as an exact duplicate of
+  doc_id 5; the company guess gave AAPL (35 mentions)
+- **[Student]** _(confirm the upload of a real file through the page)_
+
+**Corrections made:**
+- The top evidence sentences were fragments cut off at chunk boundaries ("... (XBRL us"), which
+  BM25 favours because they are short. Pieces cut off at the start or end of a chunk are now
+  dropped; the chunk overlap means the complete sentence is in the neighbouring chunk.
+- Streamlit markdown changed filing text (`$` is read as maths); evidence is now shown with
+  `st.html` after HTML-escaping.
+- A nested f-string caused a syntax error in the app; fixed.
+- Replaced Streamlit's deprecated `use_container_width` argument with `width="stretch"`.

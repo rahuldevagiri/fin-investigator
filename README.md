@@ -6,7 +6,7 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 3 (retrieval) complete**. Sections marked *TODO* are filled in by
+> Status: **Phase 4 (Streamlit app v1, extractive answers) complete**. Sections marked *TODO* are filled in by
 > later phases.
 
 ## Requirement mapping (exam brief, Section 4)
@@ -73,7 +73,20 @@ python -m experiments.compare_strategies     # results/strategy_comparison.md
 Self-tests of the from-scratch parts: `python -m src.retrieval.bm25`, `python -m src.retrieval.fusion`,
 `python -m src.retrieval.temporal`.
 
-*TODO (P4)*: start the app.
+Start the app (Phase 4). It opens at http://localhost:8501; the first question takes about
+10-15 s while the indexes and the embedding model load:
+
+```powershell
+streamlit run app/app.py
+```
+
+- **Ask:** an extractive answer (exact XBRL numbers + the best evidence sentences, with citations),
+  the router's reasons and the evidence chunks. No LLM is needed.
+- **Compare retrievers:** one question, several strategies side by side.
+- **Upload:** add HTML/TXT/PDF/JSON filings; they are indexed incrementally.
+- **Corpus:** what is indexed.
+
+XBRL fact lookup from the command line: `python -m src.reasoning.facts`.
 
 ## Reproduce the evaluation
 

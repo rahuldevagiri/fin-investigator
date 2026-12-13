@@ -426,3 +426,81 @@ This is an illustration only. The measured comparison on 60 verified queries com
    reason that the UI shows.
 7. **What does the 2-hop graph query show?** Combining two facts from different chunks: the
    acquisition, then the CFO.
+
+---
+
+## Phase 4: Streamlit app v1 and extractive answers (`app/app.py`, `src/reasoning/`)
+
+### What it does
+`streamlit run app/app.py` opens four tabs:
+
+| Tab | What it shows |
+|---|---|
+| Ask | Router search, then an extractive answer: exact XBRL numbers (if the question names a metric) and the 5 best evidence sentences, each with its chunk citation. The router's reasons and the evidence chunks are shown below. |
+| Compare retrievers | One question, several strategies: a table of which strategy found which chunk, then each strategy's top k |
+| Upload | HTML / TXT / PDF / JSON files are saved to `data/uploads/` and indexed by the same incremental pipeline as the dataset |
+| Corpus | The `document_summary` view: documents, chunks, near-duplicates, relations |
+
+### Extractive answering
+- **Numbers from XBRL** (`facts.py`):
+  - The metric comes from the query words. The terminology map says that "net sales", "revenue"
+    and "total revenue" are all `revenue`; "cost of revenue" is excluded.
+  - Company and period come from the router, and the period's exact dates come from the temporal
+    parser.
+  - The lookup matches facts on those dates. Balance-sheet metrics (total assets, cash) are
+    "as of" the period end.
+- **Restatements:** the same period appears in several filings. If the values differ, both are
+  shown: "as originally reported" and "latest filing: RESTATED". Example: NVIDIA FY2024 diluted EPS
+  was 11.93 in the FY2024 10-K and 1.19 in later filings, after the 10-for-1 stock split. They are
+  never merged silently. This is the first step towards contradiction handling (Phase 7).
+- **Evidence sentences** (`extractive.py`):
+  1. Split the retrieved chunks into sentences and table rows.
+  2. Drop the pieces cut off at a chunk's start or end.
+  3. Rank the sentences with our BM25 class, built on the fly over these few hundred sentences.
+  4. Remove duplicates (chunks overlap) and show the top 5 with their citations.
+- **Why extractive:** nothing is generated, so nothing can be hallucinated, and it works without
+  Ollama. The price is that the user reads and combines the evidence. The LLM mode (Phase 7/8)
+  writes a fluent answer from the same evidence, and the verifier checks it against this evidence.
+
+### Uploads
+- Exact duplicates are skipped (same SHA-256), and the reason is shown. Near-duplicate chunks are
+  flagged by MinHash/LSH, as in the build.
+- An uploaded file has no manifest row:
+  - Its **form** is predicted by the TF-IDF classifier from Phase 2.
+  - Its **company** is the configured company named most often in the text, if it is named at
+    least `upload.min_company_mentions` (5) times. Otherwise the company is unknown.
+- After an upload, the cached retriever is cleared, so the next question uses the new BM25, FAISS
+  and graph data.
+
+### Design choices
+- **Streamlit:** fixed in CLAUDE.md. One Python file, no web front-end to write.
+- **`st.cache_resource`:** the retriever (indexes plus the embedding model, about 10-15 s to load)
+  is loaded once per app process, not on every click.
+- **`st.html` for filing text:** markdown would read `$...$` as maths and could change the text.
+  Evidence must be shown exactly as written.
+
+### Limitations
+- Short table captions such as "(In millions, except per share data)" can still rank in the top 5
+  sentences, because BM25 favours short text.
+- A sentence longer than the 64-token chunk overlap that crosses a chunk boundary is lost.
+- The company guess for uploads uses only the first word of each company name. Mentions of a
+  competitor can outnumber mentions of the filer.
+- Fact lookup covers only the 8 key metrics loaded from the XBRL file, and only fiscal periods
+  (not "calendar 2023").
+- The app is for one user: there are no accounts and no concurrent uploads.
+
+### Likely examiner questions
+1. **What happens between typing a question and seeing the answer?** The router decides the
+   weights, filter and boost. BM25 and dense (plus the graph, if relational) produce ranked lists.
+   RRF fuses them, then the filter and boost are applied. Then XBRL lookup and sentence ranking.
+2. **Why show both the XBRL number and the sentences?** The XBRL number is exact and structured but
+   has no context. The sentences give context and come from different documents (8-K, 10-K). If
+   they disagree, the user sees it instead of the system hiding it.
+3. **Why does NVIDIA's EPS have two values?** The 10-for-1 stock split in 2024: later filings
+   restate earlier per-share numbers. Both are correct for their filing. A system must say which
+   one it uses.
+4. **Why were sentence fragments ranked first, and how did you fix it?** BM25 length
+   normalisation favours short text, and chunk boundaries create short fragments. The fix drops
+   the cut pieces; the overlap keeps the full sentence in the neighbouring chunk.
+5. **What happens if I upload the same filing twice, or under a new name?** It is skipped: the
+   SHA-256 of the content is the same, whatever the file is called.

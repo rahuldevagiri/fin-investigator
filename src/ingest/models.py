@@ -28,6 +28,7 @@ class ParsedDocument:
     sections: list[Section] = field(default_factory=list)
     n_tables: int = 0
     text: str = ""                                # all section texts joined (set by finalize())
+    facts: list[dict] = field(default_factory=list)   # structured XBRL facts (JSON loader only)
 
     def finalize(self, separator: str = "\n\n") -> "ParsedDocument":
         """Join the sections into one text and record where each section starts.

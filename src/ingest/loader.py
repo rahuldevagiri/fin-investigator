@@ -11,13 +11,15 @@ from src.ingest.html_loader import load_html
 from src.ingest.models import ParsedDocument
 from src.ingest.pdf_loader import load_pdf
 from src.ingest.txt_loader import load_txt
+from src.ingest.xbrl_loader import load_xbrl_json
 
-# file extension -> loader function (JSON / XBRL company facts is added in step 2.3)
+# file extension -> loader function
 LOADERS = {
     ".htm": load_html,
     ".html": load_html,
     ".txt": load_txt,
     ".pdf": load_pdf,
+    ".json": load_xbrl_json,      # SEC XBRL company-facts format
 }
 
 

@@ -55,6 +55,25 @@ ingest:
   max_heading_chars: 150        # a line longer than this is body text, never a section heading
   txt_exhibit_types: [EX-99.1]  # which <DOCUMENT> of an EDGAR submission .txt to keep (press release)
 
+xbrl:
+  taxonomies: [us-gaap, dei]          # skip company-specific / other taxonomies
+  forms: [10-K, 10-Q]                 # facts from annual and quarterly reports
+  period_end_range: ["2021-01-01", "2024-12-31"]   # keep facts whose period ends in this range
+  annual_days: [350, 380]             # a duration of this many days = one fiscal year
+  quarter_days: [80, 100]             # = one fiscal quarter
+  # Canonical metric name -> XBRL concepts that mean it (companies choose different concepts:
+  # NVIDIA reports revenue as "Revenues", Apple and Microsoft as "RevenueFromContract...").
+  # Only these get readable text statements; all in-scope facts go into the facts table.
+  key_metrics:
+    revenue: [Revenues, RevenueFromContractWithCustomerExcludingAssessedTax]
+    gross_profit: [GrossProfit]
+    operating_income: [OperatingIncomeLoss]
+    net_income: [NetIncomeLoss]
+    rd_expense: [ResearchAndDevelopmentExpense]
+    eps_diluted: [EarningsPerShareDiluted]
+    total_assets: [Assets]
+    cash_and_equivalents: [CashAndCashEquivalentsAtCarryingValue]
+
 chunking:
   chunk_size_tokens: 512
   chunk_overlap_tokens: 64

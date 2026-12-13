@@ -51,6 +51,14 @@ companies:
 fiscal_years: [2022, 2023, 2024]
 
 # ---------------------------------------------------------------- (P3)
+graph:
+  max_hops: 2                   # "CFO of the company that acquired Activision" needs 2 hops
+  # entity-mention fallback: ignore entity names found in more chunks than this (e.g. "Microsoft"):
+  # they do not identify anything
+  max_mention_chunks: 50
+  # words dropped when comparing organisation names ("Nuance Communications, Inc." = "Nuance")
+  org_suffixes: [inc, corp, corporation, ltd, llc, plc, co, company, technologies, communications, media]
+
 temporal:
   # "latest", "last year" are resolved against the newest fiscal year in the corpus, not today
   reference_fiscal_year: 2024

@@ -45,5 +45,20 @@
     "NVDA": 159,
     "AAPL": 94
   },
-  "config_hash": "c7d48221"
+  "config_hash": "c7d48221",
+  "manual_check": {
+    "sample_size": 30,
+    "correct": 28,
+    "precision": 0.933,
+    "precision_if_mangled_names_wrong": 0.867,
+    "per_predicate": {
+      "reports_change": "6/6",
+      "has_segment": "6/6",
+      "acquired": "5/6",
+      "holds_role": "5/6",
+      "reports_metric": "6/6"
+    },
+    "labelling_rule": "correct = subject, predicate, object, value and scope all supported by the evidence sentence; small-caps-mangled names counted correct when person and role are right",
+    "caveat": "rules were tuned on the same corpus, so this precision is optimistic"
+  }
 }

@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS chunks (
     start_char      INTEGER NOT NULL,         -- exact position in the document text (citations)
     end_char        INTEGER NOT NULL,
     n_tokens        INTEGER NOT NULL,
-    section_label   TEXT,                     -- step 2.7
+    section_label   TEXT,                     -- weak label from the SEC item heading (step 2.7)
+    predicted_section TEXT,                   -- TF-IDF + LR prediction (the only label for uploads)
     near_duplicate_of INTEGER REFERENCES chunks(chunk_id)   -- step 2.6 (NULL = original)
 );
 
@@ -104,7 +105,11 @@ CREATE VIEW IF NOT EXISTS document_summary AS
            (SELECT COUNT(*) FROM sections s WHERE s.doc_id = d.doc_id) AS n_sections,
            (SELECT COUNT(*) FROM chunks c WHERE c.doc_id = d.doc_id)   AS n_chunks,
            (SELECT COUNT(*) FROM facts f WHERE f.doc_id = d.doc_id)    AS n_facts,
-           d.n_chars, d.added_at
+           (SELECT COUNT(*) FROM chunks c WHERE c.doc_id = d.doc_id
+                AND c.near_duplicate_of IS NOT NULL)                   AS n_dup_chunks,
+           (SELECT COUNT(*) FROM relations r JOIN chunks c USING (chunk_id)
+                WHERE c.doc_id = d.doc_id)                             AS n_relations,
+           d.predicted_doc_type, d.n_chars, d.added_at
     FROM documents d;
 """
 
@@ -125,35 +130,68 @@ def find_document_by_sha(conn: sqlite3.Connection, sha256: str) -> sqlite3.Row |
     return conn.execute("SELECT * FROM documents WHERE sha256 = ?", (sha256,)).fetchone()
 
 
-def insert_document(conn: sqlite3.Connection, parsed, chunks, meta: dict, sha256: str) -> int:
-    """Store one document with its sections, chunks and facts in ONE transaction.
+def next_chunk_id(conn: sqlite3.Connection) -> int:
+    """The id the next stored chunk will get. The pipeline assigns chunk ids BEFORE storing, so a
+    near-duplicate can point to an earlier chunk of the same document in the same transaction."""
+    return conn.execute("SELECT COALESCE(MAX(chunk_id), -1) + 1 FROM chunks").fetchone()[0]
 
+
+def insert_document(conn: sqlite3.Connection, parsed, chunks, meta: dict, sha256: str,
+                    chunk_ids: list[int] | None = None, chunk_info: list[dict] | None = None,
+                    section_labels: list[str] | None = None, predicted_doc_type: str = "",
+                    entities: list[list[dict]] | None = None,
+                    relations: list[list[dict]] | None = None) -> int:
+    """Store one document with everything derived from it in ONE transaction.
+
+    chunk_info[i]: {"section_label", "predicted_section", "near_duplicate_of"} for chunks[i];
+    entities[i] / relations[i]: what step 2.8 extracted from chunks[i].
     If anything fails, nothing is stored (no half-indexed documents). Returns the new doc_id.
     """
+    n = len(chunks)
+    chunk_ids = chunk_ids if chunk_ids is not None else list(range(next_chunk_id(conn), next_chunk_id(conn) + n))
+    chunk_info = chunk_info or [{} for _ in range(n)]
+    section_labels = section_labels or [None] * len(parsed.sections)
+    entities = entities or [[] for _ in range(n)]
+    relations = relations or [[] for _ in range(n)]
+
     with conn:                                   # commits on success, rolls back on an exception
         cur = conn.execute(
             """INSERT INTO documents (sha256, source_path, format, ticker, cik, company, form,
                    fiscal_period, report_date, event_date, filing_date, accession, url,
-                   in_manifest, n_chars, n_tables, added_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   in_manifest, n_chars, n_tables, predicted_doc_type, added_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (sha256, parsed.source_path, parsed.format, meta["ticker"], meta["cik"],
              meta["company"], meta["form"], meta["fiscal_period"], meta["report_date"],
              meta["event_date"], meta["filing_date"], meta["accession"], meta["url"],
-             int(meta["in_manifest"]), len(parsed.text), parsed.n_tables,
+             int(meta["in_manifest"]), len(parsed.text), parsed.n_tables, predicted_doc_type,
              datetime.now(timezone.utc).isoformat(timespec="seconds")))
         doc_id = cur.lastrowid
 
         conn.executemany(
-            """INSERT INTO sections (doc_id, section_index, title, part, item, start_char, end_char)
-               VALUES (?,?,?,?,?,?,?)""",
-            [(doc_id, i, s.title, s.part, s.item, s.start_char, s.start_char + len(s.text))
-             for i, s in enumerate(parsed.sections)])
+            """INSERT INTO sections (doc_id, section_index, title, part, item, start_char, end_char,
+                   section_label) VALUES (?,?,?,?,?,?,?,?)""",
+            [(doc_id, i, s.title, s.part, s.item, s.start_char, s.start_char + len(s.text), label)
+             for i, (s, label) in enumerate(zip(parsed.sections, section_labels))])
 
         conn.executemany(
-            """INSERT INTO chunks (doc_id, chunk_index, section_title, part, item, text,
-                   start_char, end_char, n_tokens) VALUES (?,?,?,?,?,?,?,?,?)""",
-            [(doc_id, c.chunk_index, c.section_title, c.part, c.item, c.text,
-              c.start_char, c.end_char, c.n_tokens) for c in chunks])
+            """INSERT INTO chunks (chunk_id, doc_id, chunk_index, section_title, part, item, text,
+                   start_char, end_char, n_tokens, section_label, predicted_section, near_duplicate_of)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            [(cid, doc_id, c.chunk_index, c.section_title, c.part, c.item, c.text,
+              c.start_char, c.end_char, c.n_tokens, info.get("section_label"),
+              info.get("predicted_section"), info.get("near_duplicate_of"))
+             for cid, c, info in zip(chunk_ids, chunks, chunk_info)])
+
+        conn.executemany(
+            "INSERT INTO entities (chunk_id, text, label, start_char, end_char) VALUES (?,?,?,?,?)",
+            [(cid, e["text"], e["label"], e["start_char"], e["end_char"])
+             for cid, ents in zip(chunk_ids, entities) for e in ents])
+
+        conn.executemany(
+            """INSERT INTO relations (chunk_id, subject, predicate, object, scope, value, unit, period,
+                   evidence) VALUES (?,?,?,?,?,?,?,?,?)""",
+            [(cid, r["subject"], r["predicate"], r["object"], r["scope"], r["value"], r["unit"],
+              r["period"], r["evidence"]) for cid, rels in zip(chunk_ids, relations) for r in rels])
 
         conn.executemany(
             """INSERT INTO facts (doc_id, ticker, taxonomy, concept, metric, label, unit, start,

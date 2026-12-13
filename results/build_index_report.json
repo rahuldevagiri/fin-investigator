@@ -1,0 +1,24 @@
+{
+  "files_seen": 27,
+  "files_added": 27,
+  "files_skipped": 0,
+  "total_seconds": 179.9,
+  "seconds_per_stage": {
+    "hash": 1.2,
+    "parse": 17.8,
+    "chunk": 3.5,
+    "classify": 2.1,
+    "dedup": 2.1,
+    "extract": 152.5,
+    "store": 0.6
+  },
+  "doc_type_errors": [],
+  "totals": {
+    "chunks": 1941,
+    "entities": 41750,
+    "relations": 545,
+    "near_duplicates": 171,
+    "facts": 18901
+  },
+  "config_hash": "c7d48221"
+}

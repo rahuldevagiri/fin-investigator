@@ -1,0 +1,201 @@
+"""Incremental ingestion pipeline: every document -> SQLite, with per-stage timings.
+
+For each document (manifest order: oldest filing first):
+  1. hash     SHA-256 of the file; already in the DB -> skip (exact duplicate / already indexed)
+  2. parse    load_document (HTML / TXT / PDF / JSON)
+  3. chunk    512-token windows with 64-token overlap
+  4. classify document type (majority vote) + section type per chunk (TF-IDF + LR)
+  5. dedup    MinHash + LSH against every chunk stored so far; a duplicate is linked to its
+              original (chunks.near_duplicate_of) - only within the same company and only for
+              chunks with >= dedup.min_tokens tokens (step 2.6 policy)
+  6. extract  spaCy entities + rule-based relations (not for XBRL JSON: already structured)
+  7. store    one transaction per document
+Later phases add: 8. embed (FAISS)  9. BM25 index update.
+
+"Incremental": a second run only processes files whose hash is new. The LSH index is rebuilt
+from the stored chunks at start-up, so new documents are compared with everything indexed.
+
+Run:
+  python -m scripts.build_index                       all manifest documents
+  python -m scripts.build_index --files path1 path2   extra files (e.g. uploads)
+  python -m scripts.build_index --rebuild             delete the database first
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from src.ingest.chunker import chunk_document
+from src.ingest.classify import predict_doc_type, predict_sections
+from src.ingest.dedup import LSHIndex, MinHasher, shingles
+from src.ingest.extract import dedupe_relations, extract
+from src.ingest.loader import load_document
+from src.ingest.metadata import metadata_for
+from src.ingest.section_labels import section_label
+from src.storage.db import connect, find_document_by_sha, insert_document, next_chunk_id
+from src.utils.config import PROJECT_ROOT, load_config
+from src.utils.logging_setup import get_logger
+
+log = get_logger("build_index")
+cfg = load_config()
+D = cfg["dedup"]
+STAGES = ["hash", "parse", "chunk", "classify", "dedup", "extract", "store"]
+
+
+def sha256_of(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+class DedupIndex:
+    """LSH index over stored chunks, remembering which company each chunk belongs to."""
+
+    def __init__(self, conn):
+        self.hasher = MinHasher()
+        self.lsh = LSHIndex()
+        self.company_of: dict[int, str] = {}
+        rows = conn.execute("""SELECT c.chunk_id, c.text, d.ticker FROM chunks c JOIN documents d USING (doc_id)
+                               WHERE c.n_tokens >= ? AND d.form != 'XBRL-FACTS'""", (D["min_tokens"],)).fetchall()
+        for row in rows:
+            self.add(row["chunk_id"], row["text"], row["ticker"])
+        log.info("Dedup index rebuilt from %d stored chunks", len(rows))
+
+    def add(self, chunk_id: int, text: str, ticker: str, signature=None) -> None:
+        sig = signature if signature is not None else self.hasher.signature(shingles(text))
+        self.lsh.add(chunk_id, sig)
+        self.company_of[chunk_id] = ticker
+
+    def check_and_add(self, chunk_id: int, text: str, ticker: str) -> int | None:
+        """Return the id of the original if this chunk is a near-duplicate, then index it."""
+        sig = self.hasher.signature(shingles(text))
+        best = None
+        for cand in self.lsh.candidates(sig):
+            if D["same_company_only"] and self.company_of[cand] != ticker:
+                continue
+            sim = float((sig == self.lsh.signatures[cand]).mean())
+            if sim >= D["jaccard_threshold"] and (best is None or sim > best[1]):
+                best = (cand, sim)
+        self.add(chunk_id, text, ticker, sig)
+        return best[0] if best else None
+
+
+def process(path: Path, conn, dedup: DedupIndex, timings: dict) -> dict | None:
+    """Run all stages for one file; returns a summary dict, or None if skipped."""
+    t = time.perf_counter()
+
+    def lap(stage):                       # add the time since the last lap to this stage
+        nonlocal t
+        now = time.perf_counter()
+        timings[stage] += now - t
+        t = now
+
+    sha = sha256_of(path)
+    existing = find_document_by_sha(conn, sha)
+    lap("hash")
+    if existing:
+        log.info("SKIP %s (already indexed as doc_id %d)", path.name, existing["doc_id"])
+        return None
+
+    rel_path = path.relative_to(PROJECT_ROOT).as_posix() if path.is_relative_to(PROJECT_ROOT) else str(path)
+    meta = metadata_for(rel_path)
+    parsed = load_document(path)
+    lap("parse")
+    chunks = chunk_document(parsed)
+    lap("chunk")
+
+    is_xbrl = parsed.format == "json"
+    texts = [c.text for c in chunks]
+    predicted_type, vote_share = ("XBRL-FACTS", 1.0) if is_xbrl else predict_doc_type(texts)
+    if not meta["form"]:                  # uploads have no manifest row: use the prediction
+        meta["form"] = predicted_type
+    predicted_sections = [""] * len(chunks) if is_xbrl else predict_sections(texts)
+    lap("classify")
+
+    first_id = next_chunk_id(conn)
+    chunk_ids = list(range(first_id, first_id + len(chunks)))
+    chunk_info = []
+    for cid, c, pred in zip(chunk_ids, chunks, predicted_sections):
+        dup_of = None
+        if not is_xbrl and c.n_tokens >= D["min_tokens"]:
+            dup_of = dedup.check_and_add(cid, c.text, meta["ticker"])
+        chunk_info.append({"section_label": section_label(meta["form"], c.part, c.item),
+                           "predicted_section": pred, "near_duplicate_of": dup_of})
+    lap("dedup")
+
+    if is_xbrl:
+        entities, relations = [[] for _ in chunks], [[] for _ in chunks]
+    else:
+        results = extract(texts, meta["company"] or meta["ticker"] or "the company")
+        entities = [ents for ents, _ in results]
+        # chunks overlap: keep each (relation, evidence) only at its first chunk
+        seen, relations = set(), []
+        for _, rels in results:
+            kept = [r for r in dedupe_relations(rels)
+                    if (key := tuple(r.values())) not in seen and not seen.add(key)]
+            relations.append(kept)
+    lap("extract")
+
+    doc_id = insert_document(conn, parsed, chunks, meta, sha, chunk_ids=chunk_ids, chunk_info=chunk_info,
+                             section_labels=[section_label(meta["form"], s.part, s.item) for s in parsed.sections],
+                             predicted_doc_type=predicted_type, entities=entities, relations=relations)
+    lap("store")
+
+    summary = {"doc_id": doc_id, "file": path.name, "form": meta["form"], "predicted_type": predicted_type,
+               "vote_share": round(vote_share, 2), "chunks": len(chunks),
+               "near_duplicates": sum(i["near_duplicate_of"] is not None for i in chunk_info),
+               "entities": sum(map(len, entities)), "relations": sum(map(len, relations)), "facts": len(parsed.facts)}
+    log.info("ADD  %s", summary)
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--files", nargs="*", help="extra files to index (default: the manifest)")
+    parser.add_argument("--rebuild", action="store_true", help="delete the database first")
+    args = parser.parse_args()
+
+    db_path = cfg.path("db")
+    if args.rebuild and db_path.exists():
+        db_path.unlink()
+        log.info("Deleted %s", db_path)
+
+    if args.files:
+        paths = [Path(p).resolve() for p in args.files]
+    else:
+        with cfg.path("manifest").open(encoding="utf-8") as f:
+            rows = sorted(csv.DictReader(f), key=lambda r: (r["filing_date"] or "9999", r["local_path"]))
+        paths = [PROJECT_ROOT / r["local_path"] for r in rows]
+
+    start = time.perf_counter()
+    conn = connect()
+    try:
+        dedup = DedupIndex(conn)
+        timings = defaultdict(float)
+        added = [s for p in paths if (s := process(p, conn, dedup, timings))]
+    finally:
+        conn.close()
+    total = time.perf_counter() - start
+
+    report = {"files_seen": len(paths), "files_added": len(added), "files_skipped": len(paths) - len(added),
+              "total_seconds": round(total, 1),
+              "seconds_per_stage": {s: round(timings[s], 1) for s in STAGES},
+              "doc_type_errors": [a for a in added if a["form"] != a["predicted_type"]],
+              "totals": dict(sum((Counter({k: a[k] for k in ("chunks", "near_duplicates", "entities",
+                                                               "relations", "facts")}) for a in added), Counter())),
+              "config_hash": cfg.hash}
+    log.info("Build report: %s", json.dumps(report, indent=2))
+    if added:                             # keep the report of the last run that changed something
+        out = cfg.path("results_dir") / "build_index_report.json"
+        out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -10,7 +10,8 @@ For each document (manifest order: oldest filing first):
               chunks with >= dedup.min_tokens tokens (step 2.6 policy)
   6. extract  spaCy entities + rule-based relations (not for XBRL JSON: already structured)
   7. store    one transaction per document
-Later phases add: 8. embed (FAISS)  9. BM25 index update.
+  8. bm25     add the new original chunks to the BM25 index (incremental, data/index/bm25.pkl)
+Later phases add: embeddings (FAISS) and the entity graph.
 
 "Incremental": a second run only processes files whose hash is new. The LSH index is rebuilt
 from the stored chunks at start-up, so new documents are compared with everything indexed.
@@ -37,6 +38,8 @@ from src.ingest.extract import dedupe_relations, extract
 from src.ingest.loader import load_document
 from src.ingest.metadata import metadata_for
 from src.ingest.section_labels import section_label
+from src.retrieval.bm25 import INDEX_PATH as BM25_PATH
+from src.retrieval.bm25 import update_from_db as update_bm25
 from src.storage.db import connect, find_document_by_sha, insert_document, next_chunk_id
 from src.utils.config import PROJECT_ROOT, load_config
 from src.utils.logging_setup import get_logger
@@ -44,7 +47,7 @@ from src.utils.logging_setup import get_logger
 log = get_logger("build_index")
 cfg = load_config()
 D = cfg["dedup"]
-STAGES = ["hash", "parse", "chunk", "classify", "dedup", "extract", "store"]
+STAGES = ["hash", "parse", "chunk", "classify", "dedup", "extract", "store", "bm25"]
 
 
 def sha256_of(path: Path) -> str:
@@ -163,9 +166,11 @@ def main() -> None:
     args = parser.parse_args()
 
     db_path = cfg.path("db")
-    if args.rebuild and db_path.exists():
-        db_path.unlink()
-        log.info("Deleted %s", db_path)
+    if args.rebuild:
+        for path in (db_path, BM25_PATH):          # indexes are derived from the database
+            if path.exists():
+                path.unlink()
+                log.info("Deleted %s", path)
 
     if args.files:
         paths = [Path(p).resolve() for p in args.files]
@@ -180,6 +185,9 @@ def main() -> None:
         dedup = DedupIndex(conn)
         timings = defaultdict(float)
         added = [s for p in paths if (s := process(p, conn, dedup, timings))]
+        t = time.perf_counter()
+        update_bm25(conn)                 # adds only chunks the BM25 index does not have yet
+        timings["bm25"] += time.perf_counter() - t
     finally:
         conn.close()
     total = time.perf_counter() - start

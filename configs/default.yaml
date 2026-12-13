@@ -85,9 +85,15 @@ terminology:
   rd_expense: [research and development expense, research and development, r&d]
   eps_diluted: [diluted earnings per share, earnings per diluted share, diluted eps]
 
+# Phrases that contain a metric word but are a DIFFERENT metric: masked before matching
+# ("cost of revenue" is not revenue, "deferred revenue" is a liability).
+terminology_exclude: [cost of revenue, cost of revenues, cost of sales, deferred revenue,
+                      unearned revenue, revenue recognized, revenue recognition]
+
 extraction:
   entity_labels: [ORG, PERSON, GPE, PRODUCT, DATE, MONEY, PERCENT]   # spaCy labels we keep
   max_words_segment_name: 5     # longer list items are sentences, not segment names
+  max_words_metric_to_value: 10 # a $ amount further away than this is not linked to the metric
   spacy_batch_size: 64
 
 chunking:

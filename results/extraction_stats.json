@@ -1,0 +1,49 @@
+{
+  "documents": 24,
+  "seconds": 163.8,
+  "entities_per_company": {
+    "AAPL": {
+      "ORG": 4046,
+      "DATE": 3196,
+      "MONEY": 1778,
+      "PERCENT": 735,
+      "GPE": 505,
+      "PERSON": 387,
+      "FISCAL_PERIOD": 344,
+      "PRODUCT": 122
+    },
+    "MSFT": {
+      "ORG": 4295,
+      "DATE": 3752,
+      "MONEY": 3044,
+      "PERCENT": 1793,
+      "GPE": 1428,
+      "PERSON": 973,
+      "FISCAL_PERIOD": 518,
+      "PRODUCT": 240
+    },
+    "NVDA": {
+      "DATE": 4229,
+      "ORG": 3257,
+      "MONEY": 2806,
+      "GPE": 1474,
+      "PERCENT": 1052,
+      "FISCAL_PERIOD": 969,
+      "PERSON": 639,
+      "PRODUCT": 168
+    }
+  },
+  "relations_per_predicate": {
+    "reports_change": 180,
+    "reports_metric": 141,
+    "holds_role": 125,
+    "has_segment": 67,
+    "acquired": 32
+  },
+  "relations_per_company": {
+    "MSFT": 292,
+    "NVDA": 159,
+    "AAPL": 94
+  },
+  "config_hash": "c7d48221"
+}

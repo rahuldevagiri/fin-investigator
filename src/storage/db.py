@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS relations (          -- step 2.8
     relation_id     INTEGER PRIMARY KEY,
     chunk_id        INTEGER NOT NULL REFERENCES chunks(chunk_id) ON DELETE CASCADE,
     subject TEXT, predicate TEXT, object TEXT,
+    scope TEXT,                               -- qualifier: "Data Center", "GAAP", "Microsoft Cloud" ...
     value TEXT, unit TEXT, period TEXT,
     evidence        TEXT                      -- the sentence the relation was extracted from
 );

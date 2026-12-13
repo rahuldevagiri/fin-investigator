@@ -128,6 +128,7 @@ def fiscal_period_labels(ticker: str, period: Period) -> list[str]:
 class TemporalParse:
     periods: list[Period] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)      # how each expression was interpreted
+    matched: list[str] = field(default_factory=list)    # the time expressions as written in the query
 
     def add(self, period: Period, note: str) -> None:
         if period not in self.periods:
@@ -191,6 +192,7 @@ def parse(query: str, tickers: list[str] | None = None) -> TemporalParse:
     for kind, pattern in PATTERNS:
         for m in pattern.finditer(text):
             g = m.groups()
+            result.matched.append(m.group(0))
             if kind in ("year_ended", "quarter_ended"):
                 if g[0].lower() not in MONTHS:
                     continue

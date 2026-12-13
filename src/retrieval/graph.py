@@ -17,7 +17,8 @@ SEARCH
        "Who is the CFO of the company that acquired Activision Blizzard?"
        hop 1: activision blizzard <-[acquired]- microsoft
        hop 2: microsoft <-[holds_role: CFO]- amy hood
-  4. Rank the evidence chunks by support / hop (direct facts first, well-supported facts first).
+  4. Order the facts by hop, then support, and rank their chunks round-robin (first chunk of
+     every fact, then the second ones ...), so every step of a path has evidence near the top.
   Fallback (entity mentions): if no edge matched, return chunks whose spaCy entities contain a
   query name (e.g. "Taiwan Semiconductor"), ignoring names too common to identify anything.
 
@@ -163,18 +164,28 @@ class EntityGraph:
             if not predicates:                     # no relation asked for: direct neighbours only
                 break
 
-        scores: dict[int, float] = defaultdict(float)
-        for hop, fact in paths:
-            for chunk_id in fact.chunk_ids:
-                scores[chunk_id] = max(scores[chunk_id], fact.support / hop)
+        # Rank chunks ROUND-ROBIN over the facts (facts ordered by hop, then support): first the
+        # best chunk of every fact, then the second ones, ... A 2-hop answer needs evidence for
+        # BOTH hops ("Microsoft acquired Activision" AND "Amy Hood is Microsoft's CFO"), and
+        # "which companies did Microsoft acquire" should show every acquisition, not five chunks
+        # about the most frequent one.
+        paths.sort(key=lambda hp: (hp[0], -hp[1].support))
+        scores: dict[int, float] = {}
+        per_fact = [sorted(f.chunk_ids) for _, f in paths]
+        position = 0
+        for round_index in range(max((len(c) for c in per_fact), default=0)):
+            for chunks in per_fact:
+                if round_index < len(chunks) and chunks[round_index] not in scores:
+                    position += 1
+                    scores[chunks[round_index]] = 1.0 / position
         note = ""
         if not scores:                             # fallback: chunks that mention a query entity
+            scores = defaultdict(float)
             for name in self._mentioned_names(query):
                 for chunk_id in self.mentions[name]:
                     scores[chunk_id] += 1.0
             note = "no relation matched; entity-mention fallback" if scores else "no query entity found"
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)[:k]
-        paths.sort(key=lambda hp: (hp[0], -hp[1].support))
         return GraphResult(ranked, paths, entities, predicates, note)
 
     def _mentioned_names(self, query: str) -> list[str]:

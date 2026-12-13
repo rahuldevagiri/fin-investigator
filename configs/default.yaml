@@ -51,8 +51,23 @@ companies:
 fiscal_years: [2022, 2023, 2024]
 
 # ---------------------------------------------------------------- (P3)
+router:
+  candidate_k: 50               # each retriever returns this many candidates before fusion
+  # RRF weights per query type (retrieval.rrf_k is the RRF constant)
+  weights:
+    exact:    {bm25: 2.0, dense: 1.0}   # numbers, quoted terms, line items, tickers (student's choice)
+    semantic: {bm25: 1.0, dense: 2.0}   # paraphrased / explanatory questions
+    default:  {bm25: 1.0, dense: 1.0}
+  graph_weight: 2.0             # added when the query asks for a relationship and names an entity
+  period_boost: 1.5             # score multiplier for chunks from a document of the asked period
+  company_filter: true          # keep only chunks of the companies named in the query
+  semantic_cues: [why, how, explain, describe, discuss, impact, affect, risk, risks, strategy,
+                  outlook, drivers, reason, concerns, challenges, what does, what do]
+  multi_hop_cues: [compare, compared, comparison, versus, " vs ", faster than, slower than,
+                   more than, less than, difference between, both, outgrew, ratio, "growth from"]
+
 graph:
-  max_hops: 2                   # "CFO of the company that acquired Activision" needs 2 hops
+  max_hops: 2                  # "CFO of the company that acquired Activision" needs 2 hops
   # entity-mention fallback: ignore entity names found in more chunks than this (e.g. "Microsoft"):
   # they do not identify anything
   max_mention_chunks: 50

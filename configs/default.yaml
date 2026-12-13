@@ -74,6 +74,22 @@ xbrl:
     total_assets: [Assets]
     cash_and_equivalents: [CashAndCashEquivalentsAtCarryingValue]
 
+# Words used in the TEXT for each canonical metric (same names as xbrl.key_metrics).
+# Used by relation extraction now and by terminology normalisation in Phase 7
+# ("net sales" in Apple's filings and "revenue" in NVIDIA's are the same metric).
+terminology:
+  revenue: [total net sales, net sales, total revenue, net revenue, revenue, revenues]
+  gross_profit: [gross margin, gross profit]
+  operating_income: [operating income]
+  net_income: [net income]
+  rd_expense: [research and development expense, research and development, r&d]
+  eps_diluted: [diluted earnings per share, earnings per diluted share, diluted eps]
+
+extraction:
+  entity_labels: [ORG, PERSON, GPE, PRODUCT, DATE, MONEY, PERCENT]   # spaCy labels we keep
+  max_words_segment_name: 5     # longer list items are sentences, not segment names
+  spacy_batch_size: 64
+
 chunking:
   chunk_size_tokens: 512
   chunk_overlap_tokens: 64
@@ -90,8 +106,16 @@ dedup:
   min_tokens: 20
 
 classification:
-  test_size: 0.2
   max_features: 20000
+  ngram_range: [1, 2]           # words and word pairs ("risk factors", "net sales")
+  min_df: 2                     # ignore terms that occur in only one chunk
+  min_tokens: 20                # chunks shorter than this ("None.") carry no signal
+  # Section classifier: train on older filings, test on the newest ones (a realistic
+  # "new filing arrives" split; whole documents stay on one side, so no chunk-level leakage)
+  section_test_periods: ["FY2024", "Q2 FY2024"]
+  # Test chunks this similar (estimated Jaccard) to any training chunk count as "repeated
+  # boilerplate"; accuracy is also reported without them
+  novelty_jaccard: 0.5
 
 # ---------------------------------------------------------------- (P3)
 retrieval:

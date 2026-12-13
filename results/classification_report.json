@@ -1,0 +1,415 @@
+{
+  "label_note": "section labels are WEAK labels from SEC item headings (see src/ingest/section_labels.py)",
+  "section_classifier": {
+    "split": "train = all other periods (1032 chunks), test = ['FY2024', 'Q2 FY2024'] (658 chunks)",
+    "tfidf_logreg_all_test": {
+      "n": 658,
+      "accuracy": 0.9286,
+      "macro_f1": 0.8582
+    },
+    "tfidf_logreg_novel_test_only": {
+      "n": 369,
+      "accuracy": 0.9133,
+      "macro_f1": 0.839
+    },
+    "majority_baseline_all_test": {
+      "n": 658,
+      "accuracy": 0.2675,
+      "macro_f1": 0.0325
+    },
+    "majority_class": "financial_statements",
+    "per_class": {
+      "business": {
+        "precision": 0.8636363636363636,
+        "recall": 0.9827586206896551,
+        "f1-score": 0.9193548387096774,
+        "support": 58.0
+      },
+      "controls": {
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1-score": 0.8333333333333334,
+        "support": 10.0
+      },
+      "cover": {
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "f1-score": 0.9523809523809523,
+        "support": 20.0
+      },
+      "cybersecurity": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "equity_market": {
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1-score": 0.9473684210526315,
+        "support": 9.0
+      },
+      "exhibits": {
+        "precision": 0.8351648351648352,
+        "recall": 0.95,
+        "f1-score": 0.8888888888888888,
+        "support": 80.0
+      },
+      "financial_statements": {
+        "precision": 0.9933333333333333,
+        "recall": 0.8465909090909091,
+        "f1-score": 0.9141104294478528,
+        "support": 176.0
+      },
+      "governance": {
+        "precision": 0.9375,
+        "recall": 0.9375,
+        "f1-score": 0.9375,
+        "support": 16.0
+      },
+      "legal_proceedings": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1-score": 0.9333333333333333,
+        "support": 8.0
+      },
+      "market_risk": {
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1-score": 0.9411764705882353,
+        "support": 8.0
+      },
+      "mdna": {
+        "precision": 0.9509803921568627,
+        "recall": 0.941747572815534,
+        "f1-score": 0.9463414634146341,
+        "support": 103.0
+      },
+      "other": {
+        "precision": 0.9333333333333333,
+        "recall": 1.0,
+        "f1-score": 0.9655172413793104,
+        "support": 14.0
+      },
+      "risk_factors": {
+        "precision": 0.9551282051282052,
+        "recall": 1.0,
+        "f1-score": 0.9770491803278688,
+        "support": 149.0
+      },
+      "accuracy": 0.9285714285714286,
+      "macro avg": {
+        "precision": 0.8370263057706496,
+        "recall": 0.8871997771227768,
+        "f1-score": 0.8581811194505167,
+        "support": 658.0
+      },
+      "weighted avg": {
+        "precision": 0.9249214264885639,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.9236948539829228,
+        "support": 658.0
+      }
+    },
+    "top_terms": {
+      "business": [
+        "microsoft",
+        "learning",
+        "applications",
+        "organizations",
+        "computing",
+        "ai",
+        "support",
+        "tools"
+      ],
+      "controls": [
+        "control",
+        "internal control",
+        "financial reporting",
+        "over financial",
+        "control over",
+        "evaluation",
+        "controls",
+        "assurance that"
+      ],
+      "cover": [
+        "registrant",
+        "the registrant",
+        "indicate",
+        "by check",
+        "check",
+        "indicate by",
+        "check mark",
+        "looking statements"
+      ],
+      "equity_market": [
+        "100",
+        "100 00",
+        "shares",
+        "index",
+        "common stock",
+        "29 2017",
+        "total number",
+        "common"
+      ],
+      "exhibits": [
+        "january",
+        "january 30",
+        "corporation",
+        "nvidia corporation",
+        "corporation and",
+        "subsidiaries",
+        "january 31",
+        "of january"
+      ],
+      "financial_statements": [
+        "total",
+        "30 2023",
+        "in millions",
+        "millions",
+        "2022 2021",
+        "june 30",
+        "net",
+        "june"
+      ],
+      "governance": [
+        "proxy statement",
+        "proxy",
+        "statement",
+        "by reference",
+        "reference",
+        "is incorporated",
+        "incorporated herein",
+        "herein by"
+      ],
+      "legal_proceedings": [
+        "legal proceedings",
+        "proceedings",
+        "legal",
+        "proceedings in",
+        "our legal",
+        "10 for",
+        "note 13",
+        "the notes"
+      ],
+      "market_risk": [
+        "foreign currency",
+        "currency",
+        "risk",
+        "foreign",
+        "market risk",
+        "foreign exchange",
+        "exposures",
+        "rate"
+      ],
+      "mdna": [
+        "revenue",
+        "compared",
+        "year",
+        "billion",
+        "driven by",
+        "driven",
+        "gross margin",
+        "margin"
+      ],
+      "other": [
+        "director",
+        "trading",
+        "10b5",
+        "rule 10b5",
+        "leased",
+        "headquarters",
+        "facilities",
+        "certain information"
+      ],
+      "risk_factors": [
+        "could",
+        "may",
+        "adversely",
+        "products",
+        "our business",
+        "result",
+        "business",
+        "result in"
+      ]
+    }
+  },
+  "doc_type_classifier": {
+    "method": "leave-one-document-out, majority vote of chunk predictions",
+    "tfidf_logreg": {
+      "n": 27,
+      "accuracy": 0.963,
+      "macro_f1": 0.9641
+    },
+    "majority_baseline": {
+      "n": 27,
+      "accuracy": 0.3333,
+      "macro_f1": 0.125
+    },
+    "per_document": [
+      {
+        "doc": "data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.945
+      },
+      {
+        "doc": "data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.895
+      },
+      {
+        "doc": "data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.896
+      },
+      {
+        "doc": "data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm",
+        "true": "10-Q",
+        "predicted": "10-Q",
+        "vote_share": 0.824
+      },
+      {
+        "doc": "data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm",
+        "true": "10-Q",
+        "predicted": "10-Q",
+        "vote_share": 0.667
+      },
+      {
+        "doc": "data/raw/AAPL/8-K_Q4_FY2022_0000320193-22-000107.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/AAPL/8-K_Q4_FY2023_0000320193-23-000104.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/AAPL/8-K_Q4_FY2024_0000320193-24-000120.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 0.889
+      },
+      {
+        "doc": "data/raw/AAPL/companyfacts_CIK0000320193.json",
+        "true": "XBRL-FACTS",
+        "predicted": "XBRL-FACTS",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.669
+      },
+      {
+        "doc": "data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.593
+      },
+      {
+        "doc": "data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.573
+      },
+      {
+        "doc": "data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm",
+        "true": "10-Q",
+        "predicted": "10-K",
+        "vote_share": 0.488
+      },
+      {
+        "doc": "data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm",
+        "true": "10-Q",
+        "predicted": "10-Q",
+        "vote_share": 0.602
+      },
+      {
+        "doc": "data/raw/MSFT/8-K_Q4_FY2022_0001193125-22-202034.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 0.944
+      },
+      {
+        "doc": "data/raw/MSFT/8-K_Q4_FY2023_0000950170-23-034400.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 0.941
+      },
+      {
+        "doc": "data/raw/MSFT/8-K_Q4_FY2024_0000950170-24-087835.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/MSFT/companyfacts_CIK0000789019.json",
+        "true": "XBRL-FACTS",
+        "predicted": "XBRL-FACTS",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.88
+      },
+      {
+        "doc": "data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.806
+      },
+      {
+        "doc": "data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm",
+        "true": "10-K",
+        "predicted": "10-K",
+        "vote_share": 0.721
+      },
+      {
+        "doc": "data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm",
+        "true": "10-Q",
+        "predicted": "10-Q",
+        "vote_share": 0.706
+      },
+      {
+        "doc": "data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm",
+        "true": "10-Q",
+        "predicted": "10-Q",
+        "vote_share": 0.701
+      },
+      {
+        "doc": "data/raw/NVDA/8-K_Q4_FY2022_0001045810-22-000008.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/NVDA/8-K_Q4_FY2023_0001045810-23-000014.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/NVDA/8-K_Q4_FY2024_0001045810-24-000028.txt",
+        "true": "8-K",
+        "predicted": "8-K",
+        "vote_share": 1.0
+      },
+      {
+        "doc": "data/raw/NVDA/companyfacts_CIK0001045810.json",
+        "true": "XBRL-FACTS",
+        "predicted": "XBRL-FACTS",
+        "vote_share": 1.0
+      }
+    ]
+  },
+  "config_hash": "e7f14cd3"
+}

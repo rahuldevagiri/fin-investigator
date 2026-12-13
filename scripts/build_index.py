@@ -10,8 +10,9 @@ For each document (manifest order: oldest filing first):
               chunks with >= dedup.min_tokens tokens (step 2.6 policy)
   6. extract  spaCy entities + rule-based relations (not for XBRL JSON: already structured)
   7. store    one transaction per document
-  8. bm25     add the new original chunks to the BM25 index (incremental, data/index/bm25.pkl)
-Later phases add: embeddings (FAISS) and the entity graph.
+  8. bm25     add the new original chunks to the BM25 index (incremental)
+  9. embed    embed the new original chunks and add them to the FAISS index (incremental)
+Indexes live in data/processed/index/. A later phase adds the entity graph.
 
 "Incremental": a second run only processes files whose hash is new. The LSH index is rebuilt
 from the stored chunks at start-up, so new documents are compared with everything indexed.
@@ -40,6 +41,8 @@ from src.ingest.metadata import metadata_for
 from src.ingest.section_labels import section_label
 from src.retrieval.bm25 import INDEX_PATH as BM25_PATH
 from src.retrieval.bm25 import update_from_db as update_bm25
+from src.retrieval.dense import index_path as dense_index_path
+from src.retrieval.dense import update_from_db as update_dense
 from src.storage.db import connect, find_document_by_sha, insert_document, next_chunk_id
 from src.utils.config import PROJECT_ROOT, load_config
 from src.utils.logging_setup import get_logger
@@ -47,7 +50,7 @@ from src.utils.logging_setup import get_logger
 log = get_logger("build_index")
 cfg = load_config()
 D = cfg["dedup"]
-STAGES = ["hash", "parse", "chunk", "classify", "dedup", "extract", "store", "bm25"]
+STAGES = ["hash", "parse", "chunk", "classify", "dedup", "extract", "store", "bm25", "embed"]
 
 
 def sha256_of(path: Path) -> str:
@@ -167,7 +170,7 @@ def main() -> None:
 
     db_path = cfg.path("db")
     if args.rebuild:
-        for path in (db_path, BM25_PATH):          # indexes are derived from the database
+        for path in (db_path, BM25_PATH, dense_index_path()):   # indexes are derived from the database
             if path.exists():
                 path.unlink()
                 log.info("Deleted %s", path)
@@ -188,6 +191,9 @@ def main() -> None:
         t = time.perf_counter()
         update_bm25(conn)                 # adds only chunks the BM25 index does not have yet
         timings["bm25"] += time.perf_counter() - t
+        t = time.perf_counter()
+        update_dense(conn)                # embeds only chunks the FAISS index does not have yet
+        timings["embed"] += time.perf_counter() - t
     finally:
         conn.close()
     total = time.perf_counter() - start

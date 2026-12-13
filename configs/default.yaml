@@ -133,6 +133,12 @@ retrieval:
     model_name: BAAI/bge-small-en-v1.5
     alt_model_name: sentence-transformers/all-MiniLM-L6-v2
     batch_size: 32
+    # bge v1.5 recommends this instruction in front of short retrieval QUERIES (not passages);
+    # all-MiniLM-L6-v2 uses no prefix (set to "" when switching models)
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    # embed "company form period | section" + text: the header gives each chunk its context
+    # ("Risk Factors" of NVIDIA's FY2024 10-K), which the chunk text alone often lacks
+    contextual_header: true
     index_type: flat            # flat (exact) | hnsw (approximate)
     hnsw_m: 32
     hnsw_ef_search: 64

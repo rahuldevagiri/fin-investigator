@@ -1,0 +1,24 @@
+{
+  "n_chunks": 1941,
+  "n_near_duplicates": 208,
+  "seconds": 24.2,
+  "threshold": 0.8,
+  "bands": 16,
+  "num_perm": 128,
+  "ground_truth_company": "AAPL",
+  "ground_truth_chunks": 463,
+  "ground_truth_pairs_compared": 106953,
+  "true_near_duplicate_pairs": 129,
+  "pairs_linked_directly": 52,
+  "pairs_whose_later_chunk_was_flagged": 126,
+  "minhash_mean_abs_error_for_pairs_with_J_ge_0.5": 0.0235,
+  "n_pairs_for_error": 348,
+  "s_curve": {
+    "0.3": 0.001,
+    "0.5": 0.0607,
+    "0.7": 0.6133,
+    "0.8": 0.947,
+    "0.9": 0.9999
+  },
+  "config_hash": "c21f470c"
+}

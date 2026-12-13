@@ -1,0 +1,269 @@
+chunk,duplicate_of,estimated_jaccard,exact_jaccard,doc,doc_of_original,section,text_start
+75,72,1.0,1.0,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 4. MINE SAFETY DISCLOSURES,Not Applicable.
+104,101,1.0,1.0,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 9B. OTHER INFORMATION,None.
+253,72,1.0,1.0,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 4. MINE SAFETY DISCLOSURES,Not applicable.
+335,72,1.0,1.0,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,"Item 9, 9A",Not applicable.
+339,72,1.0,1.0,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,"Item 9B, 9C, 10, 11, 12, 13, 14",Not applicable.
+340,72,1.0,1.0,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 9C. DISCLOSURE REGARDING FOREIGN JURISDICTIONS THAT PRE,Not applicable.
+399,104,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 1B. Unresolved Staff Comments,None.
+402,72,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 4. Mine Safety Disclosures,Not applicable.
+455,104,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 9. Changes in and Disagreements with Accountants on Acc,None.
+459,72,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 9C. Disclosure Regarding Foreign Jurisdictions that Pre,Not applicable.
+462,461,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 12. Security Ownership of Certain Beneficial Owners and,The information required by this Item will be included in the 2023 Proxy Stateme
+463,461,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,"Item 13. Certain Relationships and Related Transactions, and",The information required by this Item will be included in the 2023 Proxy Stateme
+464,461,1.0,1.0,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 14. Principal Accountant Fees and Services,The information required by this Item will be included in the 2023 Proxy Stateme
+490,15,0.945,0.957,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+________"
+554,72,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 1B. UNRESOLVED STAFF COMMENTS,Not applicable.
+556,74,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 3. LEGAL PROCEEDINGS,Please see Note 13 of the Notes to the Consolidated Financial Statements in Part
+557,72,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 4. MINE SAFETY DISCLOSURES,Not applicable.
+567,87,0.984,0.989,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CO,the contract; (3) determination of the transaction price; (4) allocation of the 
+568,88,0.852,0.764,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CO,"a period, we record a provision for such loss in that period.
+Refer to Note 1 of"
+580,100,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,The information required by this Item is set forth in our Consolidated Financial
+581,104,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 9. CHANGES IN AND DISAGREEMENTS WITH ACCOUNTANTS ON ACC,None.
+583,103,0.961,0.947,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 9A. CONTROLS AND PROCEDURES,"and procedures or our internal controls, will prevent all error and all fraud. A"
+584,581,1.0,1.0,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,ITEM 9B. OTHER INFORMATION,None.
+588,108,0.844,0.839,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 12. SECURITY OWNERSHIP OF CERTAIN BENEFICIAL OWNERS AND,"Ownership of NVIDIA Securities
+Information regarding ownership of NVIDIA securit"
+589,109,0.812,0.811,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,"ITEM 13. CERTAIN RELATIONSHIPS AND RELATED TRANSACTIONS, AND",Information regarding related transactions and director independence required by
+592,112,0.914,0.905,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 15. EXHIBIT AND FINANCIAL STATEMENT SCHEDULES,"of January 29, 2023 and January 30, 2022, and the results of its operations and "
+593,113,0.883,0.854,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 15. EXHIBIT AND FINANCIAL STATEMENT SCHEDULES,and operating effectiveness of internal control based on the assessed risk. Our 
+734,187,0.914,0.933,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+754,209,0.828,0.827,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,. The competitive position of Linux has also benefited from the large number of 
+761,216,0.828,0.805,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,enterprises and public-sector organizations worldwide to identify and meet their
+762,217,0.93,0.906,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,"-added resellers (""VAR""), and retailers. Although each type of reselling partner"
+763,218,0.891,0.836,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,"expiring agreement that is designed to support all customers over time, whether "
+765,220,0.859,0.875,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,", Human Resources in November 2014. Prior to that Ms. Hogan was Corporate Vice P"
+766,221,0.953,0.949,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,"Form 10-Q, current reports on Form 8-K, and any amendments to those reports, as "
+767,222,1.0,0.996,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1A ITEM 1A. RISK FACTORS,Our operations and financial results are subject to various risks and uncertaint
+781,235,0.859,0.857,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1A ITEM 1A. RISK FACTORS,"OneDrive, SharePoint Online, Skype, Xbox, and Outlook.com through the incorporat"
+796,252,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 3. LEGAL PROCEEDINGS,"Refer to Note 15 - Contingencies of the Notes to Financial Statements (Part II, "
+797,72,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 4. MINE SAFETY DISCLOSURES,Not applicable.
+819,274,0.852,0.868,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,or not distinct and accounted for together with the cloud service and recognized
+820,275,0.828,0.839,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,extent to which the fair value is less than cost. This determination requires si
+821,276,0.898,0.864,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"discounted cash flow methodology. This analysis requires significant judgments, "
+852,307,0.836,0.808,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,"deductible for income tax purposes.
+(b)Includes $986 million of convertible seni"
+880,72,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,"Item 9, 9A",Not applicable.
+881,336,0.844,0.913,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 9A. CONTROLS AND PROCEDURES,"Under the supervision and with the participation of our management, including th"
+882,337,0.93,0.922,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 9A. CONTROLS AND PROCEDURES,"Microsoft Corporation and subsidiaries (the ""Company"") as of June 30, 2023, base"
+883,338,0.961,0.976,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 9A. CONTROLS AND PROCEDURES,reporting includes those policies and procedures that (1) pertain to the mainten
+885,72,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,ITEM 9C. DISCLOSURE REGARDING FOREIGN JURISDICTIONS THAT PRE,Not applicable.
+886,341,0.953,0.934,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,"ITEM 10. DIRECTORS, EXECUTIVE OFFICERS, AND CORPORATE GOVERN","A list of our executive officers and biographical information appears in Part I,"
+887,342,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 11. EXECUTIVE COMPENSATION,"The information in the Proxy Statement set forth under the captions ""Director Co"
+888,343,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 12. SECURITY OWNERSHIP OF CERTAIN BENEFICIAL OWNERS AND,"The information in the Proxy Statement set forth under the captions ""Stock Owner"
+889,344,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,"ITEM 13. CERTAIN RELATIONSHIPS AND RELATED TRANSACTIONS, AND","The information set forth in the Proxy Statement under the captions ""Director In"
+890,345,1.0,1.0,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 14. PRINCIPAL ACCOUNTANT FEES AND SERVICES,"Information concerning fees and services provided by our principal accountant, D"
+892,347,0.812,0.771,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 15 PART IV,"Incorporated by Reference
+Exhibit Number | Exhibit Description | Filed Herewith "
+901,651,0.922,0.912,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,,others should note that we announce material financial information to our invest
+931,675,1.0,1.0,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 2. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CO,"Forward-Looking Statements
+This Quarterly Report on Form 10-Q contains forward-l"
+948,688,0.938,0.895,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 3. QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKE,"Investment and Interest Rate Risk
+Financial market risks related to investment a"
+949,689,0.961,0.927,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 4. CONTROLS AND PROCEDURES,"Controls and Procedures
+Disclosure Controls and Procedures
+Based on their evalua"
+950,690,1.0,1.0,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 1. LEGAL PROCEEDINGS,"Refer to Part I, Item 1, Note 13 of the Notes to Condensed Consolidated Financia"
+965,707,0.938,0.939,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 1A. RISK FACTORS,"on cybersecurity vulnerabilities and risks, and enforcement activity resulting f"
+966,708,0.859,0.824,data/raw/NVDA/10-Q_Q2_FY2024_0001045810-23-000175.htm,data/raw/NVDA/10-Q_Q1_FY2024_0001045810-23-000093.htm,ITEM 1A. RISK FACTORS,"or facilitating AI, and may in the future result in additional restrictions impa"
+983,838,0.859,0.813,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 1 PART I. FINANCIAL INFORMATION,potential outcome of uncertain tax positions that have been recognized in our co
+984,839,0.938,0.938,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 1 PART I. FINANCIAL INFORMATION,qualitative assessment on a periodic basis and recognize an impairment if there 
+1029,824,0.836,0.842,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,"Item 3, 4","RISKS
+We are exposed to economic risk from foreign exchange rates, interest rate"
+1032,222,1.0,0.996,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 1A. RISK FACTORS,Our operations and financial results are subject to various risks and uncertaint
+1033,768,1.0,1.0,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,price and the perceived utility of the device and its platform. Users are increa
+1034,769,1.0,1.0,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,needs of our customers. To compete effectively we must also be responsive to tec
+1035,770,1.0,1.0,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"AI, and Azure IoT Edge. We may not establish market share sufficient to achieve "
+1036,771,0.805,0.811,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"and technologies, including the Windows operating system, Microsoft 365, Bing, S"
+1037,772,0.844,0.809,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"that they do not advance our business strategy, that we get an unsatisfactory re"
+1038,773,0.938,0.942,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"amortizable intangible assets is determined, negatively affecting our results of"
+1039,774,0.922,0.928,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"facilities, network, or data security could disrupt the security of our systems "
+1040,775,0.922,0.922,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,product can persist even after we have issued security patches if customers have
+1041,776,0.898,0.932,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,production services are not directly compromised. We are committed to notifying 
+1042,777,0.906,0.938,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,affect our reputation and revenue. Actual or perceived vulnerabilities may lead 
+1043,778,0.977,0.947,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"services and could limit adoption of our cloud-based solutions by consumers, bus"
+1044,779,0.938,0.933,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"our brands, and user engagement. Regulations and other initiatives to make platf"
+1045,780,0.969,0.942,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"or training methodologies may be flawed. Datasets may be overbroad, insufficient"
+1046,781,0.914,0.941,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"Bing, Azure, Microsoft Account services, Microsoft 365, Microsoft Teams, Dynamic"
+1047,782,0.945,0.932,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,. Although our license agreements typically contain provisions that eliminate or
+1048,783,0.891,0.881,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"increase. Certain foreign governments, particularly in China and other countries"
+1049,784,0.953,0.935,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,with Anti-Corruption Laws or competition laws could result in significant fines 
+1050,785,0.805,0.83,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,certain U.S.-based services that involve the transfer of data to the U.S. In the
+1051,786,0.867,0.867,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,regulatory developments that impede realizing the expected return from this inve
+1052,787,0.844,0.87,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"of AI and content moderation, which could increase costs or restrict opportunity"
+1058,793,0.812,0.83,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,", political, labor, or economic conditions in a country or region, and difficult"
+1069,361,0.883,0.905,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+1107,581,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 1B. Unresolved Staff Comments,None.
+1108,72,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 1C. Cybersecurity,Not applicable.
+1112,72,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 4. Mine Safety Disclosures,Not applicable.
+1127,1066,0.828,0.854,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/8-K_Q4_FY2023_0000320193-23-000104.txt,Item 8. Financial Statements and Supplementary Data,"9
+Total comprehensive income | $96,652 | $88,531 | $95,249
+See accompanying Note"
+1158,454,0.883,0.852,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 8. Financial Statements and Supplementary Data,"U.S. Securities and Exchange Commission and the PCAOB.
+We conducted our audit in"
+1159,581,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 9. Changes in and Disagreements with Accountants on Acc,None.
+1160,456,0.922,0.914,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 9A. Controls and Procedures,"Evaluation of Disclosure Controls and Procedures
+Based on an evaluation under th"
+1161,457,0.883,0.885,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 9A. Controls and Procedures,"can provide absolute assurance that all control issues and instances of fraud, i"
+1163,72,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 9C. Disclosure Regarding Foreign Jurisdictions that Pre,Not applicable.
+1166,1165,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 12. Security Ownership of Certain Beneficial Owners and,The information required by this Item will be included in the 2024 Proxy Stateme
+1167,1165,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,"Item 13. Certain Relationships and Related Transactions, and",The information required by this Item will be included in the 2024 Proxy Stateme
+1168,1165,1.0,1.0,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 14. Principal Accountant Fees and Services,The information required by this Item will be included in the 2024 Proxy Stateme
+1169,465,0.805,0.754,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"(a)Documents filed as part of this report
+(1)All financial statements
+Index to C"
+1170,466,0.953,0.97,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"Floating Rate Notes due 2016, Floating Rate Notes due 2018, 0.45% Notes due 2016"
+1171,467,0.977,0.977,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"| 8-K | 4.1 | 7/31/15
+4.9 | Officer's Certificate of the Registrant, dated as of"
+1172,468,0.992,0.984,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"4.14 | Officer's Certificate of the Registrant, dated as of May 11, 2017, includ"
+1173,469,0.992,0.985,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"Registrant and The Bank of New York Mellon Trust Company, N.A., as Trustee. | S-"
+1179,976,0.969,0.962,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+1219,1010,1.0,1.0,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,Item 2 ITEM 2. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"Note About Forward-Looking Statements
+This report includes estimates, projection"
+1244,1028,0.898,0.838,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,Item 2 ITEM 2. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"included in cost of revenue over the estimated life of the products.
+Legal and O"
+1246,824,0.805,0.794,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,"Item 3, 4","RISKS
+We are exposed to economic risk from foreign exchange rates, interest rate"
+1247,1030,0.914,0.883,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,ITEM 4. CONTROLS AND PROCEDURES,"Under the supervision and with the participation of our management, including th"
+1249,1032,1.0,1.0,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,ITEM 1A. RISK FACTORS,Our operations and financial results are subject to various risks and uncertaint
+1250,768,1.0,1.0,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,price and the perceived utility of the device and its platform. Users are increa
+1251,769,0.945,0.955,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,needs of our customers. To compete effectively we must also be responsive to tec
+1252,770,0.969,0.972,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,", and Azure IoT Edge. We may not establish market share sufficient to achieve sc"
+1253,1036,0.977,0.968,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,ITEM 1A. RISK FACTORS,", and technologies, including the Windows operating system, Microsoft 365, Bing,"
+1254,1037,0.906,0.865,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,ITEM 1A. RISK FACTORS,", including that they do not advance our business strategy, that we get an unsat"
+1272,789,0.93,0.914,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"jurisdictions' administrative interpretations, decisions, policies, and position"
+1273,790,0.875,0.923,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"If our reputation or our brands are damaged, our business and operating results "
+1274,791,0.859,0.795,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,", which may be exacerbated by market downturns or events that affect global fina"
+1275,792,0.875,0.89,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,to sanctions and impact our ability to do business in some markets or with some 
+1276,793,0.859,0.865,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 1A. RISK FACTORS,"ism, or economic nationalism may result in higher tariffs, local sourcing initia"
+1314,581,1.0,1.0,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 3. Defaults Upon Senior Securities,None.
+1315,72,1.0,1.0,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 4. Mine Safety Disclosures,Not applicable.
+1319,491,0.906,0.918,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,,"to file such reports), and (2) has been subject to such filing requirements for "
+1322,494,0.969,0.938,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,,which are based on our management's beliefs and assumptions and on information c
+1384,549,0.859,0.841,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 1A. Risk Factors,"under China's law, including personal data, may not be transferable outside of C"
+1388,1315,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 1B. Unresolved Staff Comments,Not applicable.
+1391,555,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 2. Properties,"Our headquarters is in Santa Clara, California. We own and lease approximately 3"
+1392,74,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 3. Legal Proceedings,Please see Note 13 of the Notes to the Consolidated Financial Statements in Part
+1393,1315,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 4. Mine Safety Disclosures,Not applicable.
+1417,100,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 8. Financial Statements and Supplementary Data,The information required by this Item is set forth in our Consolidated Financial
+1418,1314,1.0,1.0,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 9. Changes in and Disagreements with Accountants on Acc,None.
+1423,586,0.977,0.963,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,"Item 10. Directors, Executive Officers and Corporate Governa","Identification of Directors
+Information regarding directors required by this ite"
+1425,108,0.891,0.839,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 12. Security Ownership of Certain Beneficial Owners and,"Ownership of NVIDIA Securities
+Information regarding ownership of NVIDIA securit"
+1426,109,0.852,0.811,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,"Item 13. Certain Relationships and Related Transactions, and",Information regarding related transactions and director independence required by
+1429,592,0.922,0.894,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 15. Exhibit and Financial Statement Schedules,"of the Company as of January 28, 2024 and January 29, 2023, and the results of i"
+1430,593,0.992,0.982,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2023_0001045810-23-000017.htm,Item 15. Exhibit and Financial Statement Schedules,and evaluating the design and operating effectiveness of internal control based 
+1442,124,0.867,0.796,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 15. Exhibit and Financial Statement Schedules,"intellectual property matters, taxes, labor and employment, competition and anti"
+1444,126,0.805,0.863,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 15. Exhibit and Financial Statement Schedules,with maturities of greater than three months when purchased. We currently classi
+1445,127,0.891,0.893,data/raw/NVDA/10-K_FY2024_0001045810-24-000029.htm,data/raw/NVDA/10-K_FY2022_0001045810-22-000036.htm,Item 15. Exhibit and Financial Statement Schedules,"fair value hedges, the gains or losses are recognized in earnings in the periods"
+1501,1282,0.938,0.953,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+1502,1283,0.859,0.88,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,,"the past 90 days.
+Yes ☒ No ☐
+Indicate by check mark whether the Registrant has s"
+1520,1299,1.0,1.0,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 2. Management's Discussion and Analysis of Financial Co,"This Item and other sections of this Quarterly Report on Form 10-Q (""Form 10-Q"")"
+1529,1307,0.859,0.825,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 3. Quantitative and Qualitative Disclosures About Marke,There have been no material changes to the Company's market risk during the firs
+1530,1308,0.828,0.843,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 4. Controls and Procedures,"Evaluation of Disclosure Controls and Procedures
+Based on an evaluation under th"
+1534,1312,0.828,0.749,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 1A. Risk Factors,"the world, which can result in legal proceedings and claims against the Company "
+1536,1314,1.0,1.0,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 3. Defaults Upon Senior Securities,None.
+1537,1163,1.0,1.0,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 4. Mine Safety Disclosures,Not applicable.
+1539,1317,0.836,0.849,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,data/raw/AAPL/10-Q_Q1_FY2024_0000320193-24-000006.htm,Item 6. Exhibits,"Incorporated by Reference
+Exhibit Number | Exhibit Description | Form | Exhibit "
+1540,734,0.961,0.968,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+1563,214,0.844,0.805,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 1 Note About Forward-Looking Statements,"broad range of other disciplines.
+-LinkedIn - focuses on our services that trans"
+1600,1276,0.945,0.946,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,Item 1A ITEM 1A. RISK FACTORS,"Changes to trade policy or agreements as a result of populism, protectionism, or"
+1601,250,0.82,0.795,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,"Item 1B, 1C",We have received no written comments regarding our periodic or current reports f
+1607,252,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 3. LEGAL PROCEEDINGS,"Refer to Note 15 - Contingencies of the Notes to Financial Statements (Part II, "
+1608,1537,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,ITEM 4. MINE SAFETY DISCLOSURES,Not applicable.
+1628,274,0.945,0.949,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"based service includes both on-premises software licenses and cloud services, ju"
+1629,275,0.961,0.936,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"an investment exceeds its fair value, we evaluate, among other factors, general "
+1630,276,0.945,0.956,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"units, and determination of the fair value of each reporting unit. The fair valu"
+1632,823,0.828,0.832,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 7 ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINAN,"providing division of responsibilities, careful selection and training of qualif"
+1633,824,0.867,0.801,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 7A ITEM 7A. QUANTITATIVE AND QUALITATIVE DISCLOSURES AB,"RISKS
+We are exposed to economic risk from foreign exchange rates, interest rate"
+1640,286,0.828,0.861,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,on the balance sheet date. Revenue and expenses are translated at average rates 
+1641,287,0.898,0.895,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,obligations when sold with SA. Revenue allocated to SA is generally recognized r
+1642,288,0.883,0.902,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,"cloud services are provided.
+Judgment is required to determine the SSP for each "
+1645,836,0.82,0.804,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,product distribution centers; costs incurred to include software on PCs sold by 
+1646,292,0.914,0.894,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,". Advertising expense was $1.7 billion, $904 million, and $1.5 billion in fiscal"
+1648,1189,0.852,0.839,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,liabilities and measured at fair value. The accounting for changes in the fair v
+1649,840,0.836,0.86,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,"spot prices for currencies. Our Level 2 investments include commercial paper, ce"
+1650,841,0.812,0.785,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,"computer equipment, two to six years; buildings and improvements, five to 15 yea"
+1655,989,0.812,0.837,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-Q_Q1_FY2024_0000950170-23-054855.htm,Item 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA,"| 2,703 | 0 | 0 | 2,703 | 894 | 1,809 | 0
+Foreign government bonds | Level 2 | 4"
+1692,1537,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,"Item 9, 9A",Not applicable.
+1695,1158,0.859,0.844,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,ITEM 9A. CONTROLS AND PROCEDURES,to be independent with respect to the Company in accordance with the U.S. federa
+1696,1278,0.906,0.893,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-Q_Q2_FY2024_0000950170-24-008814.htm,"Item 9B, 9C, 10","Insider Trading Arrangements
+None of our officers or directors, as defined in Ru"
+1697,1537,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,ITEM 9C. DISCLOSURE REGARDING FOREIGN JURISDICTIONS THAT PRE,Not applicable.
+1700,342,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,"Item 11, 12, 13, 14","The information in the Proxy Statement set forth under the captions ""Director Co"
+1701,888,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,ITEM 12. SECURITY OWNERSHIP OF CERTAIN BENEFICIAL OWNERS AND,"The information in the Proxy Statement set forth under the captions ""Stock Owner"
+1702,344,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,"ITEM 13. CERTAIN RELATIONSHIPS AND RELATED TRANSACTIONS, AND","The information set forth in the Proxy Statement under the captions ""Director In"
+1703,345,1.0,1.0,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2022_0001564590-22-026876.htm,ITEM 14. PRINCIPAL ACCOUNTANT FEES AND SERVICES,"Information concerning fees and services provided by our principal accountant, D"
+1704,891,0.812,0.805,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 15 PART IV,"(a)Financial Statements and Schedules
+The financial statements are set forth und"
+1705,892,0.922,0.919,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 15 PART IV,"Incorporated by Reference
+Exhibit Number | Exhibit Description | Filed Herewith "
+1706,893,0.875,0.91,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 15 PART IV,"K | 4.2 | 5/1/2013
+4.10 | Seventh Supplemental Indenture for 2.125% Notes due 20"
+1707,894,0.828,0.903,data/raw/MSFT/10-K_FY2024_0000950170-24-087843.htm,data/raw/MSFT/10-K_FY2023_0000950170-23-035122.htm,Item 15 PART IV,"and 4.750% Notes due 2055, dated as of November 3, 2015, between Microsoft Corpo"
+1736,1069,0.836,0.894,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,,"UNITED STATES
+SECURITIES AND EXCHANGE COMMISSION
+Washington, D.C. 20549
+FORM 10-"
+1737,1070,0.938,0.935,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,,"of the Act.
+Yes ☐ No ☒
+Indicate by check mark whether the Registrant (1) has fil"
+1740,1073,0.867,0.863,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,,"in Part I, Item 1A of this Form 10-K under the heading ""Risk Factors."" The Compa"
+1742,1075,0.891,0.855,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1. Business,".
+Cloud Services
+The Company's cloud services store and keep customers' content "
+1743,1076,0.914,0.902,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1. Business,"products and services are highly competitive, and are characterized by aggressiv"
+1744,1077,0.812,0.873,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1. Business,or limited sources. The Company also competes for various components with other 
+1748,1080,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1A. Risk Factors,"The Company's business, reputation, results of operations, financial condition a"
+1752,1084,1.0,0.995,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1A. Risk Factors,"s and copyrights and has registered, and applied to register, additional patents"
+1760,384,0.875,0.88,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 1A. Risk Factors,content can be for relatively short time periods and do not guarantee the contin
+1761,385,0.898,0.924,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 1A. Risk Factors,"materially adversely affect the Company's business, reputation, results of opera"
+1762,386,0.82,0.85,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 1A. Risk Factors,customer transactions or impeding the manufacturing and shipping of the Company'
+1766,1098,0.852,0.84,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 1A. Risk Factors,", data security and data localization; consumer protection; advertising, sales, "
+1770,394,0.867,0.836,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 1A. Risk Factors,provided to customers. Any failure by the Company to comply with these public st
+1775,1536,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,Item 1B. Unresolved Staff Comments,None.
+1777,1109,0.844,0.846,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 2. Properties,"The Company's headquarters is located in Cupertino, California. As of September "
+1780,1537,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,Item 4. Mine Safety Disclosures,Not applicable.
+1790,1122,0.938,0.879,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 7. Management's Discussion and Analysis of Financial Co,""" of the Notes to Consolidated Financial Statements in Part II, Item 8 of this F"
+1791,1123,0.867,0.858,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 7A. Quantitative and Qualitative Disclosures About Mark,The Company is exposed to economic risk from interest rates and foreign exchange
+1825,454,0.945,0.925,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 8. Financial Statements and Supplementary Data,internal control over financial reporting was maintained in all material respect
+1826,1536,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,Item 9. Changes in and Disagreements with Accountants on Acc,None.
+1827,1160,0.977,0.972,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 9A. Controls and Procedures,"Evaluation of Disclosure Controls and Procedures
+Based on an evaluation under th"
+1828,1161,0.945,0.92,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 9A. Controls and Procedures,"can provide absolute assurance that all control issues and instances of fraud, i"
+1830,1537,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-Q_Q2_FY2024_0000320193-24-000069.htm,Item 9C. Disclosure Regarding Foreign Jurisdictions that Pre,Not applicable.
+1833,1832,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,Item 12. Security Ownership of Certain Beneficial Owners and,The information required by this Item will be included in the 2025 Proxy Stateme
+1834,1832,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,"Item 13. Certain Relationships and Related Transactions, and",The information required by this Item will be included in the 2025 Proxy Stateme
+1835,1832,1.0,1.0,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,Item 14. Principal Accountant Fees and Services,The information required by this Item will be included in the 2025 Proxy Stateme
+1837,1170,1.0,0.996,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 15. Exhibit and Financial Statement Schedules,"global notes representing the Floating Rate Notes due 2016, Floating Rate Notes "
+1838,1171,1.0,0.985,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2023_0000320193-23-000106.htm,Item 15. Exhibit and Financial Statement Schedules,"due 2042. | 8-K | 4.1 | 7/31/15
+4.9 | Officer's Certificate of the Registrant, d"
+1840,469,0.859,0.804,data/raw/AAPL/10-K_FY2024_0000320193-24-000123.htm,data/raw/AAPL/10-K_FY2022_0000320193-22-000108.htm,Item 15. Exhibit and Financial Statement Schedules,"dated as of September 11, 2019, including forms of global notes representing the"

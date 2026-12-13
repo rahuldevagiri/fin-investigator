@@ -83,6 +83,11 @@ dedup:
   minhash_num_perm: 128
   lsh_bands: 16                 # 16 bands x 8 rows: candidate threshold ~ (1/16)^(1/8) = 0.71
   jaccard_threshold: 0.8        # confirmed near-duplicate if estimated Jaccard >= this
+  # Linking policy (pipeline, step 2.9): a duplicate chunk is linked to its original and not
+  # indexed again. Only within the same company, and only for chunks with real content:
+  # "Not applicable." in Microsoft's 10-K must not be hidden behind NVIDIA's identical chunk.
+  same_company_only: true
+  min_tokens: 20
 
 classification:
   test_size: 0.2

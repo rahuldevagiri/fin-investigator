@@ -18,6 +18,7 @@ paths:
   models_dir: models            # fine-tuned models (gitignored)
   results_dir: results          # committed: CSVs, plots, run logs
   logs_dir: logs                # gitignored
+  upload_dir: data/uploads      # files uploaded in the app (gitignored), then indexed
 
 logging:
   level: INFO
@@ -66,8 +67,13 @@ router:
   multi_hop_cues: [compare, compared, comparison, versus, " vs ", faster than, slower than,
                    more than, less than, difference between, both, outgrew, ratio, "growth from"]
 
+upload:
+  # an upload has no manifest row: its company is the configured company named at least this
+  # often in its text (otherwise unknown)
+  min_company_mentions: 5
+
 graph:
-  max_hops: 2                  # "CFO of the company that acquired Activision" needs 2 hops
+  max_hops: 2                 # "CFO of the company that acquired Activision" needs 2 hops
   # entity-mention fallback: ignore entity names found in more chunks than this (e.g. "Microsoft"):
   # they do not identify anything
   max_mention_chunks: 50

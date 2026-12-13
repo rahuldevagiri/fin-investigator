@@ -13,6 +13,7 @@ __pycache__/
 # --- data, models, caches (rebuild them with the scripts) ---
 data/raw/
 data/processed/
+data/uploads/
 models/
 *.safetensors
 *.bin

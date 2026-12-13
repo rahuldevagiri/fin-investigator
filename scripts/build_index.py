@@ -28,6 +28,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -93,8 +94,17 @@ class DedupIndex:
         return best[0] if best else None
 
 
-def process(path: Path, conn, dedup: DedupIndex, timings: dict) -> dict | None:
-    """Run all stages for one file; returns a summary dict, or None if skipped."""
+def guess_company(text: str) -> tuple[str, int]:
+    """For uploads without a manifest row: the configured company named most often in the text
+    (ticker, number of mentions), or ("", 0) if none reaches upload.min_company_mentions."""
+    counts = {c["ticker"]: len(re.findall(r"\b" + re.escape(c["name"].split()[0]) + r"\b", text, re.IGNORECASE))
+              for c in cfg["companies"]}
+    ticker, n = max(counts.items(), key=lambda item: item[1])
+    return (ticker, n) if n >= cfg["upload"]["min_company_mentions"] else ("", n)
+
+
+def process(path: Path, conn, dedup: DedupIndex, timings: dict) -> dict:
+    """Run all stages for one file; returns a summary dict (status "added" or "skipped")."""
     t = time.perf_counter()
 
     def lap(stage):                       # add the time since the last lap to this stage
@@ -108,11 +118,19 @@ def process(path: Path, conn, dedup: DedupIndex, timings: dict) -> dict | None:
     lap("hash")
     if existing:
         log.info("SKIP %s (already indexed as doc_id %d)", path.name, existing["doc_id"])
-        return None
+        return {"status": "skipped", "doc_id": existing["doc_id"], "file": path.name,
+                "reason": f"exact duplicate: same SHA-256 as doc_id {existing['doc_id']} ({existing['source_path']})"}
 
     rel_path = path.relative_to(PROJECT_ROOT).as_posix() if path.is_relative_to(PROJECT_ROOT) else str(path)
     meta = metadata_for(rel_path)
     parsed = load_document(path)
+    company_source = "manifest" if meta["in_manifest"] else "unknown"
+    if not meta["ticker"]:
+        ticker, mentions = guess_company(parsed.text)
+        if ticker:
+            company = next(c for c in cfg["companies"] if c["ticker"] == ticker)
+            meta.update(ticker=ticker, cik=company["cik"], company=company["name"])
+            company_source = f"guessed from text ({mentions} mentions of {company['name'].split()[0]})"
     lap("parse")
     chunks = chunk_document(parsed)
     lap("chunk")
@@ -154,12 +172,41 @@ def process(path: Path, conn, dedup: DedupIndex, timings: dict) -> dict | None:
                              predicted_doc_type=predicted_type, entities=entities, relations=relations)
     lap("store")
 
-    summary = {"doc_id": doc_id, "file": path.name, "form": meta["form"], "predicted_type": predicted_type,
+    summary = {"status": "added", "doc_id": doc_id, "file": path.name, "ticker": meta["ticker"],
+               "company_source": company_source, "form": meta["form"], "predicted_type": predicted_type,
                "vote_share": round(vote_share, 2), "chunks": len(chunks),
                "near_duplicates": sum(i["near_duplicate_of"] is not None for i in chunk_info),
                "entities": sum(map(len, entities)), "relations": sum(map(len, relations)), "facts": len(parsed.facts)}
     log.info("ADD  %s", summary)
     return summary
+
+
+def index_files(paths: list[Path]) -> dict:
+    """Index the given files incrementally (all stages + BM25 + FAISS); returns the build report
+    with one summary per file under "documents". Used by main() and by the app's Upload tab."""
+    start = time.perf_counter()
+    conn = connect()
+    try:
+        dedup = DedupIndex(conn)
+        timings = defaultdict(float)
+        documents = [process(p, conn, dedup, timings) for p in paths]
+        t = time.perf_counter()
+        update_bm25(conn)                 # adds only chunks the BM25 index does not have yet
+        timings["bm25"] += time.perf_counter() - t
+        t = time.perf_counter()
+        update_dense(conn)                # embeds only chunks the FAISS index does not have yet
+        timings["embed"] += time.perf_counter() - t
+    finally:
+        conn.close()
+    added = [d for d in documents if d["status"] == "added"]
+    return {"files_seen": len(paths), "files_added": len(added), "files_skipped": len(paths) - len(added),
+            "total_seconds": round(time.perf_counter() - start, 1),
+            "seconds_per_stage": {s: round(timings[s], 2) for s in STAGES},
+            "doc_type_errors": [a for a in added if a["form"] != a["predicted_type"]],
+            "totals": dict(sum((Counter({k: a[k] for k in ("chunks", "near_duplicates", "entities",
+                                                             "relations", "facts")}) for a in added), Counter())),
+            "documents": documents,
+            "config_hash": cfg.hash}
 
 
 def main() -> None:
@@ -182,31 +229,9 @@ def main() -> None:
             rows = sorted(csv.DictReader(f), key=lambda r: (r["filing_date"] or "9999", r["local_path"]))
         paths = [PROJECT_ROOT / r["local_path"] for r in rows]
 
-    start = time.perf_counter()
-    conn = connect()
-    try:
-        dedup = DedupIndex(conn)
-        timings = defaultdict(float)
-        added = [s for p in paths if (s := process(p, conn, dedup, timings))]
-        t = time.perf_counter()
-        update_bm25(conn)                 # adds only chunks the BM25 index does not have yet
-        timings["bm25"] += time.perf_counter() - t
-        t = time.perf_counter()
-        update_dense(conn)                # embeds only chunks the FAISS index does not have yet
-        timings["embed"] += time.perf_counter() - t
-    finally:
-        conn.close()
-    total = time.perf_counter() - start
-
-    report = {"files_seen": len(paths), "files_added": len(added), "files_skipped": len(paths) - len(added),
-              "total_seconds": round(total, 1),
-              "seconds_per_stage": {s: round(timings[s], 1) for s in STAGES},
-              "doc_type_errors": [a for a in added if a["form"] != a["predicted_type"]],
-              "totals": dict(sum((Counter({k: a[k] for k in ("chunks", "near_duplicates", "entities",
-                                                               "relations", "facts")}) for a in added), Counter())),
-              "config_hash": cfg.hash}
-    log.info("Build report: %s", json.dumps(report, indent=2))
-    if added:                             # keep the report of the last run that changed something
+    report = index_files(paths)
+    log.info("Build report: %s", json.dumps({k: v for k, v in report.items() if k != "documents"}, indent=2))
+    if report["files_added"]:             # keep the report of the last run that changed something
         out = cfg.path("results_dir") / "build_index_report.json"
         out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 

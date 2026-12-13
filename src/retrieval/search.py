@@ -52,7 +52,8 @@ class Retriever:
     """Loads all indexes once (updating them from SQLite if new chunks exist)."""
 
     def __init__(self):
-        self.conn = connect()
+        # check_same_thread=False: the Streamlit app keeps one Retriever across its script threads
+        self.conn = connect(check_same_thread=False)
         self.bm25, _ = bm25.update_from_db(self.conn)
         self.dense, _ = dense.update_from_db(self.conn)
         self.graph = EntityGraph(self.conn)

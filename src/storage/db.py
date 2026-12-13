@@ -114,11 +114,14 @@ CREATE VIEW IF NOT EXISTS document_summary AS
 """
 
 
-def connect(db_path: str | Path | None = None) -> sqlite3.Connection:
-    """Open (and if needed create) the database; rows can be read like dicts: row["ticker"]."""
+def connect(db_path: str | Path | None = None, check_same_thread: bool = True) -> sqlite3.Connection:
+    """Open (and if needed create) the database; rows can be read like dicts: row["ticker"].
+
+    check_same_thread=False lets the Streamlit app reuse one connection across its script
+    threads (one user, so no concurrent writes)."""
     path = Path(db_path) if db_path else cfg.path("db")
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")     # SQLite enforces REFERENCES only when asked
     conn.executescript(SCHEMA)

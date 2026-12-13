@@ -50,6 +50,13 @@ companies:
 
 fiscal_years: [2022, 2023, 2024]
 
+# ---------------------------------------------------------------- (P3)
+temporal:
+  # "latest", "last year" are resolved against the newest fiscal year in the corpus, not today
+  reference_fiscal_year: 2024
+  # "fiscal year ended September 30, 2023" matches the fiscal year ending within this many days
+  date_match_days: 7
+
 # ---------------------------------------------------------------- (P2)
 ingest:
   max_heading_chars: 150        # a line longer than this is body text, never a section heading

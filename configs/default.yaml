@@ -67,6 +67,21 @@ router:
   multi_hop_cues: [compare, compared, comparison, versus, " vs ", faster than, slower than,
                    more than, less than, difference between, both, outgrew, ratio, "growth from"]
 
+eval:
+  draft: eval/queries_draft.yaml          # hand-edited source of the eval set (drafts + verification)
+  queries: eval/queries.jsonl             # built from the draft by eval/build_queries.py
+  checklist: eval/VERIFICATION_CHECKLIST.md
+  # planned number of queries per category (master prompt, Section 4)
+  category_targets: {exact: 10, semantic: 10, temporal: 10, relational: 8, multi_hop: 12,
+                     contradiction: 5, unanswerable: 5}
+  numeric_rel_tolerance: 0.001            # XBRL cross-check: |draft - fact| / fact
+  context_chars: 200                      # text shown around each snippet in the checklist
+  # retrieval metrics: a chunk is relevant to an evidence snippet if it covers at least this share
+  # of the snippet's characters at one of its occurrences (independent of chunk size and ids)
+  min_snippet_overlap: 0.5
+  k_values: [1, 3, 5, 10, 20]
+  strategies: [bm25, dense, graph, hybrid, router]
+
 upload:
   # an upload has no manifest row: its company is the configured company named at least this
   # often in its text (otherwise unknown)

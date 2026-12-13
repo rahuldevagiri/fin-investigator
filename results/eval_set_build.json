@@ -1,0 +1,31 @@
+{
+  "n_queries": 60,
+  "per_category": {
+    "exact": 10,
+    "semantic": 10,
+    "temporal": 10,
+    "relational": 8,
+    "multi_hop": 12,
+    "contradiction": 5,
+    "unanswerable": 5
+  },
+  "targets": {
+    "exact": 10,
+    "semantic": 10,
+    "temporal": 10,
+    "relational": 8,
+    "multi_hop": 12,
+    "contradiction": 5,
+    "unanswerable": 5
+  },
+  "missing_vs_target": {},
+  "n_evidence": 76,
+  "xbrl_checks": {
+    "match": 51
+  },
+  "verification": {
+    "pending": 60
+  },
+  "errors": [],
+  "config_hash": "26a6bd25"
+}

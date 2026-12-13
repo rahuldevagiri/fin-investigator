@@ -1,0 +1,83 @@
+{
+  "generated": "2026-12-13 20:56 UTC",
+  "config_hash": "26a6bd25",
+  "n_queries": 55,
+  "eval_set_verification": [
+    "pending"
+  ],
+  "relevance": "chunk covers >= 50% of an evidence snippet occurrence",
+  "overall": {
+    "bm25": {
+      "recall@1": 0.136,
+      "recall@3": 0.291,
+      "recall@5": 0.373,
+      "recall@10": 0.509,
+      "recall@20": 0.573,
+      "mrr": 0.269,
+      "ndcg@10": 0.306,
+      "category": "all"
+    },
+    "dense": {
+      "recall@1": 0.164,
+      "recall@3": 0.3,
+      "recall@5": 0.439,
+      "recall@10": 0.555,
+      "recall@20": 0.742,
+      "mrr": 0.307,
+      "ndcg@10": 0.339,
+      "category": "all"
+    },
+    "graph": {
+      "recall@1": 0.045,
+      "recall@3": 0.064,
+      "recall@5": 0.091,
+      "recall@10": 0.109,
+      "recall@20": 0.127,
+      "mrr": 0.073,
+      "ndcg@10": 0.075,
+      "category": "all"
+    },
+    "hybrid": {
+      "recall@1": 0.182,
+      "recall@3": 0.373,
+      "recall@5": 0.509,
+      "recall@10": 0.655,
+      "recall@20": 0.77,
+      "mrr": 0.339,
+      "ndcg@10": 0.384,
+      "category": "all"
+    },
+    "router": {
+      "recall@1": 0.273,
+      "recall@3": 0.509,
+      "recall@5": 0.564,
+      "recall@10": 0.621,
+      "recall@20": 0.748,
+      "mrr": 0.434,
+      "ndcg@10": 0.451,
+      "category": "all"
+    }
+  },
+  "latency": {
+    "bm25": {
+      "p50_ms": 6.1,
+      "p95_ms": 8.5
+    },
+    "dense": {
+      "p50_ms": 48.7,
+      "p95_ms": 69.2
+    },
+    "graph": {
+      "p50_ms": 0.8,
+      "p95_ms": 1.1
+    },
+    "hybrid": {
+      "p50_ms": 56.0,
+      "p95_ms": 65.8
+    },
+    "router": {
+      "p50_ms": 52.7,
+      "p95_ms": 57.4
+    }
+  }
+}

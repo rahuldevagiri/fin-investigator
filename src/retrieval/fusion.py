@@ -4,7 +4,8 @@
 
   rank_r(d)  position of d in retriever r's list, counted from 1. Retrievers that do not
              return d contribute nothing, so documents found by several retrievers rise.
-  k          damping constant (config retrieval.rrf_k = 60, the value of Cormack et al. 2009).
+  k          damping constant (config retrieval.rrf_k = 60, the value commonly used since
+             Cormack et al. 2009; see docs/REFERENCES.md).
              Rank 1 gives 1/61 and rank 5 gives 1/65: the top of one list cannot dominate.
              Without k (k = 0) rank 1 would score 1/1 = 1.0, twice rank 2 (0.5).
   w_r        weight per retriever (default 1); the router changes it per query type.

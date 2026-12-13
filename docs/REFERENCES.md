@@ -23,9 +23,25 @@ _SEC pages checked on 2026-12-12._
 - spaCy English pipelines, `en_core_web_sm` 3.8.0: https://spacy.io/models/en. NER training data
   OntoNotes 5 (https://catalog.ldc.upenn.edu/LDC2013T19), read from the installed model's `meta.json`.
 
+- Sentence Transformers (embedding models): https://www.sbert.net/
+- FAISS (`IndexFlatIP` exact inner product, `IndexHNSWFlat` HNSW graph): https://github.com/facebookresearch/faiss/wiki/Faiss-indexes
+
 ## Models
 - BAAI/bge-small-en-v1.5 (English embedding model, 384 dimensions, max. 512 tokens; its tokenizer
-  is used for chunking): https://huggingface.co/BAAI/bge-small-en-v1.5
+  is used for chunking; query instruction "Represent this sentence for searching relevant
+  passages:" recommended for short queries, not for passages): https://huggingface.co/BAAI/bge-small-en-v1.5
+- sentence-transformers/all-MiniLM-L6-v2 (384 dimensions; input longer than 256 word pieces is
+  truncated): https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+
+## Retrieval methods
+- S. Robertson, H. Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond",
+  *Foundations and Trends in Information Retrieval*, 2009 (BM25): https://doi.org/10.1561/1500000019
+  _(the publisher's landing page shows "Vol. 4 No. 1-2, pp. 1-174", which looks inconsistent with
+  other listings; **[Student]** check volume and issue on the PDF's first page before citing them)_
+- Apache Lucene 9.0.0, `BM25Similarity` (IDF = log(1 + (docCount − docFreq + 0.5)/(docFreq + 0.5)),
+  the "1 +" form used here): https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/search/similarities/BM25Similarity.html
+- Yu. A. Malkov, D. A. Yashunin, "Efficient and robust approximate nearest neighbor search using
+  Hierarchical Navigable Small World graphs", arXiv:1603.09320 (HNSW): https://arxiv.org/abs/1603.09320
 
 ## Regulation
 - U.S. SEC, *Cybersecurity Risk Management, Strategy, Governance, and Incident Disclosure*, final
@@ -39,6 +55,9 @@ author, title and year, then move each entry up and delete this note.
 - J. Leskovec, A. Rajaraman, J. D. Ullman, *Mining of Massive Datasets*, Chapter 3 "Finding Similar
   Items" (shingling, MinHash, LSH banding). Book site: http://www.mmds.org/ (the address gave a
   certificate error; look for the official Stanford copy)
+- G. V. Cormack, C. L. A. Clarke, S. Büttcher, "Reciprocal rank fusion outperforms Condorcet and
+  individual rank learning methods", *SIGIR 2009* (RRF; check that k = 60 is the paper's value).
+  DOI: https://doi.org/10.1145/1571941.1572114 (the ACM page refused automated access)
 - Compliance date of 10-K Item 1C (believed to be fiscal years ending on or after 15 December 2023):
   check Section II.I of https://www.sec.gov/files/rules/final/2023/33-11216.pdf
 

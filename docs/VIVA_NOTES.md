@@ -231,3 +231,198 @@ For every file, `scripts/build_index.py` runs:
    The first is a change, the second a level. Mixing them would create false contradictions.
 7. **What makes the pipeline incremental?** The SHA-256 lookup before parsing; and the LSH index is
    rebuilt from stored chunks, so new documents are deduplicated against everything indexed.
+
+---
+
+## Phase 3: Retrieval (`src/retrieval/`)
+
+### What it does
+`Retriever.search(query, strategy)` in `search.py` offers five strategies:
+- `bm25`: lexical; exact words and numbers
+- `dense`: semantic; bge-small embeddings in FAISS
+- `graph`: entity/relation graph
+- `hybrid`: BM25 + dense with equal weights, fused by RRF (the "router off" baseline)
+- `router`: the router chooses weights, adds the graph for relationship questions, filters by
+  company, boosts the asked period, and records **why**
+
+All indexes are built and updated incrementally by `scripts/build_index.py`. Only original chunks
+are indexed (no near-duplicates): 1,770 chunks.
+
+### BM25 (`bm25.py`), from scratch
+score(D, Q) = Σ_q IDF(q) · tf·(k₁+1) / (tf + k₁·(1 − b + b·|D|/avgdl)),
+IDF(q) = ln(1 + (N − n(q) + 0.5)/(n(q) + 0.5)), with k₁ = 1.5 and b = 0.75.
+
+What each part does:
+- **tf**: more mentions of a term mean more relevance.
+- **k₁ (saturation)**: the tf part can never exceed k₁ + 1, so repeating a word does not win.
+- **b and |D|/avgdl**: long chunks contain words by chance, so length is normalised.
+- **IDF**: rare words identify a chunk better than common ones.
+- **+0.5**: smoothing.
+- **1 + … inside ln**: keeps IDF positive. The classic Robertson IDF turns negative for words in
+  more than half of the documents. Lucene uses the same "1 +" form.
+
+**Worked example (redo on paper).** Settings: k₁ = 1.5, b = 0.75, query "apple revenue".
+Documents:
+- D1 "apple revenue grew" (3 tokens)
+- D2 "revenue revenue fell" (3 tokens)
+- D3 "microsoft revenue rose in fiscal year" (6 tokens)
+
+So N = 3 and avgdl = 4.
+
+| Step | D1 | D2 | D3 |
+|---|---|---|---|
+| IDF(apple) = ln(1 + 2.5/1.5) = 0.981; IDF(revenue) = ln(1 + 0.5/3.5) = 0.134 | | | |
+| K = k₁(1 − b + b·\|D\|/avgdl) | 1.219 | 1.219 | 2.063 |
+| tf part apple | 2.5/2.219 = 1.127 | – | – |
+| tf part revenue | 1.127 | 5/3.219 = 1.553 | 2.5/3.063 = 0.816 |
+| score | 0.981·1.127 + 0.134·1.127 = **1.256** | 0.134·1.553 = **0.207** | 0.134·0.816 = **0.109** |
+
+What the example shows:
+- The rare word decides: D1 wins.
+- Saturation: tf 2 gives 1.553, not 2 × 1.127.
+- Length penalty: D3's single match counts less.
+
+**Inverted index:** postings[term] = {document: tf}. A query only reads the postings of its own
+terms.
+
+**Incremental update:** only counts are stored (postings, lengths, total length). N, n(q) and avgdl
+are computed at query time, so adding a chunk never rebuilds anything. This was tested: building in
+two halves with save/load in between gives the same top-20 as building in one go.
+
+**Tokens:** lowercase words, and numbers kept whole ("391,035"). No stemming and no stop-word list,
+because IDF already makes very common words almost weightless.
+
+### Dense retrieval (`dense.py`)
+- **Model:** bge-small-en-v1.5 (384 dimensions, max 512 tokens). Vectors are L2-normalised, so the
+  inner product equals the cosine similarity.
+- **Indexes:**
+  - FAISS `IndexFlatIP` is exact: it compares the query with every vector.
+  - `IndexHNSWFlat` is approximate: a graph search that may miss a neighbour, but is much faster on
+    large collections.
+  - Both are wrapped in `IndexIDMap2`, so each result is a chunk_id.
+- **Contextual header:** each chunk is embedded as "Apple Inc. 10-K FY2024 | Item 1A …" + text.
+  Many chunks never name their company or section.
+- **Query prefix:** bge recommends an instruction in front of short queries only, not in front of
+  passages.
+- **Cost (measured):** 357 s to embed 1,770 chunks on CPU; 2.7 MB index; about 40–80 ms per query
+  after the model has loaded (about 11–20 s for the first query).
+
+### Reciprocal Rank Fusion (`fusion.py`), from scratch
+RRF(d) = Σ_r w_r / (k + rank_r(d)), with k = 60 and ranks counted from 1.
+
+Why ranks and not scores: BM25 scores are unbounded (0 to about 25), while cosine similarities lie
+between −1 and 1, so adding scores would let BM25 decide alone. k damps the top ranks: rank 1 gives
+1/61 and rank 5 gives 1/65.
+
+**Worked example.** BM25 ranks A, B, C; dense ranks B, D, A.
+
+| Document | Calculation | RRF |
+|---|---|---|
+| A | 1/61 + 1/63 | 0.032266 |
+| B | 1/62 + 1/61 | 0.032522 |
+| C | 1/63 | 0.015873 |
+| D | 1/62 | 0.016129 |
+
+Result: **B, A, D, C**. B is first in neither list but high in both. With BM25 weighted 2, A just
+wins: 0.048660 against 0.048651.
+
+### Temporal parser (`temporal.py`)
+- **Fiscal year ends** come from the config rules:
+  - Apple: last Saturday of September
+  - Microsoft: June 30
+  - NVIDIA: last Sunday of January
+
+  A fiscal year starts the day after the previous one ends, and is named after the calendar year in
+  which it ends.
+- **Quarters:**
+  - Microsoft: calendar quarters.
+  - Apple and NVIDIA: 13 weeks each. In a 53-week year the extra week goes to Q1 (Apple FY2023 Q1
+    ended 2022-12-31).
+- **Tested** against all 49 annual and quarterly periods of the three companies in the XBRL facts.
+- **Query phrases:** FY2023 / FY23 / fiscal 2023, Q3 FY24, "third quarter of fiscal 2024",
+  "calendar 2023", "from FY2022 to FY2024", "fiscal year ended September 30, 2023", "latest" / "last
+  year", "last three years", "prior year".
+- **Choices:**
+  - A bare "2023" is read as the fiscal year.
+  - "Latest" means the newest year in the corpus (FY2024), not today's date.
+  - "Prior year" next to a quarter means the same quarter one year earlier.
+  - Every interpretation is written to `notes`, so the UI can show it.
+
+### Graph retrieval (`graph.py`)
+- **Nodes** are normalised names: "Nuance Communications, Inc." becomes "nuance", and "Amy E. Hood"
+  becomes "amy hood".
+- **Edges** are the extracted relations (acquired, has_segment, holds_role).
+- **Support** is the number of chunks a fact was extracted from. True facts repeat across filings;
+  extraction errors are usually one-offs.
+- **Search:**
+  1. Find the query entities and the wanted relations (keywords).
+  2. Traverse up to 2 hops.
+  3. Rank chunks round-robin over the path's facts.
+
+  Example: "CFO of the company that acquired Activision Blizzard" → hop 1: Microsoft acquired
+  Activision; hop 2: Amy Hood is Microsoft's CFO.
+- **Fallback:** chunks whose spaCy entities mention a query name.
+
+### Router (`router.py`)
+| Signal | Decision |
+|---|---|
+| Number, "quoted term", ticker, or a line item without explanatory words | exact: BM25 2, dense 1 |
+| why / how / risks / impact | semantic: BM25 1, dense 2 |
+| Relationship word + a known entity | graph added, weight 2 |
+| Company named | filter to that company |
+| Period found | ×1.5 boost for documents of that period |
+| Comparison wording, several companies, or several periods with a metric | multi_hop (Phase 7) |
+
+The BM25 query leaves out company and period words, because the filter and the boost already
+handle them.
+
+### Strategy comparison (`results/strategy_comparison.md`, `python -m experiments.compare_strategies`)
+| Query | bm25 | dense | hybrid | router |
+|---|---|---|---|---|
+| Apple total net sales FY2023 | rank 1: an investor-contacts chunk ("Apple" repeated) | rank 2: the FY2023 sales table ($383,285) | rank 1: a 10-Q FY2024 chunk | **rank 1: the FY2023 sales table** (both retrievers rank it 2nd once company/period words are removed) |
+| how much did Microsoft pay for Activision Blizzard | rank 1: Activision's senior notes (word match, wrong topic) | rank 1: the acquisition agreement | rank 1: acquisition agreement | rank 1: acquisition agreement |
+| What risks does NVIDIA see from export controls to China? | export-control risk factors | export-control risk factors | same, merged | same, merged |
+
+Lessons from the comparison:
+- BM25 alone is fooled by frequent names.
+- Dense alone cannot read exact numbers.
+- Equal-weight hybrid can rank a chunk that is mediocre in both lists above one that is excellent
+  in one list.
+- The router's filters and weights fixed the first query. The third query is easy for every
+  method.
+
+This is an illustration only. The measured comparison on 60 verified queries comes in Phase 5/9.
+
+### Alternatives considered
+- `rank_bm25` (not allowed: from scratch was required).
+- A cross-encoder re-ranker (more accurate, slower on CPU; possible in Phase 9).
+- Score normalisation (min-max) instead of RRF (fragile across queries).
+- A graph database such as Neo4j (a server for about 550 relations is unnecessary).
+- An LLM router (slow, harder to explain); the trained intent classifier comes in Phase 6.
+
+### Limitations
+- BM25 has no synonyms ("game company" ≠ "Activision"). Dense also failed that paraphrase in an
+  earlier test.
+- Dense cannot match exact numbers; MiniLM would truncate 512-token chunks to 256 tokens.
+- The graph only knows the relations that the step-2.8 rules extracted. "Tim Cook" and "Timothy D.
+  Cook" are separate nodes, and relation direction is not checked.
+- The router's keyword lists are hand-made. A question about a company outside the corpus ("AMD")
+  is not yet recognised as unanswerable.
+- The temporal parser does not handle "first half of 2024", "year to date" or "since 2022".
+
+### Likely examiner questions
+1. **Walk me through BM25. Why k₁ and b?** Use the worked example. k₁ saturates tf, b normalises
+   length, IDF rewards rare terms. Explain why "1 +" keeps IDF positive.
+2. **How is BM25 incremental?** Counts are stored, not scores. N, n(q) and avgdl are computed at
+   query time. Tested by building in two halves.
+3. **Why RRF and not adding scores?** The scales are incomparable. Ranks mean the same in every
+   list. k damps the top ranks. Use the worked example.
+4. **How do you handle "FY2023" for companies with different fiscal years?** Per-company calendar
+   rules, tested against all 49 XBRL periods. Point out the 53-week Apple year.
+5. **Why is the period a boost but the company a filter?** A FY2024 10-K also reports FY2023
+   numbers, so filtering by period would drop valid evidence. A question about Apple never needs
+   NVIDIA text.
+6. **How does the router decide, and how do I see it?** Transparent rules. Every decision adds a
+   reason that the UI shows.
+7. **What does the 2-hop graph query show?** Combining two facts from different chunks: the
+   acquisition, then the CFO.

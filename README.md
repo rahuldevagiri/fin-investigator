@@ -6,7 +6,7 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 2 (document processing) complete**. Sections marked *TODO* are filled in by
+> Status: **Phase 3 (retrieval) complete**. Sections marked *TODO* are filled in by
 > later phases.
 
 ## Requirement mapping (exam brief, Section 4)
@@ -14,7 +14,7 @@ own answers against the evidence before showing them.
 | Req. | What the brief asks | Where it lives |
 |---|---|---|
 | A | Doc processing: >=3 formats, classification, dedup, NER/relations, metadata, incremental indexing | `src/ingest/`, `src/storage/` *(P2)* |
-| B | Adaptive retrieval: lexical + semantic + graph, router, temporal, BM25 from scratch | `src/retrieval/` *(P3, P6)* |
+| B | Adaptive retrieval: lexical + semantic + graph, router, temporal, BM25 from scratch | `src/retrieval/` (bm25, dense, fusion, temporal, graph, router, search) *(P3; ML router P6)* |
 | C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/`, `notebooks/` *(P6)* |
 | D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py` *(P7)* |
 | E | Contradiction & evidence intelligence | `src/reasoning/contradictions.py` *(P7)* |
@@ -47,7 +47,8 @@ Activate the venv first (`.\.venv\Scripts\Activate.ps1`).
 python -m scripts.download_edgar --dry-run   # list the 27 files that would be downloaded
 python -m scripts.download_edgar             # download (cached; SHA-256 in data/manifest.csv)
 python -m scripts.train_classifiers          # section + document-type classifiers (~70 s)
-python -m scripts.build_index                # parse, chunk, classify, dedup, extract -> SQLite (~3 min)
+python -m scripts.build_index                # parse, chunk, classify, dedup, extract -> SQLite,
+                                             # then BM25 + FAISS indexes (~9 min the first time)
 python -m src.storage.db "SELECT * FROM document_summary"   # inspect the database
 ```
 
@@ -61,7 +62,18 @@ python -m experiments.dedup_check            # MinHash/LSH vs exact Jaccard
 python -m experiments.extraction_sample      # relation counts + sample for manual checking
 ```
 
-*TODO (P3-P4)*: retrieval index, start the app.
+Search (Phase 3): compare strategies for one query, or one strategy alone:
+
+```powershell
+python -m src.retrieval.search "Apple total net sales FY2023"            # bm25, dense, graph, hybrid, router
+python -m src.retrieval.search "What risks does Apple see in China?" router
+python -m experiments.compare_strategies     # results/strategy_comparison.md
+```
+
+Self-tests of the from-scratch parts: `python -m src.retrieval.bm25`, `python -m src.retrieval.fusion`,
+`python -m src.retrieval.temporal`.
+
+*TODO (P4)*: start the app.
 
 ## Reproduce the evaluation
 

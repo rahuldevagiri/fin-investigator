@@ -150,3 +150,52 @@ command and review every output, and it writes code only when I ask it to. Rule 
   my note column held predicate names instead of reasons. **[Student]** I checked the five evidence
   sentences and agreed: _(confirm)_. The corrected labels were written to the file by the AI at my
   request.
+
+---
+
+## Phase 3: Retrieval (2026-12-13)
+
+**What I asked / did myself:**
+- Worked through the BM25 formula on a 3-document paper example and the RRF formula on a 2-list
+  paper example before the code existed; both examples became the code's self-tests.
+- Asked the AI to write BM25, RRF and the temporal parser. CLAUDE.md lists these as student-written;
+  I chose to have them generated and to check them (paper examples, XBRL dates, my own queries).
+- Chose the router weights for exact queries (BM25 2, dense 1).
+- Ran the temporal checks myself: compared the parser's fiscal year ends with the `report_date` of
+  all nine 10-Ks, checked NVIDIA's Q1 FY2024 with a calendar, and tried my own queries.
+
+**What the AI generated:**
+- `src/retrieval/bm25.py` (inverted index, incremental update, persistence), `dense.py`
+  (bge-small + FAISS flat/HNSW, contextual headers, incremental embedding), `fusion.py` (RRF),
+  `temporal.py` (fiscal calendars, query parsing), `graph.py` (entity/relation graph, 2-hop
+  traversal), `router.py` (rule-based strategy choice with reasons), `search.py` (one entry point
+  for all strategies)
+- BM25 and embedding stages in `scripts/build_index.py`
+- `experiments/compare_strategies.py` and `results/strategy_comparison.md`
+- Phase 3 sections of this log, `docs/VIVA_NOTES.md`, `docs/REFERENCES.md` and the README
+- References checked by an AI sub-agent fetching the official pages; the RRF paper page refused
+  access and is marked **[Student]** in `docs/REFERENCES.md`
+
+**How it was verified:**
+- BM25: self-test equals my paper example (1.256 / 0.207 / 0.109); an index built in two halves
+  with save/load in between gives identical top-20 results to one built in one go
+- RRF: self-test equals my paper example (B, A, D, C)
+- Temporal: all 49 annual and quarterly periods of the three companies in the XBRL facts equal the
+  computed ranges; 16 example queries; my own check against the 10-K report dates
+- Graph and router: test queries with known answers (Microsoft's acquisitions, Apple's segments,
+  NVIDIA's CFO, the 2-hop "CFO of the company that acquired Activision Blizzard")
+- **[Student]** _(anything else you checked by hand)_
+
+**Corrections made:**
+- Temporal: my own query "Q2 FY24 vs the prior year" returned FY2023 instead of Q2 FY2023. Fixed
+  (same quarter one year earlier) and added as a test case.
+- Router: the first comparison showed BM25 ranking an investor-contacts chunk first for "Apple
+  total net sales FY2023" ("FY2023" never occurs in the text, "Apple" occurs everywhere). The BM25
+  query now leaves out company and period words, which the filter and boost already handle; the
+  correct chunk ($383,285) moved to rank 1.
+- Graph: the chunk naming the answer of a 2-hop query (Amy Hood) was ranked behind chunks of the
+  first hop. Chunks are now ranked round-robin over the facts of the path.
+- Router: "Why did NVIDIA's gross margin improve?" was routed as exact because of the line item;
+  line items now count as exact only without explanatory wording.
+- A comment claimed k = 60 is "the value of Cormack et al. 2009" before the paper was checked;
+  reworded until the reference is verified.

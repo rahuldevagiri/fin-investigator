@@ -41,7 +41,8 @@ def setup_logging(cfg: Config | None = None) -> None:
     root.addHandler(file_handler)
 
     # Third-party libraries are very chatty at INFO level.
-    for noisy in ("urllib3", "httpx", "filelock", "sentence_transformers", "transformers", "faiss.loader"):
+    for noisy in ("urllib3", "httpx", "httpx2", "huggingface_hub", "filelock",
+                  "sentence_transformers", "transformers", "faiss.loader", "pypdf"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
     _configured = True

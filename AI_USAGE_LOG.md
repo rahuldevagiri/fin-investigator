@@ -84,3 +84,69 @@ command and review every output, and it writes code only when I ask it to. Rule 
   end (EDGAR's `reportDate` for an 8-K is the event date). Fixed: 8-Ks store the matching 10-K's
   period end as `report_date` and the release day as `event_date`.
 - The `get_logger` label had been changed to `"download_edgar.py"`; reverted to `"download_edgar"`.
+
+---
+
+## Phase 2: Document processing (2026-12-12 to 2026-12-13)
+
+**What I asked / did myself:**
+- Inspected the raw HTML in the Python REPL (guided): hidden inline-XBRL metadata, the table of
+  contents inside tables, the page furniture between pages.
+- Asked the AI to write the loaders (2.1-2.3), the chunker file (2.4) and then also to fill in its
+  TODOs (`window_starts`, `chunk_section`), the storage layer (2.5), MinHash/LSH (2.6), the
+  classifiers (2.7), the extractor (2.8) and the pipeline (2.9). The plan had MinHash/LSH and the
+  chunking logic as my own code; I chose to have them generated and to study them with paper
+  exercises instead (window starts by hand; shingles and Jaccard of two sentences; the LSH
+  S-curve value for J = 0.5).
+- Labelled the 30-relation sample (`results/relation_sample.csv`) by hand in Excel.
+
+**What the AI generated:**
+- `src/ingest/`: `models.py`, `normalize.py`, `html_loader.py`, `txt_loader.py`, `pdf_loader.py`,
+  `xbrl_loader.py`, `loader.py`, `chunker.py`, `metadata.py`, `dedup.py`, `section_labels.py`,
+  `classify.py`, `extract.py`
+- `src/storage/db.py` (schema, views, one-transaction insert)
+- `scripts/train_classifiers.py`, `scripts/build_index.py`, `experiments/dedup_check.py`,
+  `experiments/extraction_sample.py`
+- Phase 2 sections of this log, `docs/VIVA_NOTES.md`, `docs/REFERENCES.md` and the README
+- Library and paper references were checked by an AI sub-agent fetching the official pages; the
+  ones it could not open are marked **[Student]** in `docs/REFERENCES.md`
+
+**How it was verified:**
+- Loader outlines printed and read for Apple's 10-K and NVIDIA's 10-Q (Item structure correct;
+  NVIDIA's financial statements really are in Item 15); Apple's press-release table row checked
+  against the numbers I read myself in Phase 1 (Q4 net sales 94,930; FY2024 391,035 million)
+- XBRL: Apple FY2024 revenue 391,035 and NVIDIA FY2024 revenue 60,922 million USD, matching the
+  filings; NVIDIA's split-restated EPS (1.74 vs 0.17) seen in the facts
+- Chunker: built-in asserts (window starts, character offsets give back the chunk text);
+  113 chunks for Apple's FY2024 10-K, max 512 tokens
+- Storage: duplicate insert refused by the `sha256 UNIQUE` constraint
+- MinHash/LSH: compared with exact Jaccard on all 106,953 Apple chunk pairs: recall 126/129
+  (97.7%), precision of flagged pairs 199/208 (95.7%), mean estimation error 0.0235
+  (`results/dedup_check.json`)
+- Classifiers: time split (section) and leave-one-document-out (document type), each compared
+  with a majority baseline (`results/classification_report.json`)
+- Relations: my manual check of 30 sampled relations, 28 correct (precision 0.93)
+- Pipeline: full build (27 documents, 180 s) and a second run that skipped all 27 by hash (3 s);
+  I ran both and the three SQL queries myself and compared with the AI's numbers
+- **[Student]** _(anything else you checked by hand)_
+
+**Corrections made:**
+- Page furniture (page numbers, "Table of Contents", "Apple Inc. | 2024 Form 10-K | 21") ended up
+  in chunks; a sixth cleaning rule was added and re-checked on all 15 HTML files.
+- A horizontal-bar character (U+2015) was not normalised; added to the character map.
+- Windows kept the test database locked; `print_query` now closes its connection.
+- **MinHash bug found by evaluation:** the first hash functions (p = 2^61 - 1 with a, b < 2^32)
+  were correlated; the measured error (0.094) was 3x the theoretical value. Replaced by standard
+  universal hashing (p = 2^31 - 1); error dropped to 0.0235.
+- Dedup linked identical one-liners ("Not applicable.") across companies; policy changed to same
+  company only and chunks of at least 20 tokens.
+- Relation extraction: about ten wrong extractions found by reading the output (deferred revenue
+  read as revenue, a charge linked to net income, a terminated deal read as an acquisition,
+  table-of-contents lines read as people, segment names split at "and"); each fixed with a rule.
+- My first labels were lost: re-running `experiments/extraction_sample.py` overwrote the CSV. The
+  script now refuses to overwrite a labelled sample.
+- Review of my labels: the AI pointed out that 5 of my `n` labels were wrong (Microsoft "gross
+  margin" is gross profit in dollars; Apple's reportable segments are geographic regions) and that
+  my note column held predicate names instead of reasons. **[Student]** I checked the five evidence
+  sentences and agreed: _(confirm)_. The corrected labels were written to the file by the AI at my
+  request.

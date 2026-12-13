@@ -12,7 +12,37 @@ _SEC pages checked on 2026-12-12._
 
 ## Python libraries used so far
 - Requests (HTTP client): https://requests.readthedocs.io
-- Python standard library `hashlib` (SHA-256), `csv`, `argparse`: https://docs.python.org/3.11/library/
+- Python standard library `hashlib` (SHA-256), `csv`, `argparse`, `sqlite3`: https://docs.python.org/3.11/library/
+- Beautiful Soup 4 (HTML parsing): https://www.crummy.com/software/BeautifulSoup/bs4/doc/
+- lxml (parser used by Beautiful Soup): https://lxml.de/
+- pypdf (PDF text extraction): https://pypdf.readthedocs.io/en/stable/
+- Hugging Face Transformers tokenizers (`return_offsets_mapping`, fast tokenizers only): https://huggingface.co/docs/transformers/main_classes/tokenizer
+- scikit-learn `TfidfVectorizer` (`sublinear_tf`): https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+- scikit-learn `LogisticRegression` (`class_weight="balanced"`): https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
+- joblib (saving models): https://joblib.readthedocs.io/
+- spaCy English pipelines, `en_core_web_sm` 3.8.0: https://spacy.io/models/en. NER training data
+  OntoNotes 5 (https://catalog.ldc.upenn.edu/LDC2013T19), read from the installed model's `meta.json`.
+
+## Models
+- BAAI/bge-small-en-v1.5 (English embedding model, 384 dimensions, max. 512 tokens; its tokenizer
+  is used for chunking): https://huggingface.co/BAAI/bge-small-en-v1.5
+
+## Regulation
+- U.S. SEC, *Cybersecurity Risk Management, Strategy, Governance, and Incident Disclosure*, final
+  rule, Release 33-11216, 26 July 2023 (adds Form 10-K Item 1C): https://www.sec.gov/rules-regulations/2023/07/s7-09-22
+
+## Papers and books (to verify)
+**[Student]** The checker could not open these pages automatically. Open them yourself, check
+author, title and year, then move each entry up and delete this note.
+- A. Z. Broder, "On the resemblance and containment of documents", *Proc. Compression and
+  Complexity of SEQUENCES 1997*, IEEE. DOI: https://doi.org/10.1109/SEQUEN.1997.666900 (MinHash)
+- J. Leskovec, A. Rajaraman, J. D. Ullman, *Mining of Massive Datasets*, Chapter 3 "Finding Similar
+  Items" (shingling, MinHash, LSH banding). Book site: http://www.mmds.org/ (the address gave a
+  certificate error; look for the official Stanford copy)
+- Compliance date of 10-K Item 1C (believed to be fiscal years ending on or after 15 December 2023):
+  check Section II.I of https://www.sec.gov/files/rules/final/2023/33-11216.pdf
+
+_Library and model pages checked on 2026-12-13._
 
 ## Software
 - Ollama: https://ollama.com

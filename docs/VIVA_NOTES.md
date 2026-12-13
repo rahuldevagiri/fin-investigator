@@ -121,3 +121,113 @@ models (bge-small, MiniLM), LLMs of at most ~3B parameters, fine-tuning on Colab
 5. **What did you find surprising?** File size reflects markup, not content (Microsoft 10-K 10 MB vs
    Apple 1.6 MB); 8-K TXT files contain the whole submission, so the press release must be extracted;
    an 8-K's reportDate is the event date, not the reporting period.
+
+---
+
+## Phase 2: Document processing (`src/ingest/`, `src/storage/`, `scripts/build_index.py`)
+
+### What it does, step by step
+For every file, `scripts/build_index.py` runs:
+1. **Hash** (SHA-256). If the hash is already in the database, skip the file. This is the exact
+   duplicate check and what makes the pipeline incremental.
+2. **Parse** into a `ParsedDocument` (sections with title, part, item, text):
+   - HTML: BeautifulSoup + lxml. Remove scripts, styles and hidden (`display:none`) inline-XBRL
+     metadata; turn tables into `cell | cell` rows; find `PART`/`Item` headings outside tables;
+     drop page furniture (page numbers, "Table of Contents", running headers).
+   - TXT (EDGAR submission): split the SGML container into `<DOCUMENT>`s, keep `EX-99.1` (the
+     press release) and parse its HTML with the same code.
+   - PDF: pypdf, one section per page (format support; no PDF filings in the corpus).
+   - JSON (XBRL company facts): keep facts whose period lies in FY2022-FY2024 and write one
+     readable "statement" section per key metric, so numbers are also searchable as text.
+   - All text: Unicode NFKC normalisation plus a character map (curly quotes, dashes, minus).
+3. **Chunk**: 512-token windows (bge-small tokenizer) with 64 tokens overlap, never across a section
+   border. Each chunk keeps its exact character offsets for citations.
+4. **Classify**: document type (majority vote of chunk predictions) and section type per chunk,
+   both TF-IDF + Logistic Regression.
+5. **Deduplicate**: MinHash signature (128 hashes over word 5-gram shingles), LSH with 16 bands x 8
+   rows; a chunk with estimated Jaccard >= 0.8 to an earlier chunk of the same company is linked
+   to it (`near_duplicate_of`) instead of being treated as new evidence.
+6. **Extract**: spaCy entities + rule-based relations with the evidence sentence.
+7. **Store**: one SQLite transaction per document (all or nothing).
+
+### Key concepts
+- **Jaccard similarity** J(A, B) = |A ∩ B| / |A ∪ B| of two shingle sets.
+- **MinHash**: P[min h(A) = min h(B)] = J(A, B), because the smallest hash in A ∪ B is equally
+  likely to belong to any element, and the minima are equal exactly when it lies in A ∩ B. The
+  share of equal positions in two 128-number signatures estimates J (std. dev. sqrt(J(1-J)/128),
+  about 0.04 at J = 0.5).
+- **LSH banding**: P[candidate] = 1 - (1 - J^r)^b. With b = 16, r = 8: 0.06 at J = 0.5, 0.95 at
+  J = 0.8, 0.9999 at J = 0.9; threshold about (1/b)^(1/r) = 0.71. Only candidates are compared, not
+  all n(n-1)/2 pairs.
+- **Universal hashing**: h(x) = (a·x + b) mod p with random a, b < p and p prime.
+- **TF-IDF**: weight = (1 + log tf) x idf; rare, distinctive terms count most.
+- **Weak labels**: training labels derived automatically (from the SEC item heading), not by a
+  person, so they contain known noise.
+- **Precision vs recall**: share of extracted items that are correct vs share of true items found.
+
+### Why these choices
+- **Section-aware chunking**: a chunk never mixes risk factors with MD&A, so its section label and
+  its citation stay meaningful.
+- **512 tokens / 64 overlap**: 512 is the embedding model's maximum; the overlap keeps a sentence
+  that crosses a window border complete in at least one chunk.
+- **MinHash + LSH instead of all pairs**: linear in the number of chunks, and it works
+  incrementally (a new chunk is only compared with its LSH candidates).
+- **Link duplicates, do not delete them**: the text stays citable in its own filing, but repeated
+  boilerplate does not crowd the search results.
+- **TF-IDF + LR for sections**: vocabulary-driven task, trains in seconds on a CPU, inspectable
+  weights. The transformer component is the query-intent classifier (Phase 6).
+- **Rules for relations**: no labelled relation data exists for this domain; rules are transparent,
+  and every relation keeps its evidence sentence so it can be checked.
+- **SQLite**: one file, no server, in the standard library; one transaction per document.
+
+### Results (all in `results/`)
+| Component | Result | Baseline / reference |
+|---|---|---|
+| Near-duplicates (Apple, all 106,953 pairs) | recall 97.7%, precision 95.7%, estimation error 0.0235 | theory: recall >= 94.7% at J = 0.8, error about 0.03 |
+| Section classifier (newest filings) | accuracy 92.9%, macro-F1 0.86; novel chunks only 91.3% | majority class 26.8%, macro-F1 0.03 |
+| Document-type classifier (leave-one-document-out) | 26/27 documents | majority class 9/27 |
+| Relations (30 hand-checked) | precision 28/30 = 0.93 | — |
+| Pipeline | 180 s full build (spaCy 85%), 3 s re-run | — |
+
+### Alternatives considered
+- Fixed-size chunks ignoring sections (simpler, but chunks mix topics); sentence-based chunks
+  (uneven lengths).
+- Exact pairwise Jaccard (quadratic); SimHash (cosine-based, a different similarity).
+- A transformer section classifier (slower, no clear need given 93% accuracy).
+- A trained relation extractor or an LLM for extraction (needs labelled data or is slow and
+  harder to verify on CPU).
+- PostgreSQL or a document store (a server for 27 documents is unnecessary).
+
+### Limitations
+- Weak labels: NVIDIA's financial statements sit under Item 15, so the classifier learned
+  "exhibits = NVIDIA statements" (14 test errors).
+- `cybersecurity` F1 = 0: Item 1C is a new section (SEC rule of 2023), so the training filings
+  have almost no examples: concept drift.
+- The doc-type error: Microsoft's Q1 10-Q classified as a 10-K (48.8% of votes) because it repeats
+  the 10-K risk factors almost word for word.
+- Relation rules were tuned on the same corpus the sample comes from: precision 0.93 is optimistic.
+  Small-caps names come out mangled ("C ARLOS A. R ODRIGUEZ"). Both errors in the sample are spaCy
+  NER errors ("Company" as an organisation, "Grant Notice" as a person).
+- Recall of relation extraction was not measured (would need every true relation in a filing).
+- spaCy dominates indexing time.
+
+### Likely examiner questions
+1. **Why does MinHash estimate Jaccard?** Over the union of both sets every element is equally
+   likely to have the smallest hash. Both minima are equal exactly when that element is in the
+   intersection, which has probability |A ∩ B| / |A ∪ B|. Averaging over 128 independent hash
+   functions gives the estimate.
+2. **How did you know your MinHash implementation was correct?** I compared it with exact Jaccard
+   on all Apple pairs. The first version's error was 3x the theory, which revealed correlated hash
+   functions; after switching to universal hashing modulo 2^31 - 1 it matched the theory.
+3. **Why is the section classifier tested on the newest filings?** Filings repeat text every year.
+   A random chunk split would put near-identical chunks in train and test and overstate accuracy.
+   A time split simulates a new filing; I also report accuracy on test chunks with MinHash
+   similarity < 0.5 to all training chunks (91.3%).
+4. **Why is macro-F1 of the majority baseline 0.03 when accuracy is 27%?** Macro-F1 averages F1 over
+   all 13 classes; the baseline gets F1 > 0 only for the one class it always predicts.
+5. **Why keep the evidence sentence with every relation?** So every fact in an answer can be traced
+   back to the text, checked by a person, and later checked by the verifier (Phase 8).
+6. **Why are "revenue increased $8.3 billion" and "revenue was $8.3 billion" different relations?**
+   The first is a change, the second a level. Mixing them would create false contradictions.
+7. **What makes the pipeline incremental?** The SHA-256 lookup before parsing; and the LSH index is
+   rebuilt from stored chunks, so new documents are deduplicated against everything indexed.

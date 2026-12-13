@@ -6,7 +6,8 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 0 (setup)**. Sections marked *TODO* are filled in by later phases.
+> Status: **Phase 2 (document processing) complete**. Sections marked *TODO* are filled in by
+> later phases.
 
 ## Requirement mapping (exam brief, Section 4)
 
@@ -40,7 +41,27 @@ python -m scripts.check_env      # should end with "all checks passed"
 
 ## Run
 
-*TODO (P1-P4)*: download data, build the index, start the app.
+Activate the venv first (`.\.venv\Scripts\Activate.ps1`).
+
+```powershell
+python -m scripts.download_edgar --dry-run   # list the 27 files that would be downloaded
+python -m scripts.download_edgar             # download (cached; SHA-256 in data/manifest.csv)
+python -m scripts.train_classifiers          # section + document-type classifiers (~70 s)
+python -m scripts.build_index                # parse, chunk, classify, dedup, extract -> SQLite (~3 min)
+python -m src.storage.db "SELECT * FROM document_summary"   # inspect the database
+```
+
+`build_index` is incremental: files already in the database (same SHA-256) are skipped. Add
+`--rebuild` to start from an empty database, or `--files <path>` to index extra files.
+
+Phase 2 experiments (results in `results/`):
+
+```powershell
+python -m experiments.dedup_check            # MinHash/LSH vs exact Jaccard
+python -m experiments.extraction_sample      # relation counts + sample for manual checking
+```
+
+*TODO (P3-P4)*: retrieval index, start the app.
 
 ## Reproduce the evaluation
 

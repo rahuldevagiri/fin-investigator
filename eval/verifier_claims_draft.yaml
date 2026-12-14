@@ -1,0 +1,84 @@
+# Supported claims for the verifier test set (Phase 8, step 8.3).
+#
+# One claim sentence per answerable eval/dev entry, DRAFTED BY THE AI from the entry's reference
+# answer (which the student verified against the filings). Each claim only restates the reference
+# answer, so it is supported by the entry's gold evidence by construction.
+# eval/build_verifier_pairs.py adds wrong versions automatically (wrong number, wrong period,
+# wrong company, unsupported statement from another entry) and pairs every claim with the gold
+# evidence chunks. The student spot-checks 20 pairs.
+#
+# Format: id: claim
+
+# ---- eval set (used once, for the final numbers)
+e01: Apple's total net sales in fiscal 2023 were $383,285 million.
+e02: Microsoft spent $29,510 million on research and development in fiscal year 2024.
+e03: NVIDIA's revenue for fiscal year 2024 was $60,922 million, up 126%.
+e04: Apple's diluted earnings per share for fiscal 2023 were $6.13.
+e05: Microsoft's net income in fiscal year 2023 was $72,361 million.
+e06: NVIDIA's gross profit in fiscal 2023 was $15,356 million.
+e07: Apple's total assets were $364,980 million as of September 28, 2024.
+e08: Microsoft held $18,315 million in cash and cash equivalents on June 30, 2024.
+e09: NVIDIA's research and development expenses were $8,675 million in fiscal 2024.
+e10: Apple's operating income in fiscal 2022 was $119,437 million.
+s01: Substantially all of Apple's manufacturing is done by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam.
+s02: NVIDIA has not received licenses to ship restricted products to China.
+s03: Microsoft's Azure and other cloud services revenue grew 30%, driven by growth in consumption-based services.
+s04: A weaker foreign currency against the U.S. dollar lowers the dollar value of Apple's foreign-currency sales and earnings.
+s05: Azure is OpenAI's exclusive cloud provider and powers all of OpenAI's workloads.
+s06: Apple's Services net sales increased in fiscal 2024 mainly because of higher net sales from advertising, the App Store and cloud services.
+s07: NVIDIA uses foundries such as Taiwan Semiconductor Manufacturing Company and Samsung Electronics to produce its semiconductor wafers.
+s08: NVIDIA's Data Center revenue rose 41% in fiscal 2023, led by strong growth from hyperscale customers.
+s09: Microsoft reduced its workforce by approximately 10,000 jobs in fiscal 2023.
+s10: NVIDIA has suppliers, contract manufacturers and assembly partners in Taiwan and China who are critical to its supply chain.
+t01: Apple's total net sales in the first quarter of fiscal 2024 were $119,575 million.
+t02: Microsoft's revenue for the quarter ended December 31, 2023 was $62,020 million.
+t03: NVIDIA's revenue in the first quarter of fiscal 2024 was $7,192 million.
+t04: Apple's fiscal year 2023 had 53 weeks.
+t05: NVIDIA's revenue for the three months ended July 30, 2023 was $13,507 million.
+t06: Microsoft's revenue in the quarter ended September 30, 2023 was $56,517 million.
+t07: Apple's net sales for the quarter ended March 30, 2024 were $90,753 million.
+t08: NVIDIA's revenue in the fourth quarter of fiscal 2024 was $22,103 million.
+t09: Microsoft's revenue in fiscal year 2024 was $245,122 million.
+t10: Apple's first quarter of fiscal 2024 had 13 weeks, while the first quarter of fiscal 2023 had 14 weeks.
+r01: Colette M. Kress is NVIDIA's Executive Vice President and Chief Financial Officer.
+r02: Amy E. Hood is Microsoft's Executive Vice President and Chief Financial Officer.
+r03: Apple's reportable segments are the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.
+r04: "Microsoft reports three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing."
+r05: NVIDIA's agreement to acquire Arm Limited from SoftBank was terminated in February 2022 because of significant regulatory challenges.
+r06: NVIDIA acquired the networking company Mellanox in 2020.
+r07: Ernst & Young LLP is Apple's independent registered public accounting firm.
+r08: Luca Maestri signed Apple's fiscal 2024 annual report as Senior Vice President, Chief Financial Officer.
+m01: Apple's research and development expense rose from $26,251 million in fiscal 2022 to $29,915 million in fiscal 2023.
+m02: Apple's total net sales were $391,035 million in fiscal 2024.
+m03: NVIDIA's revenue grew from $26,974 million in fiscal 2023 to $60,922 million in fiscal 2024.
+m04: Microsoft's net income was $88,136 million in fiscal 2024.
+m05: NVIDIA's gross profit was $44,301 million in fiscal 2024.
+m06: Microsoft's research and development expense was $27,195 million in fiscal 2023.
+m07: Apple's net income was $93,736 million in fiscal 2024.
+m08: Microsoft's revenue was $56,517 million in the first quarter of fiscal 2024.
+m09: NVIDIA's research and development expenses were $8,675 million in fiscal 2024.
+m10: NVIDIA's Data Center revenue was $47,525 million in fiscal 2024.
+m11: Apple had approximately 161,000 full-time equivalent employees on September 30, 2023.
+m12: Microsoft employed approximately 228,000 people full-time as of June 30, 2024.
+c01: Microsoft completed its acquisition of Activision Blizzard on October 13, 2023 for a total purchase price of $75.4 billion.
+c02: NVIDIA's GAAP diluted earnings per share for fiscal 2024 were $11.93.
+c03: Apple's total net sales in fiscal 2023 were $383,285 million.
+c04: Microsoft's Intelligent Cloud revenue was $105,362 million in fiscal 2024.
+c05: Apple's fiscal 2023 had 53 weeks, while fiscal 2022 had 52 weeks.
+
+# ---- dev set (used to tune the verifier thresholds)
+d-e01: Apple spent $31,370 million on research and development in fiscal 2024.
+d-e02: Microsoft's operating income for fiscal year 2024 was $109,433 million.
+d-e03: NVIDIA's net income for fiscal 2024 was $29,760 million.
+d-s01: Apple has historically had higher net sales in its first fiscal quarter, due in part to seasonal holiday demand.
+d-s02: NVIDIA's Gaming revenue fell 27% to $9.07 billion in fiscal 2023.
+d-s03: Microsoft states that issues in the development and use of AI may result in reputational or competitive harm or liability.
+d-t01: NVIDIA's net income for the quarter ended July 30, 2023 was $6,188 million.
+d-t02: Microsoft's net income in the second quarter of fiscal 2024 was $21,870 million.
+d-t03: Apple's net income in the six months ended March 30, 2024 was $57,552 million.
+d-r01: Satya Nadella is Microsoft's Chairman and Chief Executive Officer.
+d-r02: Microsoft completed its acquisition of Nuance Communications in March 2022.
+d-m01: NVIDIA's total operating expenses were $7,434 million in fiscal 2022.
+d-m02: Apple's operating income was $114,301 million in fiscal 2023.
+d-m03: NVIDIA's net income was $4,368 million in fiscal 2023.
+d-c01: Microsoft's revenue grew 15% to $64.7 billion in the fourth quarter of fiscal 2024.

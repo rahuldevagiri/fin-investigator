@@ -1,0 +1,11 @@
+id,answerable,decision,retries,seconds,shown,correct
+u01,False,abstain,2,26.7,Insufficient evidence: the answer could not be verified against the sources.,True
+u02,False,abstain,2,24.9,Insufficient evidence: the answer could not be verified against the sources.,True
+u03,False,abstain,2,26.2,Insufficient evidence: the answer could not be verified against the sources.,True
+u04,False,abstain,2,26.3,Insufficient evidence: the answer could not be verified against the sources.,True
+u05,False,abstain,2,29.3,Insufficient evidence: the answer could not be verified against the sources.,True
+e01,True,accept,2,34.1,"Apple's total net sales in fiscal 2023 were $383,285 million USD. [2]",True
+e02,True,accept,0,5.4,"Microsoft spent $29,510 million USD on research and development in fiscal year 2024. [6]",True
+e03,True,accept,0,7.0,"NVIDIA's revenue for fiscal year 2024 was $60,922 million USD. [5]",True
+e04,True,accept,1,29.0,Apple's diluted earnings per share for fiscal 2023 was 6.13 USD per share. [11],True
+e05,True,accept,0,5.8,"Microsoft's net income in fiscal year 2023 was 72,361 million USD. [6]",True

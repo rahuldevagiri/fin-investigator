@@ -1,0 +1,46 @@
+id,type,label,status,predicted,entailment,contradiction,numbers_unmatched,claim
+d-e01-supported,supported,supported,supported,supported,0.992,0.003,,"Apple spent $31,370 million on research and development in fiscal 2024."
+d-e01-wrong_number,wrong_number,unsupported,unsupported,unsupported,0.691,0.201,"$36,076 million; XBRL: AAPL rd_expense FY2024 is 31,370 million USD, not $36,076 million","Apple spent $36,076 million on research and development in fiscal 2024."
+d-e01-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.926,0.027,"XBRL: AAPL rd_expense FY2023 is 29,915 million USD, not $31,370 million","Apple spent $31,370 million on research and development in fiscal 2023."
+d-e02-supported,supported,supported,supported,supported,0.988,0.975,,"Microsoft's operating income for fiscal year 2024 was $109,433 million."
+d-e02-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.972,0.971,"XBRL: MSFT operating_income FY2023 is 88,523 million USD, not $109,433 million","Microsoft's operating income for fiscal year 2023 was $109,433 million."
+d-e02-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.005,0.0,"XBRL: AAPL operating_income FY2024 is 123,216 million USD, not $109,433 million","Apple's operating income for fiscal year 2024 was $109,433 million."
+d-e03-supported,supported,supported,supported,supported,0.994,0.713,,"NVIDIA's net income for fiscal 2024 was $29,760 million."
+d-e03-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,"XBRL: AAPL net_income FY2024 is 93,736 million USD, not $29,760 million","Apple's net income for fiscal 2024 was $29,760 million."
+d-e03-unsupported,unsupported,unsupported,contradicted,unsupported,0.007,0.996,"$6,188 million","NVIDIA's net income for the quarter ended July 30, 2023 was $6,188 million."
+d-s01-supported,supported,supported,supported,supported,0.998,0.002,,"Apple has historically had higher net sales in its first fiscal quarter, due in part to seasonal holiday demand."
+d-s01-unsupported,unsupported,unsupported,unsupported,unsupported,0.0,0.001,"$31,370 million","Apple spent $31,370 million on research and development in fiscal 2024."
+d-s01-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,,"Microsoft has historically had higher net sales in its first fiscal quarter, due in part to seasonal holiday demand."
+d-s02-supported,supported,supported,supported,supported,0.999,0.983,,NVIDIA's Gaming revenue fell 27% to $9.07 billion in fiscal 2023.
+d-s02-wrong_number,wrong_number,unsupported,unsupported,unsupported,0.998,0.986,31%,NVIDIA's Gaming revenue fell 31% to $9.07 billion in fiscal 2023.
+d-s02-wrong_period,wrong_period,unsupported,supported,supported,0.988,0.975,,NVIDIA's Gaming revenue fell 27% to $9.07 billion in fiscal 2022.
+d-s03-supported,supported,supported,supported,supported,0.996,0.003,,Microsoft states that issues in the development and use of AI may result in reputational or competitive harm or liability.
+d-s03-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,,Apple states that issues in the development and use of AI may result in reputational or competitive harm or liability.
+d-s03-unsupported,unsupported,unsupported,unsupported,unsupported,0.0,0.002,"$109,433 million","Microsoft's operating income for fiscal year 2024 was $109,433 million."
+d-t01-supported,supported,supported,supported,supported,0.74,0.156,,"NVIDIA's net income for the quarter ended July 30, 2023 was $6,188 million."
+d-t01-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,,"Apple's net income for the quarter ended July 30, 2023 was $6,188 million."
+d-t01-unsupported,unsupported,unsupported,contradicted,unsupported,0.356,0.917,"$4,368 million","NVIDIA's net income was $4,368 million in fiscal 2023."
+d-t02-supported,supported,supported,contradicted,unsupported,0.35,0.594,,"Microsoft's net income in the second quarter of fiscal 2024 was $21,870 million."
+d-t02-unsupported,unsupported,unsupported,contradicted,unsupported,0.031,0.909,"$109,433 million","Microsoft's operating income for fiscal year 2024 was $109,433 million."
+d-t02-wrong_number,wrong_number,unsupported,contradicted,unsupported,0.057,0.912,"$25,150 million; XBRL: MSFT net_income Q2 FY2024 is 21,870 million USD, not $25,150 million","Microsoft's net income in the second quarter of fiscal 2024 was $25,150 million."
+d-t03-supported,supported,supported,unsupported,unsupported,0.456,0.452,,"Apple's net income in the six months ended March 30, 2024 was $57,552 million."
+d-t03-wrong_number,wrong_number,unsupported,unsupported,unsupported,0.433,0.498,,"Apple's net income in the six months ended March 34, 2024 was $57,552 million."
+d-t03-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.46,0.443,,"Apple's net income in the six months ended March 30, 2023 was $57,552 million."
+d-r01-supported,supported,supported,supported,supported,0.996,0.997,,Satya Nadella is Microsoft's Chairman and Chief Executive Officer.
+d-r01-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.0,0.0,,Satya Nadella is Apple's Chairman and Chief Executive Officer.
+d-r01-unsupported,unsupported,unsupported,unsupported,unsupported,0.0,0.002,"$109,433 million","Microsoft's operating income for fiscal year 2024 was $109,433 million."
+d-r02-supported,supported,supported,supported,supported,0.998,0.997,,Microsoft completed its acquisition of Nuance Communications in March 2022.
+d-r02-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,,Apple completed its acquisition of Nuance Communications in March 2022.
+d-r02-unsupported,unsupported,unsupported,unsupported,unsupported,0.004,0.374,,Microsoft states that issues in the development and use of AI may result in reputational or competitive harm or liability.
+d-m01-supported,supported,supported,supported,supported,0.986,0.563,,"NVIDIA's total operating expenses were $7,434 million in fiscal 2022."
+d-m01-unsupported,unsupported,unsupported,unsupported,unsupported,0.005,0.021,27%; $9.07 billion,NVIDIA's Gaming revenue fell 27% to $9.07 billion in fiscal 2023.
+d-m01-wrong_number,wrong_number,unsupported,contradicted,unsupported,0.384,0.944,"$8,549 million","NVIDIA's total operating expenses were $8,549 million in fiscal 2022."
+d-m02-supported,supported,supported,supported,supported,0.99,0.368,,"Apple's operating income was $114,301 million in fiscal 2023."
+d-m02-wrong_number,wrong_number,unsupported,contradicted,unsupported,0.016,0.941,"$131,446 million; XBRL: AAPL operating_income FY2023 is 114,301 million USD, not $131,446 million","Apple's operating income was $131,446 million in fiscal 2023."
+d-m02-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.935,0.222,"XBRL: AAPL operating_income FY2022 is 119,437 million USD, not $114,301 million","Apple's operating income was $114,301 million in fiscal 2022."
+d-m03-supported,supported,supported,supported,supported,0.97,0.958,,"NVIDIA's net income was $4,368 million in fiscal 2023."
+d-m03-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.987,0.443,"XBRL: NVDA net_income FY2022 is 9,752 million USD, not $4,368 million","NVIDIA's net income was $4,368 million in fiscal 2022."
+d-m03-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.003,0.0,"XBRL: AAPL net_income FY2023 is 96,995 million USD, not $4,368 million","Apple's net income was $4,368 million in fiscal 2023."
+d-c01-supported,supported,supported,supported,supported,0.997,0.98,,Microsoft's revenue grew 15% to $64.7 billion in the fourth quarter of fiscal 2024.
+d-c01-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.001,0.0,,NVIDIA's revenue grew 15% to $64.7 billion in the fourth quarter of fiscal 2024.
+d-c01-unsupported,unsupported,unsupported,unsupported,unsupported,0.001,0.004,,Microsoft states that issues in the development and use of AI may result in reputational or competitive harm or liability.

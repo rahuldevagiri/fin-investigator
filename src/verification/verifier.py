@@ -26,7 +26,11 @@ from dataclasses import dataclass, field
 from src.llm.generate import INSUFFICIENT, Evidence, GeneratedAnswer, generate
 from src.llm.providers import LLMProvider
 from src.nlu.nli import NLI, COMPANY_NAMES, period_words, with_context
+from src.reasoning.decompose import find_segment
+from src.reasoning.facts import find_metrics, lookup
 from src.reasoning.multistep import METRIC_NAMES, money
+from src.retrieval.router import find_companies
+from src.retrieval.temporal import parse as parse_periods
 from src.retrieval.search import Retriever
 from src.utils.config import load_config
 from src.utils.logging_setup import get_logger
@@ -43,6 +47,9 @@ NUMBER_RE = re.compile(r"(?<![\w.])([-−+])?\$?\s?(\d[\d,]*(?:\.\d+)?)(?![\w-])
                        r"(%|percent|pp|percentage points?|billion|million|thousand)?", re.I)
 SCALE = {"billion": 1e9, "million": 1e6, "thousand": 1e3}
 YEAR_RE = re.compile(r"(19|20)\d\d")
+SPAN_RE = re.compile(r"\b(?:six|nine|twelve) months\b|\bfirst (?:two|three) quarters\b|\bfirst half\b", re.I)
+MONTH_BEFORE_RE = re.compile(r"(?:January|February|March|April|May|June|July|August|September|October|"
+                             r"November|December)\s*$")
 SENTENCE_RE = re.compile(r"(?<=[.!?\]])\s+(?=[A-Z\"(])|\n+")
 BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+\.)\s+")
 
@@ -133,6 +140,8 @@ def numbers_in(text: str) -> list[Number]:
     for m in NUMBER_RE.finditer(CITATION_RE.sub(" ", text)):
         sign, digits, unit = m.group(1), m.group(2).replace(",", ""), (m.group(3) or "").lower()
         if not unit and "$" not in m.group(0) and YEAR_RE.fullmatch(digits):
+            continue
+        if not unit and MONTH_BEFORE_RE.search(text[:m.start()]):   # the day of a date: "December 31"
             continue
         number = float(digits)
         if sign in ("-", "−"):
@@ -242,9 +251,41 @@ def chunk_exists(conn, chunk_id: int | None) -> bool:
                                             (chunk_id,)).fetchone() is not None
 
 
-def check_claim(text: str, cited: list[int], answer: GeneratedAnswer, nli: NLI, conn) -> ClaimCheck:
+def xbrl_conflict(text: str, conn) -> str:
+    """The numeric check against the XBRL facts. If the claim names exactly one company, one
+    metric and one fiscal period, the claim's amount must equal that fact (in any filing, so a
+    restated value also counts). Returns the reason if it does not, else "".
+    Why: a table row holds the numbers of several years ("Total net sales | 383,285 | 394,328"),
+    so finding the number in the evidence does not show that it belongs to the stated year."""
+    companies, metrics = find_companies(text), find_metrics(text)
+    if len(companies) != 1 or len(metrics) != 1:
+        return ""
+    # not comparable with one company-wide fact: a segment ("Gaming revenue") or a span of several
+    # quarters ("six months ended March 30, 2024"), which the period parser reads as a whole year
+    if find_segment(text) or SPAN_RE.search(text):
+        return ""
+    try:
+        periods = [p for p in parse_periods(text, companies).periods if not p.calendar]
+    except ValueError:                      # an impossible date ("March 34"): no period to check
+        return ""
+    amounts = [n for n in numbers_in(text) if not n.percent]
+    if len(periods) != 1 or not amounts:
+        return ""
+    facts = lookup(conn, companies, metrics, periods)
+    if not facts:
+        return ""
+    pool = [Number(f.value, f.raw_value, f.raw_value, False) for f in facts]
+    if any(number_matches(n, pool) for n in amounts):
+        return ""
+    filed = " / ".join(dict.fromkeys(f.value for f in facts))
+    return f"XBRL: {companies[0]} {metrics[0]} {periods[0].label()} is {filed}, not {amounts[0].text}"
+
+
+def check_claim(text: str, cited: list[int], evidence: list[Evidence], nli: NLI, conn) -> ClaimCheck:
+    """Check one claim against the evidence list of an answer (or, in the verifier test set, the
+    gold evidence of a question)."""
     c = ClaimCheck(text, cited)
-    items = {e.id: e for e in answer.evidence}
+    items = {e.id: e for e in evidence}
 
     # citation check
     missing = [n for n in cited if n not in items]
@@ -266,6 +307,10 @@ def check_claim(text: str, cited: list[int], answer: GeneratedAnswer, nli: NLI, 
     c.unmatched_numbers = [n.text for n in numbers if not number_matches(n, pool)]
     if c.unmatched_numbers:
         c.reasons.append(f"numbers not found in the evidence: {c.unmatched_numbers}")
+    conflict = xbrl_conflict(text, conn)
+    if conflict:
+        c.unmatched_numbers.append(conflict)
+        c.reasons.append(conflict)
 
     # NLI check: the best-entailing premise among the cited items (and all calculations together).
     # Only the premises that share the most words/numbers with the claim are given to NLI (speed:
@@ -331,7 +376,7 @@ def coverage(answer: GeneratedAnswer, claims: list[ClaimCheck]) -> tuple[list[st
 def verify(answer: GeneratedAnswer, nli: NLI, conn) -> Verification:
     if answer.text.strip().upper().startswith(INSUFFICIENT):
         return Verification(answer, [], [], [f.sub.text for f in answer.result.findings], abstained_by_model=True)
-    claims = [check_claim(text, cited, answer, nli, conn) for text, cited in split_claims(answer.text)]
+    claims = [check_claim(text, cited, answer.evidence, nli, conn) for text, cited in split_claims(answer.text)]
     covered, not_covered = coverage(answer, claims)
     return Verification(answer, claims, covered, not_covered)
 

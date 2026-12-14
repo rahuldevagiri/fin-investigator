@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # fin-investigator: central configuration.
 # Every tunable number lives here (no magic numbers in code).
 # Paths are relative to the project root.
@@ -271,6 +271,8 @@ reasoning:
   # Multi-step execution (src/reasoning/multistep.py): every sub-question is retrieved separately.
   sub_question_strategy: router
   sub_question_k: 5             # passages kept per sub-question in the answer trace
+  # Claims (src/reasoning/claims.py): lines above a claim searched for a segment heading / period cue
+  context_lines: 6
 
 llm:
   provider: ollama             # ollama | openai_compatible | none (extractive only)

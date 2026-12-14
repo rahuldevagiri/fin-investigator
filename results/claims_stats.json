@@ -1,0 +1,49 @@
+{
+  "n_claims": 213,
+  "n_table_claims": 72,
+  "per_company_metric": {
+    "AAPL revenue": 8,
+    "AAPL net_income": 1,
+    "AAPL eps_diluted": 5,
+    "MSFT revenue": 55,
+    "MSFT operating_income": 41,
+    "MSFT net_income": 10,
+    "MSFT eps_diluted": 4,
+    "NVDA revenue": 59,
+    "NVDA gross_profit": 2,
+    "NVDA operating_income": 8,
+    "NVDA net_income": 7,
+    "NVDA rd_expense": 1,
+    "NVDA eps_diluted": 12
+  },
+  "period_unknown": 0,
+  "scopes": {
+    "consolidated": 82,
+    "More Personal Computing": 21,
+    "Intelligent Cloud": 20,
+    "Productivity and Business Processes": 20,
+    "non-GAAP": 12,
+    "Data Center": 12,
+    "Gaming": 10,
+    "Professional Visualization": 10,
+    "Microsoft Cloud": 7,
+    "Automotive": 6,
+    "GAAP": 6,
+    "outlook": 2,
+    "CMP": 2,
+    "Automotive and Embedded": 2,
+    "Automotive and Robotics": 1
+  },
+  "period_notes": {
+    "year column of the table header": 72,
+    "from the sentence": 53,
+    "the document's quarter (sentence says 'quarter')": 29,
+    "sentence says 'year' in a quarterly document": 15,
+    "the document's period": 14,
+    "from the text above": 13,
+    "'Fourth Quarter' + the document's fiscal year": 11,
+    "from the claim's own line": 3,
+    "'fourth quarter' + the document's fiscal year": 3
+  },
+  "config_hash": "46cc842b"
+}

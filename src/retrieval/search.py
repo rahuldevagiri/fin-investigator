@@ -3,6 +3,8 @@
   strategy  "bm25" | "dense" | "graph"  one retriever alone
             "hybrid"  fixed: BM25 + dense, equal weights, RRF, no filters (the "router off" ablation)
             "router"  the router's weights, graph when relational, company filter, period boost
+            "router_ml"  the same, but the fine-tuned intent classifier (5 labels) chooses the weights,
+                      and the scope rule marks out-of-scope questions (Phase 6)
 
 Every result carries its chunk metadata and its rank in each retriever, so the UI can show why
 a chunk was retrieved.
@@ -23,7 +25,7 @@ from src.utils.logging_setup import get_logger
 log = get_logger(__name__)
 cfg = load_config()
 R = cfg["router"]
-STRATEGIES = ["bm25", "dense", "graph", "hybrid", "router"]
+STRATEGIES = ["bm25", "dense", "graph", "hybrid", "router", "router_ml"]
 
 
 @dataclass
@@ -57,6 +59,7 @@ class Retriever:
         self.bm25, _ = bm25.update_from_db(self.conn)
         self.dense, _ = dense.update_from_db(self.conn)
         self.graph = EntityGraph(self.conn)
+        self._intent_classifier = None              # loaded on first "router_ml" query (~1 s)
 
     def close(self) -> None:
         self.conn.close()
@@ -99,9 +102,9 @@ class Retriever:
             hits = self._hits(rrf(lists)[:k], lists)
             return SearchResult(strategy, hits, None, [], time.perf_counter() - start)
 
-        if strategy != "router":
+        if strategy not in ("router", "router_ml"):
             raise ValueError(f"unknown strategy {strategy!r}; choose from {STRATEGIES}")
-        decision = route(query, self.graph)
+        decision = route(query, self.graph) if strategy == "router" else self._route_ml(query)
         names = [n for n, w in decision.weights.items() if w > 0]
         lists, graph_lines = self._ranked_lists(query, names, decision.lexical_query)
         hits = self._hits(rrf(lists, decision.weights), lists)         # all candidates, filtered below
@@ -114,6 +117,20 @@ class Retriever:
                     h.boosted = True
             hits.sort(key=lambda h: h.score, reverse=True)
         return SearchResult(strategy, hits[:k], decision, graph_lines, time.perf_counter() - start)
+
+    def _route_ml(self, query: str) -> RouteDecision:
+        """Router with the fine-tuned classifier; out-of-scope questions are still retrieved but
+        marked "unanswerable" (the answer step can then refuse; the verifier checks the rest)."""
+        from src.nlu import scope                                    # spaCy + transformers: load only when used
+        from src.nlu.intent_classifier import IntentClassifier
+        if self._intent_classifier is None:
+            self._intent_classifier = IntentClassifier()
+        decision = route(query, self.graph, intent=self._intent_classifier.predict([query])[0])
+        check = scope.check(query)
+        if not check.in_scope:
+            decision.intents.insert(0, "unanswerable")
+            decision.reasons.insert(0, f"scope rule: {check.reason} -> marked unanswerable")
+        return decision
 
 
 if __name__ == "__main__":

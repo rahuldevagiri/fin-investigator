@@ -1,6 +1,7 @@
 """Rule-based query router: which retrievers, with which weights and filters, and WHY.
 
-QUERY FEATURES (all transparent rules; the fine-tuned intent classifier is added in Phase 6)
+QUERY FEATURES (transparent rules; strategy "router_ml" replaces the wording rules for exact,
+semantic, relational and multi_hop with the fine-tuned intent classifier, see route())
   exact     a number ("391,035", "$60.9 billion"; years do not count), a "quoted term", a
             TICKER, or a line-item name from the terminology map ("net sales", "diluted EPS")
             when the query has no explanatory wording
@@ -68,10 +69,31 @@ def find_companies(query: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def route(query: str, graph=None) -> RouteDecision:
-    """Decide the retrieval strategy for one query. `graph`: an EntityGraph (to check entities)."""
-    d = RouteDecision(query)
+def route(query: str, graph=None, intent: tuple[str, float] | None = None) -> RouteDecision:
+    """Decide the retrieval strategy for one query. `graph`: an EntityGraph (to check entities).
 
+    `intent`: (label, probability) from the fine-tuned classifier (strategy "router_ml"). When
+    given, it replaces the wording rules for exact / semantic / relational / multi-hop.
+    """
+    d = RouteDecision(query)
+    if intent is not None:
+        _ml_wording(d, *intent)
+    else:
+        _rule_wording(d, query, graph)
+    return _filters_and_periods(d, query, multi_hop_by_rules=intent is None)
+
+
+def _ml_wording(d: RouteDecision, label: str, probability: float) -> None:
+    """Weights from the classifier's label (config router.ml_intent_weights)."""
+    d.intents.append(label)
+    d.weights = dict(R["weights"][R["ml_intent_weights"][label]])
+    if label == "relational":
+        d.weights["graph"] = R["graph_weight"]
+    d.reasons.append(f"intent classifier: {label} (p={probability:.2f}) -> weights {d.weights}")
+
+
+def _rule_wording(d: RouteDecision, query: str, graph) -> None:
+    """Weights from the transparent wording rules (Phase 3)."""
     # --- exact vs semantic
     exact_hits = [("number", m.group(0)) for m in NUMBER_RE.finditer(query)]
     exact_hits += [("quoted term", m.group(1)) for m in QUOTED_RE.finditer(query)]
@@ -105,6 +127,9 @@ def route(query: str, graph=None) -> RouteDecision:
         d.reasons.append(f"relationship ({', '.join(predicates)}) about {', '.join(entities)} "
                          f"-> graph retrieval added (weight {R['graph_weight']})")
 
+
+def _filters_and_periods(d: RouteDecision, query: str, multi_hop_by_rules: bool) -> RouteDecision:
+    """Company filter, period boost, BM25 query (both strategies) and the multi-hop rule (rules only)."""
     # --- companies
     d.companies = find_companies(query)
     if d.companies and R["company_filter"]:
@@ -113,7 +138,8 @@ def route(query: str, graph=None) -> RouteDecision:
     # --- temporal
     parsed = parse(query, d.companies or None)
     if parsed.periods:
-        d.intents.append("temporal")
+        if "temporal" not in d.intents:                        # the classifier may have said it already
+            d.intents.append("temporal")
         d.periods = parsed.periods
         for ticker in d.companies or list(TICKERS):
             for period in parsed.periods:
@@ -136,7 +162,9 @@ def route(query: str, graph=None) -> RouteDecision:
         d.reasons.append(f"BM25 query without company/period words (handled by filter/boost): "
                          f"'{d.lexical_query}'")
 
-    # --- multi-hop
+    # --- multi-hop (with the classifier, its own label already says multi_hop or not)
+    if not multi_hop_by_rules:
+        return d
     multi_cues = [m.group(0).strip() for m in MULTI_HOP_RE.finditer(query)]
     n_years = len({p.fiscal_year for p in parsed.periods})
     if multi_cues or len(d.companies) > 1 or (n_years > 1 and LINE_ITEM_RE.search(query)):

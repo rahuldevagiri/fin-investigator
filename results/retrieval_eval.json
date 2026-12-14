@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-14 00:36 UTC",
-  "config_hash": "26a6bd25",
+  "generated": "2026-12-14 02:14 UTC",
+  "config_hash": "d78b7214",
   "n_queries": 55,
   "eval_set_verification": [
     "verified"
@@ -56,28 +56,42 @@
       "mrr": 0.434,
       "ndcg@10": 0.451,
       "category": "all"
+    },
+    "router_ml": {
+      "recall@1": 0.236,
+      "recall@3": 0.464,
+      "recall@5": 0.588,
+      "recall@10": 0.709,
+      "recall@20": 0.815,
+      "mrr": 0.42,
+      "ndcg@10": 0.46,
+      "category": "all"
     }
   },
   "latency": {
     "bm25": {
-      "p50_ms": 6.4,
-      "p95_ms": 8.5
+      "p50_ms": 3.9,
+      "p95_ms": 5.2
     },
     "dense": {
-      "p50_ms": 51.1,
-      "p95_ms": 73.9
+      "p50_ms": 37.1,
+      "p95_ms": 42.9
     },
     "graph": {
-      "p50_ms": 0.8,
-      "p95_ms": 1.1
+      "p50_ms": 0.4,
+      "p95_ms": 0.6
     },
     "hybrid": {
-      "p50_ms": 58.1,
-      "p95_ms": 90.2
+      "p50_ms": 40.9,
+      "p95_ms": 44.5
     },
     "router": {
-      "p50_ms": 52.1,
-      "p95_ms": 57.5
+      "p50_ms": 40.7,
+      "p95_ms": 45.2
+    },
+    "router_ml": {
+      "p50_ms": 93.6,
+      "p95_ms": 110.8
     }
   }
 }

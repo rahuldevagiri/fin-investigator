@@ -66,6 +66,10 @@ router:
                   outlook, drivers, reason, concerns, challenges, what does, what do]
   multi_hop_cues: [compare, compared, comparison, versus, " vs ", faster than, slower than,
                    more than, less than, difference between, both, outgrew, ratio, "growth from"]
+  # Strategy "router_ml" (Phase 6): the fine-tuned intent classifier (scope_rule variant) replaces
+  # the wording cues above (exact / semantic / relational / multi-hop). Company filter, period boost
+  # and the BM25 query stay rule-based: they come from the parsers, not from classification.
+  ml_intent_weights: {exact: exact, semantic: semantic, temporal: default, relational: default, multi_hop: default}
 
 eval:
   draft: eval/queries_draft.yaml          # hand-edited source of the eval set (drafts + verification)
@@ -80,7 +84,7 @@ eval:
   # of the snippet's characters at one of its occurrences (independent of chunk size and ids)
   min_snippet_overlap: 0.5
   k_values: [1, 3, 5, 10, 20]
-  strategies: [bm25, dense, graph, hybrid, router]
+  strategies: [bm25, dense, graph, hybrid, router, router_ml]
 
 upload:
   # an upload has no manifest row: its company is the configured company named at least this

@@ -83,6 +83,21 @@ eval:
   # retrieval metrics: a chunk is relevant to an evidence snippet if it covers at least this share
   # of the snippet's characters at one of its occurrences (independent of chunk size and ids)
   min_snippet_overlap: 0.5
+  # Dev set: a small, separate query set for TUNING settings (weights, thresholds, NLI context
+  # wording). Same format and checks as the eval set, plus: no shared evidence snippet and no query
+  # closer than dev.max_eval_similarity (cosine) to an eval query. Built with --set dev.
+  dev:
+    # Not nlu.overlap_threshold (0.85): that limit is for generated intent-training templates. With
+    # bge-small, any short "What was <company>'s <metric> in <year>?" question scores above 0.85
+    # against another of the same pattern even when the fact differs (first dev build: 11 of 16
+    # queries, 0.868-0.942). Dev and eval are kept apart by facts (no shared id or evidence
+    # snippet); this limit only catches near-copies. Set AFTER that first build failed (disclosed).
+    max_eval_similarity: 0.95
+    draft: eval/dev_queries_draft.yaml
+    queries: eval/dev_queries.jsonl
+    checklist: eval/DEV_VERIFICATION_CHECKLIST.md
+    category_targets: {exact: 3, semantic: 3, temporal: 3, relational: 2, multi_hop: 3,
+                       contradiction: 1, unanswerable: 1}
   k_values: [1, 3, 5, 10, 20]
   strategies: [bm25, dense, graph, hybrid, router, router_ml]
 

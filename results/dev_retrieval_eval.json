@@ -1,0 +1,98 @@
+{
+  "generated": "2026-12-14 14:11 UTC",
+  "config_hash": "09b8fb72",
+  "query_set": "eval/dev_queries.jsonl",
+  "n_queries": 15,
+  "eval_set_verification": [
+    "pending"
+  ],
+  "relevance": "chunk covers >= 50% of an evidence snippet occurrence",
+  "overall": {
+    "bm25": {
+      "recall@1": 0.2,
+      "recall@3": 0.3,
+      "recall@5": 0.4,
+      "recall@10": 0.633,
+      "recall@20": 0.733,
+      "mrr": 0.337,
+      "ndcg@10": 0.391,
+      "category": "all"
+    },
+    "dense": {
+      "recall@1": 0.167,
+      "recall@3": 0.3,
+      "recall@5": 0.433,
+      "recall@10": 0.667,
+      "recall@20": 0.867,
+      "mrr": 0.324,
+      "ndcg@10": 0.378,
+      "category": "all"
+    },
+    "graph": {
+      "recall@1": 0.067,
+      "recall@3": 0.067,
+      "recall@5": 0.133,
+      "recall@10": 0.133,
+      "recall@20": 0.133,
+      "mrr": 0.08,
+      "ndcg@10": 0.092,
+      "category": "all"
+    },
+    "hybrid": {
+      "recall@1": 0.3,
+      "recall@3": 0.4,
+      "recall@5": 0.533,
+      "recall@10": 0.633,
+      "recall@20": 0.967,
+      "mrr": 0.427,
+      "ndcg@10": 0.452,
+      "category": "all"
+    },
+    "router": {
+      "recall@1": 0.433,
+      "recall@3": 0.633,
+      "recall@5": 0.733,
+      "recall@10": 0.733,
+      "recall@20": 0.8,
+      "mrr": 0.564,
+      "ndcg@10": 0.601,
+      "category": "all"
+    },
+    "router_ml": {
+      "recall@1": 0.367,
+      "recall@3": 0.667,
+      "recall@5": 0.733,
+      "recall@10": 0.867,
+      "recall@20": 0.967,
+      "mrr": 0.55,
+      "ndcg@10": 0.621,
+      "category": "all"
+    }
+  },
+  "latency": {
+    "bm25": {
+      "p50_ms": 4.6,
+      "p95_ms": 5.7
+    },
+    "dense": {
+      "p50_ms": 38.6,
+      "p95_ms": 44.2
+    },
+    "graph": {
+      "p50_ms": 0.6,
+      "p95_ms": 0.8
+    },
+    "hybrid": {
+      "p50_ms": 40.7,
+      "p95_ms": 42.7
+    },
+    "router": {
+      "p50_ms": 41.0,
+      "p95_ms": 49.7
+    },
+    "router_ml": {
+      "p50_ms": 98.3,
+      "p95_ms": 1645.6
+    }
+  }
+}

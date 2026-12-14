@@ -1,6 +1,6 @@
-# Evaluation set: verification checklist
+# Verification checklist for eval/queries_draft.yaml
 
-Generated 2026-12-14 00:36 UTC by `python -m eval.build_queries`.
+Generated 2026-12-14 11:59 UTC by `python -m eval.build_queries`.
 
 For EVERY entry: open the source (link), find the snippet, and check that the reference answer is correct and complete. Then record the result in `eval/queries_draft.yaml` under `verification` (status: verified / corrected / rejected, verified_by, date, notes) and rebuild. The automatic checks below only show that the snippet exists and that the numbers equal the XBRL facts; they do not verify the entry.
 

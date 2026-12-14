@@ -1,4 +1,4 @@
-﻿"""Evaluate the retrieval strategies on the answerable queries of eval/queries.jsonl.
+"""Evaluate the retrieval strategies on the answerable queries of eval/queries.jsonl.
 
 For every strategy and query: the top max(k) chunks, which evidence items they cover, Recall@k,
 MRR, nDCG@10 and the latency. Outputs:
@@ -6,10 +6,12 @@ MRR, nDCG@10 and the latency. Outputs:
   results/retrieval_summary.csv       mean per strategy, overall and per category
   results/retrieval_eval.json         the same plus run metadata
 
-Run:  python -m eval.run_retrieval
+Run:  python -m eval.run_retrieval              (eval set -> results/retrieval_*.csv)
+      python -m eval.run_retrieval --set dev    (dev set  -> results/dev_retrieval_*.csv; use this one for tuning)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 from datetime import datetime, timezone
@@ -24,15 +26,19 @@ from src.utils.logging_setup import get_logger
 log = get_logger(__name__)
 cfg = load_config()
 E = cfg["eval"]
+SETS = {"eval": (E["queries"], "retrieval"), "dev": (E["dev"]["queries"], "dev_retrieval")}
 
 
-def load_queries() -> list[dict]:
-    with (PROJECT_ROOT / E["queries"]).open(encoding="utf-8") as f:
+def load_queries(path: str = E["queries"]) -> list[dict]:
+    with (PROJECT_ROOT / path).open(encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
 def main() -> None:
-    queries = [q for q in load_queries() if q["answerable"]]
+    parser = argparse.ArgumentParser(description="Evaluate the retrieval strategies")
+    parser.add_argument("--set", choices=list(SETS), default="eval")
+    path, prefix = SETS[parser.parse_args().set]
+    queries = [q for q in load_queries(path) if q["answerable"]]
     ks, depth = E["k_values"], max(E["k_values"])
     retriever = Retriever()
     spans = {r["chunk_id"]: (r["doc_id"], r["start_char"], r["end_char"])
@@ -63,12 +69,12 @@ def main() -> None:
                    "p95_ms": round(float(g["ms"].quantile(0.95)), 1)} for s, g in per_query.groupby("strategy")}
 
     out = cfg.path("results_dir")
-    per_query.round(4).to_csv(out / "retrieval_per_query.csv", index=False)
-    summary.to_csv(out / "retrieval_summary.csv", index=False)
-    statuses = {q.get("verification", {}).get("status", "pending") for q in load_queries()}
-    (out / "retrieval_eval.json").write_text(json.dumps({
+    per_query.round(4).to_csv(out / f"{prefix}_per_query.csv", index=False)
+    summary.to_csv(out / f"{prefix}_summary.csv", index=False)
+    statuses = {q.get("verification", {}).get("status", "pending") for q in load_queries(path)}
+    (out / f"{prefix}_eval.json").write_text(json.dumps({
         "generated": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "config_hash": cfg.hash,
-        "n_queries": len(queries), "eval_set_verification": sorted(statuses),
+        "query_set": path, "n_queries": len(queries), "eval_set_verification": sorted(statuses),
         "relevance": f"chunk covers >= {E['min_snippet_overlap']:.0%} of an evidence snippet occurrence",
         "overall": overall.round(3).to_dict(orient="index"), "latency": latency}, indent=2), encoding="utf-8")
 

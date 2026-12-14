@@ -1,4 +1,4 @@
-﻿"""Build the evaluation set from the hand-edited draft, check it, and write the verification checklist.
+"""Build the evaluation set from the hand-edited draft, check it, and write the verification checklist.
 
 Input:  eval/queries_draft.yaml   (written by hand: queries, reference answers, evidence snippets,
                                    numbers to cross-check, and the student's verification record)
@@ -15,11 +15,16 @@ Automatic checks (they do NOT verify an entry; only the student does, in the dra
      (USD values are written in millions in the draft, EPS in USD per share).
   3. Counts per category against config eval.category_targets; ids must be unique.
 
-Run:  python -m eval.build_queries
+Run:  python -m eval.build_queries              (eval set)
+      python -m eval.build_queries --set dev    (dev set, config eval.dev; adds checks 4 and 5)
+  4. Dev set only: no evidence snippet and no id shared with the eval set.
+  5. Dev set only: no query closer than eval.dev.max_eval_similarity (cosine, bge-small) to an
+     eval query. This catches near-copies only; the facts are kept apart by check 4.
 The build stops with an error list if a snippet is not found, so nothing unverifiable is written.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from collections import Counter
@@ -37,6 +42,9 @@ log = get_logger(__name__)
 cfg = load_config()
 E = cfg["eval"]
 CATEGORIES = list(E["category_targets"])
+SETS = {"eval": {"draft": E["draft"], "queries": E["queries"], "checklist": E["checklist"],
+                 "category_targets": E["category_targets"], "report": "eval_set_build.json"},
+        "dev": {**E["dev"], "report": "dev_set_build.json"}}
 PERIOD_RE = re.compile(r"^(?:Q([1-4]) )?FY(\d{4})$")
 PER_SHARE_METRICS = {"eps_diluted"}
 VERIFICATION_STATUSES = ["pending", "verified", "corrected", "rejected"]
@@ -127,12 +135,12 @@ def verification_record(d: dict) -> dict:
     return record
 
 
-def checklist(entries: list[dict]) -> str:
-    lines = ["# Evaluation set: verification checklist", "",
+def checklist(entries: list[dict], draft_path: str) -> str:
+    lines = [f"# Verification checklist for {draft_path}", "",
              f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by `python -m eval.build_queries`.",
              "",
              "For EVERY entry: open the source (link), find the snippet, and check that the reference "
-             "answer is correct and complete. Then record the result in `eval/queries_draft.yaml` under "
+             "answer is correct and complete. Then record the result in `" + draft_path + "` under "
              "`verification` (status: verified / corrected / rejected, verified_by, date, notes) and "
              "rebuild. The automatic checks below only show that the snippet exists and that the "
              "numbers equal the XBRL facts; they do not verify the entry.", ""]
@@ -157,8 +165,34 @@ def checklist(entries: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def separate_from_eval(entries: list[dict]) -> list[str]:
+    """Dev set checks: nothing shared with the eval set (ids, evidence snippets, near-identical wording)."""
+    from src.nlu.overlap import max_similarity                       # loads the embedding model
+    with (PROJECT_ROOT / E["queries"]).open(encoding="utf-8") as f:
+        eval_set = [json.loads(line) for line in f if line.strip()]
+    errors = []
+    eval_ids = {q["id"] for q in eval_set}
+    eval_snippets = {ev["snippet"].strip().lower() for q in eval_set for ev in q["evidence"]}
+    for e in entries:
+        if e["id"] in eval_ids:
+            errors.append(f"{e['id']}: id also used in the eval set")
+        errors += [f"{e['id']}: evidence snippet also used in the eval set: {ev['snippet']!r}"
+                   for ev in e["evidence"] if ev["snippet"].strip().lower() in eval_snippets]
+    sims, closest = max_similarity([e["query"] for e in entries], [q["query"] for q in eval_set])
+    for e, sim, j in zip(entries, sims, closest):
+        e["max_eval_similarity"] = round(float(sim), 3)       # kept in the output for disclosure
+        e["closest_eval_query"] = eval_set[j]["id"]
+        if sim > E["dev"]["max_eval_similarity"]:
+            errors.append(f"{e['id']}: too close to eval query {eval_set[j]['id']} "
+                          f"(cosine {sim:.3f}): {eval_set[j]['query']!r}")
+    return errors
+
+
 def main() -> None:
-    draft = yaml.safe_load((PROJECT_ROOT / E["draft"]).read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description="Build and check a query set")
+    parser.add_argument("--set", choices=list(SETS), default="eval")
+    S = SETS[parser.parse_args().set]
+    draft = yaml.safe_load((PROJECT_ROOT / S["draft"]).read_text(encoding="utf-8"))
     corpus = Corpus()
     errors, entries = [], []
     ids = Counter(d["id"] for d in draft)
@@ -184,27 +218,29 @@ def main() -> None:
             errors.append(f"{e['id']}: multi_hop needs evidence from >= 2 documents")
         errors += [f"{e['id']}: XBRL {x['metric']} {x['period']} {x['status']} (draft {x['value']}, "
                    f"facts {x['xbrl_values']})" for x in e["xbrl_check"] if x["status"] != "match"]
+    if S is SETS["dev"]:
+        errors += separate_from_eval(entries)
 
     counts = Counter(e["category"] for e in entries)
     summary = {"n_queries": len(entries), "per_category": dict(counts),
-               "targets": E["category_targets"],
-               "missing_vs_target": {c: E["category_targets"][c] - counts.get(c, 0)
-                                     for c in CATEGORIES if counts.get(c, 0) < E["category_targets"][c]},
+               "targets": S["category_targets"],
+               "missing_vs_target": {c: S["category_targets"][c] - counts.get(c, 0)
+                                     for c in CATEGORIES if counts.get(c, 0) < S["category_targets"][c]},
                "n_evidence": sum(len(e["evidence"]) for e in entries),
                "xbrl_checks": dict(Counter(x["status"] for e in entries for x in e["xbrl_check"])),
                "verification": dict(Counter(e["verification"]["status"] for e in entries)),
                "errors": errors, "config_hash": cfg.hash}
-    (cfg.path("results_dir") / "eval_set_build.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (cfg.path("results_dir") / S["report"]).write_text(json.dumps(summary, indent=2), encoding="utf-8")
     if errors:
         for err in errors:
             log.error(err)
-        raise SystemExit(f"{len(errors)} error(s): fix the draft; nothing written except results/eval_set_build.json")
+        raise SystemExit(f"{len(errors)} error(s): fix the draft; nothing written except results/{S['report']}")
 
     # build the whole file in memory first, so a failure never leaves a half-written queries.jsonl
     lines = "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries)
-    (PROJECT_ROOT / E["queries"]).write_text(lines, encoding="utf-8")
-    (PROJECT_ROOT / E["checklist"]).write_text(checklist(entries), encoding="utf-8")
-    log.info("Eval set: %s", json.dumps({k: v for k, v in summary.items() if k != "errors"}))
+    (PROJECT_ROOT / S["queries"]).write_text(lines, encoding="utf-8")
+    (PROJECT_ROOT / S["checklist"]).write_text(checklist(entries, S["draft"]), encoding="utf-8")
+    log.info("%s: %s", S["queries"], json.dumps({k: v for k, v in summary.items() if k != "errors"}))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,180 @@
+# Dev set (draft). Source of eval/dev_queries.jsonl: run `python -m eval.build_queries --set dev`.
+#
+# PURPOSE: tuning. Settings (router weights, thresholds, NLI context wording) may be chosen on
+# these queries; the eval set (eval/queries_draft.yaml) is only used for the final numbers.
+#
+# Drafted by the AI from the indexed filings (Phase 6); every snippet was copied from the filing
+# text and is checked automatically (it must occur in the given company/form/period). Extra build
+# checks for this set: no evidence snippet and no id shared with the eval set, and no query closer
+# than nlu.overlap_threshold (cosine) to an eval query. Different FACTS from the eval set were
+# chosen on purpose (eval covers the revenue of every 10-Q quarter, so the temporal queries here
+# ask for quarterly net income).
+#
+# NOTHING here is verified until the student checks it against the source and fills in
+# `verification` (status: verified | corrected | rejected, verified_by, date, notes).
+# USD amounts under `xbrl` in MILLIONS.
+
+# ---------------------------------------------------------------- exact (3)
+- id: d-e01
+  category: exact
+  query: How much did Apple spend on research and development in fiscal 2024?
+  verification: {status: pending}
+  reference_answer: $31,370 million in fiscal 2024 (up 5% from $29,915 million in fiscal 2023).
+  evidence:
+    - {ticker: AAPL, form: 10-K, period: FY2024, snippet: "Research and development | 31,370 | 29,915 | 26,251"}
+  xbrl:
+    - {ticker: AAPL, metric: rd_expense, period: FY2024, value: 31370}
+
+- id: d-e02
+  category: exact
+  query: What was Microsoft's operating income for fiscal year 2024?
+  verification: {status: pending}
+  reference_answer: $109,433 million (fiscal year ended June 30, 2024), up 24% from $88,523 million.
+  evidence:
+    - {ticker: MSFT, form: 10-K, period: FY2024, snippet: "Operating income | 109,433 | 88,523 | 83,383"}
+  xbrl:
+    - {ticker: MSFT, metric: operating_income, period: FY2024, value: 109433}
+
+- id: d-e03
+  category: exact
+  query: What net income did NVIDIA report for fiscal 2024?
+  verification: {status: pending}
+  reference_answer: $29,760 million (fiscal year ended January 28, 2024), up 581% from $4,368 million.
+  evidence:
+    - {ticker: NVDA, form: 10-K, period: FY2024, snippet: "Net income | $29,760 | $4,368 | $9,752"}
+  xbrl:
+    - {ticker: NVDA, metric: net_income, period: FY2024, value: 29760}
+
+# ---------------------------------------------------------------- semantic (3)
+- id: d-s01
+  category: semantic
+  query: How does the holiday season affect Apple's sales across its fiscal quarters?
+  verification: {status: pending}
+  reference_answer: >-
+    Apple has historically had higher net sales in its first fiscal quarter (October to December),
+    due in part to seasonal holiday demand; new product introductions also affect quarterly results.
+  evidence:
+    - {ticker: AAPL, form: 10-K, period: FY2024, snippet: "The Company has historically experienced higher net sales in its first quarter compared to other quarters in its fiscal year due in part to seasonal holiday demand."}
+
+- id: d-s02
+  category: semantic
+  query: Why did NVIDIA's Gaming revenue decline in fiscal 2023?
+  verification: {status: pending}
+  reference_answer: >-
+    Gaming revenue fell 27% to $9.07 billion because the rapid change in economic conditions left
+    channel partners with excess inventory; NVIDIA introduced pricing programs and undershipped GPUs.
+  evidence:
+    - {ticker: NVDA, form: 10-K, period: FY2023, snippet: "Gaming results were influenced by the rapid change in economic conditions causing excess inventory with our channel partners."}
+
+- id: d-s03
+  category: semantic
+  query: What risks does Microsoft see in building AI into its products?
+  verification: {status: pending}
+  reference_answer: >-
+    Microsoft states that issues in the development and use of AI may result in reputational or
+    competitive harm or liability (for example flawed algorithms or data, or harmful content).
+  evidence:
+    - {ticker: MSFT, form: 10-K, period: FY2024, snippet: "Issues in the development and use of AI may result in reputational or competitive harm or liability."}
+
+# ---------------------------------------------------------------- temporal (3)
+- id: d-t01
+  category: temporal
+  query: What was NVIDIA's net income for the quarter ended July 30, 2023?
+  verification: {status: pending}
+  reference_answer: $6,188 million in the second quarter of fiscal 2024 (vs $656 million a year earlier).
+  evidence:
+    - {ticker: NVDA, form: 10-Q, period: Q2 FY2024, snippet: "Net income | $6,188 | $656 | $8,232 | $2,274"}
+  notes: Q2 FY2024 runs from May 1 to July 30, 2023.
+
+- id: d-t02
+  category: temporal
+  query: How much net income did Microsoft earn in the second quarter of fiscal 2024?
+  verification: {status: pending}
+  reference_answer: $21,870 million for the quarter ended December 31, 2023 (vs $16,425 million a year earlier).
+  evidence:
+    - {ticker: MSFT, form: 10-Q, period: Q2 FY2024, snippet: "Net income | $21,870 | $16,425 | $44,161 | $33,981"}
+
+- id: d-t03
+  category: temporal
+  query: What was Apple's net income in the six months ended March 30, 2024?
+  verification: {status: pending}
+  reference_answer: $57,552 million for the first two quarters of fiscal 2024 (vs $54,158 million a year earlier).
+  evidence:
+    - {ticker: AAPL, form: 10-Q, period: Q2 FY2024, snippet: "Net income | $23,636 | $24,160 | $57,552 | $54,158"}
+  notes: The six-month figure is the third column of the row.
+
+# ---------------------------------------------------------------- relational (2)
+- id: d-r01
+  category: relational
+  query: Who is Microsoft's chief executive officer?
+  verification: {status: pending}
+  reference_answer: Satya Nadella, Chairman and Chief Executive Officer (age 56 in the FY2024 10-K).
+  evidence:
+    - {ticker: MSFT, form: 10-K, period: FY2024, snippet: "Satya Nadella | 56 | Chairman and Chief Executive Officer"}
+
+- id: d-r02
+  category: relational
+  query: Which healthcare AI company did Microsoft acquire in March 2022?
+  verification: {status: pending}
+  reference_answer: Nuance Communications, Inc. ("Nuance"), completed in March 2022.
+  evidence:
+    - {ticker: MSFT, form: 10-K, period: FY2022, snippet: "In March 2022, we completed our acquisition of Nuance Communications, Inc."}
+
+# ---------------------------------------------------------------- multi-hop (3)
+- id: d-m01
+  category: multi_hop
+  query: How did NVIDIA's total operating expenses change from fiscal 2022 to fiscal 2024?
+  verification: {status: pending}
+  reference_answer: >-
+    From $7,434 million in fiscal 2022 to $11,132 million in fiscal 2023 and $11,329 million in
+    fiscal 2024: up about 52% over the two years, almost all of it in fiscal 2023.
+  evidence:
+    - {ticker: NVDA, form: 10-K, period: FY2022, snippet: "Total operating expenses | 7,434 | 5,864 | 3,922"}
+    - {ticker: NVDA, form: 10-K, period: FY2024, snippet: "Total operating expenses | 11,329 | 11,132 | 7,434"}
+
+- id: d-m02
+  category: multi_hop
+  query: Which had the larger operating income in fiscal 2023, Apple or Microsoft?
+  verification: {status: pending}
+  reference_answer: >-
+    Apple: $114,301 million (fiscal year ended September 30, 2023) vs Microsoft $88,523 million
+    (fiscal year ended June 30, 2023). Note the different fiscal year ends.
+  evidence:
+    - {ticker: AAPL, form: 10-K, period: FY2023, snippet: "Operating income | 114,301 | 119,437 | 108,949"}
+    - {ticker: MSFT, form: 10-K, period: FY2023, snippet: "Operating income | 88,523 | 83,383 | 69,916"}
+  xbrl:
+    - {ticker: AAPL, metric: operating_income, period: FY2023, value: 114301}
+    - {ticker: MSFT, metric: operating_income, period: FY2023, value: 88523}
+
+- id: d-m03
+  category: multi_hop
+  query: How did NVIDIA's net income develop between fiscal 2022 and fiscal 2024?
+  verification: {status: pending}
+  reference_answer: >-
+    $9,752 million in fiscal 2022, $4,368 million in fiscal 2023 (down about 55%), then
+    $29,760 million in fiscal 2024 (up 581%).
+  evidence:
+    - {ticker: NVDA, form: 10-K, period: FY2022, snippet: "Net income | $9,752 | $4,332 | $2,796"}
+    - {ticker: NVDA, form: 10-K, period: FY2024, snippet: "Net income | $29,760 | $4,368 | $9,752"}
+  xbrl:
+    - {ticker: NVDA, metric: net_income, period: FY2022, value: 9752}
+    - {ticker: NVDA, metric: net_income, period: FY2023, value: 4368}
+
+# ---------------------------------------------------------------- contradiction (1)
+- id: d-c01
+  category: contradiction
+  query: By what percentage did Microsoft's revenue grow in the fourth quarter of fiscal 2024?
+  verification: {status: pending}
+  reference_answer: >-
+    15% as reported ($64.7 billion), 16% in constant currency. Two measures of the same growth, not a
+    contradiction: constant currency removes exchange-rate effects.
+  evidence:
+    - {ticker: MSFT, form: 8-K, period: Q4 FY2024, snippet: "Revenue was $64.7 billion and increased 15% (up 16% in constant currency)"}
+
+# ---------------------------------------------------------------- unanswerable (1)
+- id: d-u01
+  category: unanswerable
+  query: How much revenue will Microsoft's Intelligent Cloud segment generate in fiscal 2027?
+  verification: {status: pending}
+  reference_answer: Not answerable from the corpus; the filings end with fiscal 2024 and give no fiscal 2027 figures.
+  evidence: []

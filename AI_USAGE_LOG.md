@@ -293,3 +293,29 @@ command and review every output, and it writes code only when I ask it to. Rule 
 - **Build bug:** YAML read the verification date as a date object, which JSON could not write. The
   build crashed and left `queries.jsonl` empty. Now dates are written as text, the status is
   checked, and the file is written only once it is complete.
+
+## Phase 6: NLU, intent routing and NLI (in progress, 2026-12-14)
+
+_Full Phase 6 entry follows at the end of the phase. Disclosures recorded as they happen:_
+
+**Dev set (`eval/dev_queries_draft.yaml`, built with `python -m eval.build_queries --set dev`):**
+- The AI drafted 16 dev queries (exact 3, semantic 3, temporal 3, relational 2, multi-hop 3,
+  contradiction 1, unanswerable 1). All are `pending` until I verify them with
+  `eval/DEV_VERIFICATION_CHECKLIST.md`.
+- Automatic checks: every evidence snippet found (18 of 18), XBRL numbers equal (7 of 7), no id or
+  evidence snippet shared with the eval set.
+- **The similarity limit was changed after the first build failed.** The first build used the
+  intent-training limit `nlu.overlap_threshold` (0.85, bge-small cosine). 11 of 16 dev queries were
+  rejected (0.868 to 0.942), although each asks a different fact than its closest eval query. Example:
+  "What was Microsoft's operating income for fiscal year 2024?" vs eval e05 (Microsoft net income
+  FY2023), 0.908. Short questions with the same pattern embed close together whatever the fact.
+- Options considered: (A) a dev-only limit of 0.95 that catches only near-copies, (B) rewording the
+  11 queries until they fall below 0.85, (C) dropping them. **I chose A**: rewording would make the
+  dev queries unnatural (for example "bottom line" instead of "net income"), which would favour dense
+  over BM25 on dev and give tuning results that do not carry over to eval. Facts stay separate through
+  the id and snippet checks. Config: `eval.dev.max_eval_similarity: 0.95`.
+- Every dev query's highest similarity to an eval query and the closest eval id are stored in
+  `eval/dev_queries.jsonl` (`max_eval_similarity`, `closest_eval_query`). The highest is d-e03, 0.942
+  (closest e03, NVIDIA revenue FY2024; d-e03 asks NVIDIA net income FY2024).
+- Consequence: dev and eval share question patterns, so dev scores are expected to be close to eval
+  scores.

@@ -39,6 +39,7 @@ E = cfg["eval"]
 CATEGORIES = list(E["category_targets"])
 PERIOD_RE = re.compile(r"^(?:Q([1-4]) )?FY(\d{4})$")
 PER_SHARE_METRICS = {"eps_diluted"}
+VERIFICATION_STATUSES = ["pending", "verified", "corrected", "rejected"]
 
 
 def parse_period(label: str) -> Period:
@@ -115,6 +116,17 @@ def check_xbrl(conn, entry: dict) -> list[dict]:
     return results
 
 
+def verification_record(d: dict) -> dict:
+    """The student's verification from the draft, with defaults. YAML reads 2026-12-14 as a date
+    object, so every value is turned into text for JSON."""
+    record = {"method": "xbrl_auto" if d.get("xbrl") else "manual",
+              "status": "pending", "verified_by": None, "date": None, "notes": ""}
+    record.update({k: (str(v) if v is not None else None) for k, v in (d.get("verification") or {}).items()})
+    if record["status"] not in VERIFICATION_STATUSES:
+        raise SystemExit(f"{d['id']}: verification status must be one of {VERIFICATION_STATUSES}")
+    return record
+
+
 def checklist(entries: list[dict]) -> str:
     lines = ["# Evaluation set: verification checklist", "",
              f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by `python -m eval.build_queries`.",
@@ -164,9 +176,7 @@ def main() -> None:
             "evidence": evidence,
             "requires_docs": len({ev["doc_id"] for ev in evidence}),
             "xbrl_check": check_xbrl(corpus.conn, d),
-            "verification": {"method": "xbrl_auto" if d.get("xbrl") else "manual",
-                             "status": "pending", "verified_by": None, "date": None, "notes": "",
-                             **(d.get("verification") or {})},
+            "verification": verification_record(d),
             "notes": d.get("notes", ""),
         })
     for e in entries:
@@ -190,9 +200,9 @@ def main() -> None:
             log.error(err)
         raise SystemExit(f"{len(errors)} error(s): fix the draft; nothing written except results/eval_set_build.json")
 
-    with (PROJECT_ROOT / E["queries"]).open("w", encoding="utf-8") as f:
-        for e in entries:
-            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    # build the whole file in memory first, so a failure never leaves a half-written queries.jsonl
+    lines = "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries)
+    (PROJECT_ROOT / E["queries"]).write_text(lines, encoding="utf-8")
     (PROJECT_ROOT / E["checklist"]).write_text(checklist(entries), encoding="utf-8")
     log.info("Eval set: %s", json.dumps({k: v for k, v in summary.items() if k != "errors"}))
 

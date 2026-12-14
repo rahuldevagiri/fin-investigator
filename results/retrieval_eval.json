@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-13 20:56 UTC",
+  "generated": "2026-12-14 00:36 UTC",
   "config_hash": "26a6bd25",
   "n_queries": 55,
   "eval_set_verification": [
-    "pending"
+    "verified"
   ],
   "relevance": "chunk covers >= 50% of an evidence snippet occurrence",
   "overall": {
@@ -60,24 +60,24 @@
   },
   "latency": {
     "bm25": {
-      "p50_ms": 6.1,
+      "p50_ms": 6.4,
       "p95_ms": 8.5
     },
     "dense": {
-      "p50_ms": 48.7,
-      "p95_ms": 69.2
+      "p50_ms": 51.1,
+      "p95_ms": 73.9
     },
     "graph": {
       "p50_ms": 0.8,
       "p95_ms": 1.1
     },
     "hybrid": {
-      "p50_ms": 56.0,
-      "p95_ms": 65.8
+      "p50_ms": 58.1,
+      "p95_ms": 90.2
     },
     "router": {
-      "p50_ms": 52.7,
-      "p95_ms": 57.4
+      "p50_ms": 52.1,
+      "p95_ms": 57.5
     }
   }
 }

@@ -268,6 +268,9 @@ reasoning:
     sum: [combined, together, in total]
   # A ratio question that names only one metric ("gross margin percentage") is divided by this one.
   ratio_denominator: revenue
+  # Multi-step execution (src/reasoning/multistep.py): every sub-question is retrieved separately.
+  sub_question_strategy: router
+  sub_question_k: 5             # passages kept per sub-question in the answer trace
 
 llm:
   provider: ollama             # ollama | openai_compatible | none (extractive only)

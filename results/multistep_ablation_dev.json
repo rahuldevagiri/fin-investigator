@@ -1,0 +1,32 @@
+{
+  "query_set": "eval/dev_queries.jsonl",
+  "n_queries": 3,
+  "strategy": "router",
+  "config_hash": "203af486",
+  "summary": {
+    "single_pass": {
+      "mrr": 0.5,
+      "ms": 76.967,
+      "recall@1": 0.167,
+      "recall@3": 0.5,
+      "recall@5": 0.667,
+      "recall@10": 0.667,
+      "recall@20": 0.667,
+      "all_found@5": 0.667,
+      "all_found@10": 0.667,
+      "all_found@20": 0.667
+    },
+    "multi_step": {
+      "mrr": 0.778,
+      "ms": 138.3,
+      "recall@1": 0.333,
+      "recall@3": 0.667,
+      "recall@5": 0.667,
+      "recall@10": 0.833,
+      "recall@20": 0.833,
+      "all_found@5": 0.333,
+      "all_found@10": 0.667,
+      "all_found@20": 0.667
+    }
+  }
+}

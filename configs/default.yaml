@@ -255,8 +255,22 @@ nlu:
   overlap_similarity_threshold: 0.85
 
 # ---------------------------------------------------------------- (P8)
+# ---------------------------------------------------------------- (P7)
+reasoning:
+  # Cue words that say WHAT to do with the facts of a multi-part question (src/reasoning/decompose.py).
+  # A question can have several operations: "grew faster" = change + compare.
+  operations:
+    compare: [which of, which had, whose, compare, comparison, versus, vs, higher, highest, lower,
+              lowest, larger, largest, smaller, faster, slower, more than, less than]
+    change: [change, changed, grow, grew, growth, rise, rose, fall, fell, develop, developed,
+             increase, increased, decrease, decreased, decline, declined, by how much, by what factor]
+    ratio: [share of, as a percentage of, percentage, per cent, percent of, ratio]
+    sum: [combined, together, in total]
+  # A ratio question that names only one metric ("gross margin percentage") is divided by this one.
+  ratio_denominator: revenue
+
 llm:
-  provider: ollama              # ollama | openai_compatible | none (extractive only)
+  provider: ollama             # ollama | openai_compatible | none (extractive only)
   ollama_base_url: http://localhost:11434
   model: qwen2.5:3b-instruct
   temperature: 0.0

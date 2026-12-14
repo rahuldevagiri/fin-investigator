@@ -234,7 +234,9 @@ nlu:
     max_iter: 2000
   lowercase_share: 0.25                   # share of queries lowercased (users type carelessly)
   drop_question_mark_share: 0.3
-  nli_model: cross-encoder/nli-deberta-v3-small
+  nli_model: cross-encoder/nli-deberta-v3-small   # DeBERTa-v3-small cross-encoder, SNLI + MultiNLI
+  nli_max_length: 256                     # tokens for premise + hypothesis together (a chunk sentence + a claim)
+  nli_batch_size: 16
   overlap_similarity_threshold: 0.85
 
 # ---------------------------------------------------------------- (P8)

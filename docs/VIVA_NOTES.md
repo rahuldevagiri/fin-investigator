@@ -880,3 +880,113 @@ report answers yes or no and says what the number really is.
    number the company reported.
 6. **Your multi-step retrieval is 2.6x slower. Is it worth it?** For multi-hop questions, yes:
    all-evidence-found@20 rises from 0.167 to 0.583. Single-pass questions still use one search.
+
+## Phase 8: LLM answers and self-verification (`src/llm/`, `src/verification/`)
+
+### What it does
+1. **Generation** (`src/llm/generate.py`): the evidence from Phases 3-7 is numbered ([1] XBRL
+   number, [2] Python calculation, [3] passage, ...) and given to a small local model
+   (`qwen2.5:3b-instruct` through Ollama). The prompt says: use only this evidence, cite every
+   sentence with [n], copy numbers exactly, never compute, otherwise answer "INSUFFICIENT EVIDENCE".
+2. **Verification** (`src/verification/verifier.py`): the answer is split into claims and every
+   claim is checked. Only checked claims are shown.
+3. **Decision:** accept, or retry with more evidence (k=10 router, then k=10 hybrid), then show the
+   best attempt as partly verified, or abstain.
+
+### The provider layer (`src/llm/providers.py`)
+- One function, `get_provider()`, returns Ollama, any OpenAI-compatible server (settings in `.env`)
+  or nothing. With nothing (or Ollama not running) the system answers in extractive mode: quoted
+  evidence, same citations, no generated text.
+- **Why a small local model?** Runs on the laptop (7.4 GB RAM), free, private, reproducible
+  (temperature 0, fixed seed). The price: it rarely cites in multi-step answers and sometimes takes a
+  number from the wrong row, which is exactly why the verifier exists.
+- **Speed:** about 53 tokens per second to write; most of the ~14 s per answer is reading the prompt
+  (about 2,100 tokens).
+- **Evidence order:** numbers last in the prompt cited better on 6 dev questions (0.67 vs 0.50) and
+  were always grounded (1.00 vs 0.92), so that order is in the config.
+
+### The checks per claim
+1. **Split into claims:** one sentence = one claim. Lead-ins ("To determine ...", sentences ending
+   in ":") and pieces under 3 words state nothing and are skipped.
+2. **Citation check:** every [n] must exist, and a passage's chunk must exist in the database. A claim
+   with no citation is checked against all evidence; if supported it is shown as "supported,
+   citation added by the verifier".
+3. **Numeric check:** every number in the claim must appear in the cited evidence or the XBRL facts,
+   compared as values ($383.3 billion = 383,285 million) within 0.5%. Years and the day of a date
+   ("December 31") are not claimed numbers.
+   - **Row check:** a number from a table only counts if its line shares a word with the claim.
+     Without it, "operating expenses were $7,280 million" passed, because $7,280 million is in the
+     evidence, but in the row "Cash and cash equivalents".
+   - **XBRL fact check:** if a claim names one company, one metric, one fiscal period and an amount,
+     the amount must equal the reported XBRL value. A table row holds several years, so the number
+     check alone cannot catch a wrong year.
+4. **NLI check:** the same DeBERTa NLI model as in Phase 6 reads (evidence sentence, claim) pairs.
+   Entailment of 0.5 or more from at least one premise is needed. Only the 12 premises that share
+   most words with the claim are read (otherwise one question took minutes). Calculations are
+   written as sentences first ("Apple is higher than Microsoft"), because the model cannot read
+   "ranked: A x, B y".
+   - **Contradiction** (0.5 or more) only counts from premises about the same companies: a sentence
+     about Microsoft does not contradict a claim about Apple.
+5. **Verdict:** contradicted, supported, supported (uncited) or unsupported.
+6. **Coverage:** every sub-question of the plan must be answered by a supported claim (e.g. both
+   years of a change question).
+
+### The decision
+- **Accept:** every claim supported and every sub-question covered.
+- **Retry:** otherwise, up to 2 times, with more evidence and another retriever.
+- **Partial:** at least half the claims supported: only those are shown, with a warning.
+- **Abstain:** "Insufficient evidence: the answer could not be verified against the sources."
+- **Why not ask the LLM "is your answer correct?"** The same model that made the mistake would judge
+  it, and its judgement cannot be explained. Our checks are separate (numbers, a different model,
+  the database), and every rejection has a reason that can be shown.
+
+### Evaluating the verifier on its own
+- **Test set** (`eval/build_verifier_pairs.py`): for each answerable question, one true claim from
+  its verified reference answer, plus broken copies: wrong number (x1.15), wrong period (year -1),
+  wrong company, or a true sentence from another question (unsupported). The labels are known by
+  construction. Each pair uses the question's gold chunks as evidence. Dev: 45 pairs (for tuning);
+  eval: 164 pairs (final numbers). I checked 20 random eval labels by hand: 20 of 20 correct.
+- **Positive class = unsupported**, because the verifier's job is to catch bad claims.
+- **Results on the 164 eval pairs:** precision 0.946, recall 0.972, F1 0.959. Recall per type: wrong
+  number 1.0, wrong company 1.0, unsupported 1.0, wrong period 0.875. 6 of 55 true claims (10.9%) were
+  wrongly rejected.
+- **Abstention:** the full pipeline abstained on all 5 unanswerable eval questions and answered all
+  5 answerable controls (10 of 10).
+
+### Three cases where it retried or abstained (dev)
+1. **NVIDIA operating expenses FY2022 to FY2024:** attempt 1 said "INSUFFICIENT EVIDENCE"; later
+   attempts gave numbers from the wrong rows. Partly verified after 2 retries.
+2. **NVIDIA net income FY2022-FY2024:** "developed significantly" was unsupported and FY2023 was not
+   covered. Partly verified after 2 retries.
+3. **Intelligent Cloud revenue FY2027:** the model said INSUFFICIENT EVIDENCE every time. Abstained.
+
+### Limitations
+- **Wrong year column in the right row** is missed when there is no XBRL fact (an operating-expense
+  answer said $11,132 million for FY2024, the FY2023 figure).
+- **Lists and tables of names** (executives, auditors) are poorly read by NLI: 4 of the 6 wrongly
+  rejected true claims.
+- **Retries rarely help** with a 3B model: the problem is usually the model's wording or missing
+  citations, not missing evidence.
+- **The test set is built from our own claims.** Real LLM errors are often subtler than "x 1.15"
+  (a number from the wrong row), so 0.959 is probably optimistic for real answers.
+- The rules (row check, XBRL check, company rule) were tuned on dev; the eval pairs were run twice
+  (the second time after the row check), with the same scores.
+- It is slow on the CPU: 10 s to 80 s per question, mostly the LLM and the retries.
+
+### Likely examiner questions
+1. **Why is "unsupported" the positive class, and why does recall matter most?** The verifier is a
+   safety net: a missed bad claim reaches the user as a "verified" fact, while a wrongly rejected
+   good claim only makes the answer shorter. So recall on bad claims is the priority; precision
+   tells how often good content is thrown away.
+2. **The number was in the evidence and NLI said entailed. How could the answer still be wrong?**
+   The number came from another row (cash, not operating expenses). NLI reads meaning, not which
+   cell a number is in, and the plain number check only asks "is it somewhere". The row check ties
+   the number to its line; the XBRL check ties it to the year.
+3. **How do you know your labels are right?** They are set when the pair is made (we changed the
+   number, so it is wrong). Errors can still enter if a changed claim happens to be true; I checked
+   20 random pairs (20 correct), and 3 suspect pairs outside the sample are listed as possible errors.
+4. **Why does the verifier not just ask the LLM?** The model that made the error would judge it; it
+   is slow; and it gives no checkable reason. Our checks use exact numbers, a separate NLI model and
+   the database.
+5. **What happens without an LLM?** Extractive mode: the same numbered evidence is shown as quotes,
+   so nothing is generated and every number is copied from a source.

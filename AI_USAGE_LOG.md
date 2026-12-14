@@ -512,3 +512,90 @@ command and review every output, and it writes code only when I ask it to. Rule 
 - The ablation ran under config hash 203af486. Later Phase 7 changes only added config entries that
   retrieval does not read (`reasoning.context_lines` and the `contradictions` section), so the hash
   changed but the ablation numbers do not depend on it.
+
+
+## Phase 8: LLM answer generation and self-verification (2026-12-14 to 2026-12-15)
+
+**What I asked / did myself:**
+- Asked the AI to build Phase 8 (master prompt Section F) step by step: an LLM provider layer, cited
+  answer generation, the verifier with accept / retry / abstain, the verifier test set and its
+  evaluation, and the verified answer in the app. I asked the AI to write the verifier itself
+  (CLAUDE.md lists it as student-written; a deviation I chose, as for the contradiction checks).
+- Asked whether the slow verifier run could go to Colab; the AI made the verifier faster instead
+  (see below).
+- Spot-checked 20 random verifier pairs (`eval/verifier_spotcheck.csv`): 20 of 20 labels correct.
+- **[Student]** _(how you checked the 20 pairs, in your own words)_
+
+**What the AI generated:**
+- `src/llm/providers.py`: one interface for `ollama` (default `qwen2.5:3b-instruct`),
+  `openai_compatible` (URL, key and model from `.env`) and `none` (extractive); falls back to
+  extractive mode if Ollama is not running; records time and token counts
+- `src/llm/generate.py`: numbered evidence (XBRL numbers, Python calculations including their
+  result, retrieved passages) and a prompt that requires a citation in every sentence, numbers copied
+  exactly and no own arithmetic; extractive answers use the same evidence and citation format
+- `src/verification/verifier.py`: splits an answer into claims; checks citation, numbers (against
+  the cited evidence, the XBRL facts and, for table numbers, the same row), NLI entailment and
+  contradiction; coverage of the sub-questions; decision accept / retry (k=10 router, then k=10
+  hybrid) / partial / abstain
+- `eval/verifier_claims_draft.yaml` (one supported claim per answerable eval/dev entry, written by
+  the AI from the reference answers I verified), `eval/build_verifier_pairs.py`,
+  `eval/verifier_spotcheck.py`, `experiments/verifier_eval.py`, `experiments/prompt_order_dev.py`
+- The verified-answer box in the Ask tab of `app/app.py`
+- The Phase 8 sections of this log, `docs/VIVA_NOTES.md` and the README
+
+**How it was verified:**
+- The LLM was tested on single-number and multi-step questions; generation speed was measured
+  (about 53 tokens/s; reading a prompt of about 2,100 tokens takes most of the ~14 s per answer).
+- Every verifier rule was tried on dev questions first, and each fix was retested on the sentence
+  that showed the problem.
+- The verifier test set: labels known by construction; dev pairs (45) for tuning, eval pairs (164)
+  for the final numbers; I spot-checked 20 eval pairs, and the AI cross-checked the same 20 by
+  searching each pair's gold chunks for the claim's key facts.
+- The verified answer was run in the app on the NVIDIA operating-expenses question.
+
+**Results (all from scripts, files in `results/`):**
+- Evidence order in the prompt, 6 dev questions (`prompt_order_dev.csv`): numbers last gave cited
+  0.67 vs 0.50 and grounded 1.00 vs 0.92, so `llm.evidence_order: numbers_last`.
+- Verifier on its own, 164 eval pairs (`verifier_eval.json`): precision 0.946, recall 0.972, F1
+  0.959, accuracy 0.945. Recall per perturbation type: wrong number 1.0, wrong company 1.0,
+  unsupported statement 1.0, wrong period 0.875. Supported claims wrongly rejected: 6 of 55 (10.9%).
+  Dev pairs: F1 0.951.
+- Abstention (`verifier_abstention.json`): the full pipeline abstained on all 5 unanswerable eval
+  questions and answered all 5 answerable controls (e01-e05): 10 of 10.
+- The 3 cases with re-retrieval or abstention (dev questions, verifier run output): d-m01 NVIDIA
+  operating expenses (partial after 2 retries), d-m03 NVIDIA net income (partial after 2 retries,
+  FY2023 not covered), d-u01 Intelligent Cloud FY2027 (abstained after 2 retries).
+
+**Disclosures and corrections:**
+- **The 3B model rarely cites in multi-step answers.** My first multi-step test of the LLM used an
+  eval question (before the dev set was used for this); it was not used for any choice. Most correct
+  multi-step claims are "supported, uncited": the verifier checks them against all evidence and adds the citation itself.
+  The retries never fixed this, because the problem was the model's wording, not missing evidence.
+- **Speed:** the first verifier run took over 15 minutes for 7 questions (NLI on every sentence of
+  every passage) and was stopped. NLI now reads only the 12 premises that share most words with the
+  claim, with a cache: 5.6 minutes for the same 7 questions.
+- **Fixes made on dev results, before the eval pairs:** a premise about another company counted as
+  a contradiction (a Microsoft sentence against a claim about Apple); NLI could not read "ranked: A x, B y", so calculations are now written as sentences;
+  lead-in sentences ("To determine ...") were checked as claims; the day in "December 31" was read as
+  a claimed number.
+- **The XBRL fact check was added after dev showed that wrong periods were missed** (1 of 6): a
+  table row holds the numbers of several years. Segment claims and multi-quarter spans are skipped
+  by this check, after two false alarms on dev.
+- **Generator bugs:** the pair builder changed the day of a date ("March 30" to "March 34"), which
+  crashed the date parser in the first eval run before any result was written. Both were fixed, the
+  pairs rebuilt and dev rerun before the eval run. The first abstention run crashed after 8 of 10
+  questions; the cause was not found (the two remaining questions ran fine on their own). Errors are
+  now recorded per question, and the rerun was clean.
+- **The eval pairs were run twice.** After the first run (F1 0.959) the app showed a miss on dev
+  d-m01: "$7,280 million" of operating expenses was accepted, but $7,280 million is NVIDIA's cash and
+  cash equivalents. The row check was added, and both pair sets were run again: the numbers did not
+  change. The first run is kept as `results/verifier_eval_v1_before_row_check.json`.
+- **Known misses:** the year column inside a table row for metrics without an XBRL fact (d-m01 said
+  FY2024 operating expenses were $11,132 million, the FY2023 figure); tables and lists of executives
+  and auditors (4 of the 6 wrongly rejected supported claims); segment claims with a wrong year.
+- **Possible label errors outside the spot-check sample:** s06 (Apple's Services growth in FY2023
+  may have the same drivers, so the "wrong period" copy could be true), m05 (NVIDIA's gross profit of
+  $44,301 million may not be in its gold chunks), t10 (the period change produced an odd sentence).
+- **No LLM decomposition** (an optional extra from Phase 7) was built.
+- `seconds_per_pair` in `verifier_eval_dev.json` is 0.0 because the grid had already filled the NLI
+  cache; the eval figure (1.23 s per pair) is the real cost.

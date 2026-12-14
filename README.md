@@ -6,8 +6,8 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 7 (multi-step reasoning, structured claims, contradiction checks, five-section
-> report) complete**.
+> Status: **Phase 8 (LLM answers with citations, self-verification with accept / retry / abstain,
+> independent verifier evaluation) complete**.
 > Sections marked *TODO* are filled in by later phases.
 
 ## Requirement mapping (exam brief, Section 4)
@@ -19,7 +19,7 @@ own answers against the evidence before showing them.
 | C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/` (intent data, TF-IDF baseline, DistilBERT, scope rule, NLI), `notebooks/finetune_colab.ipynb` *(P6)*; NER in `src/ingest/extract.py` *(P2)* |
 | D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py`, `multistep.py`, `experiments/multistep_ablation.py` *(P7)* |
 | E | Contradiction & evidence intelligence | `src/reasoning/claims.py`, `contradictions.py`, `report.py` *(P7)* |
-| F | Self-evaluating generation + independent verifier evaluation | `src/verification/` *(P8)* |
+| F | Self-evaluating generation + independent verifier evaluation | `src/llm/`, `src/verification/verifier.py`, `eval/build_verifier_pairs.py`, `experiments/verifier_eval.py` *(P8)* |
 | G | Resource-constrained optimisation experiments | `experiments/`, `results/` *(P9)* |
 | Eval | >=50 verified queries, metrics, baselines, ablation, failure analysis | `eval/`, `results/` *(P5, P9)* |
 
@@ -86,7 +86,10 @@ streamlit run app/app.py
   or type your own (company, metric and fiscal year, e.g. "Which had higher R&D expense in fiscal
   2023, Microsoft or NVIDIA?").
 - **Ask:** an extractive answer (exact XBRL numbers + the best evidence sentences, with citations),
-  the router's reasons and the evidence chunks. No LLM is needed.
+  the router's reasons and the evidence chunks. No LLM is needed. The **Verified answer** box (Phase 8)
+  writes an answer with the local LLM (or extractively), checks every claim and shows the decision
+  (accepted, partly verified or abstained), the retries and each claim's check. It takes 10-80 s;
+  Ollama must be running for LLM mode.
 - **Compare retrievers:** one question, several strategies side by side.
 - **Upload:** add HTML/TXT/PDF/JSON filings; they are indexed incrementally.
 - **Corpus:** what is indexed.
@@ -115,6 +118,21 @@ python -m src.reasoning.claims NVDA eps_diluted FY2024   # structured claims for
 python -m experiments.claims_sample          # claim stats + a 30-claim sample to label
 python -m experiments.contradiction_cases    # eval contradiction cases + corpus scan -> contradiction_cases.json
 python -m src.reasoning.report "Was Microsoft's revenue $105.4 billion in fiscal 2024?"   # five-section report
+```
+
+LLM answers and verification (Phase 8). Ollama must be running (`ollama serve`) with
+`qwen2.5:3b-instruct`; close the app first, the laptop has too little memory for both. Results go to
+`results/`:
+
+```powershell
+python -m src.llm.generate "What was Apple's total net sales in fiscal 2023?"   # cited LLM answer
+python -m src.verification.verifier "How did NVIDIA's total operating expenses change from fiscal 2022 to fiscal 2024?"   # verified answer, every attempt
+python -m experiments.prompt_order_dev      # evidence order in the prompt -> prompt_order_dev.csv
+python -m eval.build_verifier_pairs         # verifier test pairs -> eval/verifier_pairs*.jsonl
+python -m experiments.verifier_eval --set dev   # threshold grid on dev pairs -> verifier_grid_dev.csv
+python -m experiments.verifier_eval --set eval  # final verifier numbers -> verifier_eval.json
+python -m experiments.verifier_eval --abstention   # 5 unanswerable + 5 answerable questions -> verifier_abstention.json
+python -m eval.verifier_spotcheck           # 20 random pairs to check by hand -> eval/verifier_spotcheck.csv
 ```
 
 Labelled files (`decomposition_plans.csv`, `claims_sample.csv`) are never overwritten: a rerun

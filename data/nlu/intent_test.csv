@@ -1,0 +1,198 @@
+text,label,template,max_eval_similarity,closest_eval_query
+what was nvda's total revenue in fy2022,exact,exact_00,0.793,What was NVIDIA's revenue in Q2 FY24?
+What was AAPL's net income in fiscal 2022?,exact,exact_00,0.799,What was Apple's operating income in fiscal 2022?
+What was Microsoft's total assets in FY2023?,exact,exact_00,0.814,What was Microsoft's net income in fiscal year 2023?
+What was AAPL's capital expenditures in FY2022?,exact,exact_00,0.689,What were Apple's total assets at the end of fiscal 2024?
+What was NVDA's net sales in FY23?,exact,exact_00,0.729,What was NVIDIA's revenue in Q2 FY24?
+What was MSFT's dividends paid in fiscal 2022,exact,exact_00,0.745,How did Microsoft's net income change between fiscal 2022 and fiscal 2024?
+nvda operating income fy22,exact,exact_02,0.722,What was NVIDIA's revenue in Q2 FY24?
+aapl long-term debt fiscal year 2022,exact,exact_02,0.714,Did Apple's net income rise or fall each year from fiscal 2022 to fiscal 2024?
+microsoft corporation deferred revenue fiscal 2022,exact,exact_02,0.848,How did Microsoft's net income change between fiscal 2022 and fiscal 2024?
+NVIDIA share repurchases fiscal year 2022,exact,exact_02,0.839,What was NVIDIA's diluted earnings per share for fiscal 2024?
+Apple gross margin FY24,exact,exact_02,0.784,What was Apple's diluted earnings per share for fiscal 2023?
+Microsoft iPhone net sales FY22,exact,exact_02,0.727,What were Apple's total net sales in fiscal 2023?
+microsoft corporation cost of sales fy2024,exact,exact_02,0.764,What was Microsoft's revenue in its latest fiscal year?
+Apple Inc. share repurchases FY2024,exact,exact_02,0.733,What was Apple's diluted earnings per share for fiscal 2023?
+NVIDIA Corporation cash and cash equivalents fiscal 2022,exact,exact_02,0.841,What was NVIDIA's revenue for fiscal year 2024?
+MSFT operating expenses FY23,exact,exact_02,0.702,"How much cash and cash equivalents did Microsoft hold on June 30, 2024?"
+Find the exact figure for MSFT's cost of sales.,exact,exact_05,0.634,"How much cash and cash equivalents did Microsoft hold on June 30, 2024?"
+Find the exact figure for Apple's operating expenses.,exact,exact_05,0.785,What was Apple's operating income in fiscal 2022?
+find the exact figure for nvidia corporation's total net sales.,exact,exact_05,0.799,What was NVIDIA's revenue in Q2 FY24?
+Find the exact figure for Nvidia's long-term debt.,exact,exact_05,0.755,What was NVIDIA's revenue in Q2 FY24?
+Find the exact figure for MSFT's net sales.,exact,exact_05,0.654,What was Microsoft's revenue in its latest fiscal year?
+find the exact figure for msft's diluted earnings per share.,exact,exact_05,0.712,What was NVIDIA's diluted earnings per share for fiscal 2024?
+Find the exact figure for Microsoft Corporation's Intelligent Cloud revenue.,exact,exact_05,0.785,What was Microsoft's revenue in its latest fiscal year?
+Find the exact figure for Microsoft Corporation's revenue.,exact,exact_05,0.809,What was Microsoft's revenue in its latest fiscal year?
+Find the exact figure for Microsoft Corporation's diluted earnings per share.,exact,exact_05,0.735,What was Microsoft's net income in fiscal year 2023?
+Find the exact figure for Microsoft's net income.,exact,exact_05,0.806,What was Microsoft's net income in fiscal year 2023?
+Find the exact figure for Microsoft's iPhone net sales.,exact,exact_05,0.721,What were Apple's total net sales in fiscal 2023?
+Find the exact figure for AAPL's diluted earnings per share.,exact,exact_05,0.725,What was Apple's diluted earnings per share for fiscal 2023?
+Find the exact figure for MSFT's gross profit.,exact,exact_05,0.65,What was Microsoft's net income in fiscal year 2023?
+Find the exact figure for AAPL's long-term debt.,exact,exact_05,0.604,Did Apple's net income rise or fall each year from fiscal 2022 to fiscal 2024?
+How does cybersecurity affect AAPL's business,semantic,semantic_02,0.62,What risks does Apple face from where its products are manufactured?
+how does artificial intelligence affect microsoft corporation's business,semantic,semantic_02,0.769,What is the nature of Microsoft's relationship with OpenAI?
+How does customer concentration affect NVIDIA Corporation's business,semantic,semantic_02,0.789,How have US export restrictions affected NVIDIA's business in China?
+How does tariffs affect AAPL's business?,semantic,semantic_02,0.664,How do currency exchange rates affect Apple's results?
+How does macroeconomic conditions affect Nvidia's business?,semantic,semantic_02,0.819,How have US export restrictions affected NVIDIA's business in China?
+How does geopolitical tensions affect NVIDIA Corporation's business?,semantic,semantic_02,0.827,How have US export restrictions affected NVIDIA's business in China?
+How does inflation affect Microsoft's business?,semantic,semantic_02,0.743,How did Microsoft's net income change between fiscal 2022 and fiscal 2024?
+how does interest rates affect nvidia's business,semantic,semantic_02,0.789,What was NVIDIA's revenue in Q2 FY24?
+how does tariffs affect apple inc.'s business?,semantic,semantic_02,0.793,How do currency exchange rates affect Apple's results?
+How does antitrust investigations affect AAPL's business?,semantic,semantic_02,0.626,What risks does Apple face from where its products are manufactured?
+How does regulation affect NVIDIA Corporation's business,semantic,semantic_02,0.838,How have US export restrictions affected NVIDIA's business in China?
+How does macroeconomic conditions affect NVIDIA Corporation's business,semantic,semantic_02,0.815,How have US export restrictions affected NVIDIA's business in China?
+What does Apple Inc. say about geopolitical tensions,semantic,semantic_04,0.741,What risks does Apple face from where its products are manufactured?
+what does aapl say about cloud services,semantic,semantic_04,0.596,What is the nature of Microsoft's relationship with OpenAI?
+what does apple inc. say about china?,semantic,semantic_04,0.701,What risks does Apple face from where its products are manufactured?
+What does Nvidia say about artificial intelligence,semantic,semantic_04,0.72,What were NVIDIA's research and development expenses in fiscal 2024?
+what does nvda say about export controls?,semantic,semantic_04,0.731,How have US export restrictions affected NVIDIA's business in China?
+What does Microsoft say about customer concentration?,semantic,semantic_04,0.689,What segments does Microsoft report?
+What does NVIDIA say about manufacturing partners,semantic,semantic_04,0.772,Which companies make NVIDIA's chips?
+What does AAPL say about inflation?,semantic,semantic_04,0.627,What was NVIDIA's diluted earnings per share for fiscal 2024?
+What does Nvidia say about customer concentration?,semantic,semantic_04,0.76,What was NVIDIA's revenue in Q2 FY24?
+What does NVIDIA Corporation say about the gaming business,semantic,semantic_04,0.801,Who is NVIDIA's chief financial officer?
+What does Microsoft say about interest rates?,semantic,semantic_04,0.685,What revenue does Microsoft forecast for fiscal 2030?
+What does MSFT say about the gaming business,semantic,semantic_04,0.671,How much did Microsoft pay for Activision Blizzard?
+What does AAPL say about intellectual property?,semantic,semantic_04,0.568,What risks does Apple face from where its products are manufactured?
+What does Microsoft Corporation say about cloud services?,semantic,semantic_04,0.692,What is the nature of Microsoft's relationship with OpenAI?
+what concerns does apple inc. raise about china?,semantic,semantic_07,0.757,What risks does Apple face from where its products are manufactured?
+What concerns does NVIDIA Corporation raise about tariffs,semantic,semantic_07,0.82,How have US export restrictions affected NVIDIA's business in China?
+what concerns does nvda raise about interest rates?,semantic,semantic_07,0.646,By what factor did NVIDIA's Data Center revenue grow from fiscal 2022 to fiscal 2024?
+What concerns does Apple raise about talent retention?,semantic,semantic_07,0.682,Did Apple's net income rise or fall each year from fiscal 2022 to fiscal 2024?
+What concerns does AAPL raise about climate change?,semantic,semantic_07,0.558,What risks does Apple face from where its products are manufactured?
+What concerns does Nvidia raise about talent retention?,semantic,semantic_07,0.705,What was NVIDIA's gross profit in fiscal 2023?
+what concerns does nvidia raise about geopolitical tensions?,semantic,semantic_07,0.839,Why is NVIDIA exposed to tensions between Taiwan and China?
+What concerns does Apple raise about tariffs,semantic,semantic_07,0.768,How do currency exchange rates affect Apple's results?
+what concerns does msft raise about foreign exchange rates,semantic,semantic_07,0.722,How do currency exchange rates affect Apple's results?
+what concerns does nvda raise about artificial intelligence?,semantic,semantic_07,0.627,What drove NVIDIA's Data Center growth in fiscal 2023?
+What concerns does MSFT raise about the gaming business,semantic,semantic_07,0.661,How much did Microsoft pay for Activision Blizzard?
+What concerns does NVIDIA raise about interest rates?,semantic,semantic_07,0.751,What was NVIDIA's revenue in Q2 FY24?
+What concerns does AAPL raise about regulation?,semantic,semantic_07,0.584,What risks does Apple face from where its products are manufactured?
+What concerns does Microsoft raise about foreign exchange rates,semantic,semantic_07,0.769,How do currency exchange rates affect Apple's results?
+"How much R&D spending did AAPL report for the three months ended September 30, 2023?",temporal,temporal_02,0.701,Did Apple's R&D spending grow faster than its revenue from fiscal 2022 to fiscal 2023?
+"How much net sales did NVIDIA Corporation report for the three months ended September 24, 2022?",temporal,temporal_02,0.83,By how much did NVIDIA's revenue grow from fiscal 2023 to fiscal 2024?
+"How much capital expenditures did Apple report for the three months ended January 28, 2024?",temporal,temporal_02,0.845,What were Apple's total assets at the end of fiscal 2024?
+"How much gross profit did MSFT report for the three months ended January 28, 2024?",temporal,temporal_02,0.732,"What was Microsoft's revenue for the quarter ended December 31, 2023?"
+"How much operating expenses did Microsoft report for the three months ended July 30, 2023",temporal,temporal_02,0.816,"What was Microsoft's revenue in the quarter ended September 30, 2023?"
+"how much services net sales did nvidia report for the three months ended december 31, 2023?",temporal,temporal_02,0.837,By how much did NVIDIA's revenue grow from fiscal 2023 to fiscal 2024?
+"How much operating expenses did Microsoft Corporation report for the three months ended September 24, 2022?",temporal,temporal_02,0.835,"What was Microsoft's revenue in the quarter ended September 30, 2023?"
+"How much diluted earnings per share did NVDA report for the three months ended December 30, 2023?",temporal,temporal_02,0.782,What was NVIDIA's diluted earnings per share for fiscal 2024?
+"How much total revenue did MSFT report for the three months ended September 30, 2023?",temporal,temporal_02,0.828,"What was Microsoft's revenue in the quarter ended September 30, 2023?"
+"How much total assets did AAPL report for the three months ended April 30, 2023?",temporal,temporal_02,0.731,What were Apple's total assets at the end of fiscal 2024?
+"how much r&d spending did aapl report for the three months ended december 30, 2023?",temporal,temporal_02,0.705,Did Apple's R&D spending grow faster than its revenue from fiscal 2022 to fiscal 2023?
+"How much net sales did AAPL report for the three months ended September 24, 2022?",temporal,temporal_02,0.736,What were Apple's total net sales in fiscal 2023?
+cost of sales of NVIDIA in Q4 FY2022,temporal,temporal_08,0.848,What was NVIDIA's revenue for fiscal year 2024?
+gross margin of MSFT in the second quarter of fiscal 2024,temporal,temporal_08,0.757,What was Microsoft's total revenue in the first two quarters of fiscal 2024 combined?
+net sales of AAPL in Q4 FY2023,temporal,temporal_08,0.739,What were Apple's total net sales in the first quarter of fiscal 2024?
+share repurchases of AAPL in Q3 FY2023,temporal,temporal_08,0.718,What was Apple's diluted earnings per share for fiscal 2023?
+deferred revenue of Microsoft Corporation in Q2 FY2024,temporal,temporal_08,0.808,What was Microsoft's total revenue in the first two quarters of fiscal 2024 combined?
+dividends paid of apple in q1 fy2024,temporal,temporal_08,0.791,What was Apple's diluted earnings per share for fiscal 2023?
+Services net sales of NVIDIA Corporation in Q1 FY23,temporal,temporal_08,0.842,What was NVIDIA's revenue in Q2 FY24?
+What did NVIDIA Corporation report as cash and cash equivalents for the latest fiscal year?,temporal,temporal_09,0.833,What was NVIDIA's revenue for fiscal year 2024?
+What did AAPL report as Services net sales for the previous quarter?,temporal,temporal_09,0.7,"What were Apple's net sales for the quarter ended March 30, 2024?"
+what did nvda report as diluted earnings per share for the latest quarter,temporal,temporal_09,0.814,What was NVIDIA's diluted earnings per share for fiscal 2024?
+What did Apple Inc. report as cash and cash equivalents for the latest quarter?,temporal,temporal_09,0.769,What was Apple's diluted earnings per share for fiscal 2023?
+What did NVDA report as net income for the most recent year,temporal,temporal_09,0.729,What was NVIDIA's diluted earnings per share for fiscal 2024?
+What did Nvidia report as operating expenses for the most recent quarter,temporal,temporal_09,0.837,What was NVIDIA's revenue in Q2 FY24?
+What did NVDA report as gross margin for last fiscal year?,temporal,temporal_09,0.734,What was NVIDIA's diluted earnings per share for fiscal 2024?
+What did MSFT report as gross profit for last fiscal year?,temporal,temporal_09,0.765,What was Microsoft's revenue in its latest fiscal year?
+what did microsoft corporation report as operating expenses for the prior year?,temporal,temporal_09,0.806,What was Microsoft's revenue in its latest fiscal year?
+Which company acquired Nuance Communications,relational,relational_02,0.663,"Which company did NVIDIA agree to buy from SoftBank, and what happened to the deal?"
+Which company acquired Nuance?,relational,relational_02,0.669,"Which company did NVIDIA agree to buy from SoftBank, and what happened to the deal?"
+Which company acquired ZeniMax?,relational,relational_02,0.703,Which networking company did NVIDIA acquire in 2020?
+Which company acquired Mellanox?,relational,relational_02,0.624,Who is the chief financial officer of the company that acquired Activision Blizzard?
+Which company acquired ZeniMax,relational,relational_02,0.706,"Which company did NVIDIA agree to buy from SoftBank, and what happened to the deal?"
+Which company acquired ZeniMax Media?,relational,relational_02,0.694,Which networking company did NVIDIA acquire in 2020?
+Which company acquired Mellanox,relational,relational_02,0.626,Who is the chief financial officer of the company that acquired Activision Blizzard?
+Which company acquired Nuance,relational,relational_02,0.68,"Which company did NVIDIA agree to buy from SoftBank, and what happened to the deal?"
+Which company acquired Nuance Communications?,relational,relational_02,0.658,Which networking company did NVIDIA acquire in 2020?
+Which company acquired ZeniMax Media,relational,relational_02,0.697,Which networking company did NVIDIA acquire in 2020?
+What are NVIDIA Corporation's reportable segments,relational,relational_04,0.779,What are Apple's reportable segments?
+What are NVIDIA's reportable segments?,relational,relational_04,0.807,What are Apple's reportable segments?
+What are AAPL's reportable segments,relational,relational_04,0.834,What are Apple's reportable segments?
+What are MSFT's reportable segments?,relational,relational_04,0.83,What segments does Microsoft report?
+What are NVIDIA Corporation's reportable segments?,relational,relational_04,0.782,Who is NVIDIA's chief financial officer?
+What are MSFT's reportable segments,relational,relational_04,0.83,What segments does Microsoft report?
+What are NVDA's reportable segments?,relational,relational_04,0.782,What are Apple's reportable segments?
+What are NVIDIA's reportable segments,relational,relational_04,0.811,What are Apple's reportable segments?
+what are nvda's reportable segments,relational,relational_04,0.788,What are Apple's reportable segments?
+Which firm is NVIDIA Corporation's independent auditor?,relational,relational_10,0.829,Who is NVIDIA's chief financial officer?
+which firm is nvidia's independent auditor,relational,relational_10,0.832,Who is NVIDIA's chief financial officer?
+Which firm is Nvidia's independent auditor?,relational,relational_10,0.834,Who is NVIDIA's chief financial officer?
+which firm is microsoft's independent auditor?,relational,relational_10,0.818,Who is Apple's independent auditor?
+which firm is microsoft corporation's independent auditor?,relational,relational_10,0.795,Who is Apple's independent auditor?
+Which firm is Microsoft Corporation's independent auditor,relational,relational_10,0.804,Who is Apple's independent auditor?
+Which firm is AAPL's independent auditor,relational,relational_10,0.799,Who is Apple's independent auditor?
+Which firm is NVDA's independent auditor,relational,relational_10,0.749,Who is Apple's independent auditor?
+Which firm is MSFT's independent auditor?,relational,relational_10,0.74,Who is Apple's independent auditor?
+which firm is aapl's independent auditor?,relational,relational_10,0.797,Who is Apple's independent auditor?
+Which firm is Microsoft's independent auditor,relational,relational_10,0.82,Who is Apple's independent auditor?
+How did NVIDIA's share repurchases change from FY23 to FY24?,multi_hop,multi_hop_02,0.815,What was NVIDIA's revenue in Q2 FY24?
+How did NVIDIA Corporation's operating expenses change from FY22 to FY23?,multi_hop,multi_hop_02,0.846,What was NVIDIA's revenue in Q2 FY24?
+How did MSFT's cash and cash equivalents change from FY23 to FY24?,multi_hop,multi_hop_02,0.735,"How much cash and cash equivalents did Microsoft hold on June 30, 2024?"
+How did Nvidia's total assets change from fiscal year 2022 to fiscal year 2023?,multi_hop,multi_hop_02,0.848,By how much did NVIDIA's revenue grow from fiscal 2023 to fiscal 2024?
+How did NVDA's revenue change from FY2022 to fiscal year 2023?,multi_hop,multi_hop_02,0.778,By how much did NVIDIA's revenue grow from fiscal 2023 to fiscal 2024?
+how did aapl's revenue change from fiscal year 2023 to fiscal 2024?,multi_hop,multi_hop_02,0.764,What was Apple's revenue in fiscal 2023?
+How did AAPL's share repurchases change from fiscal year 2022 to 2024?,multi_hop,multi_hop_02,0.73,How did Apple's number of employees change from fiscal 2022 to fiscal 2023?
+How did NVDA's dividends paid change from fiscal 2023 to FY2024?,multi_hop,multi_hop_02,0.716,What was NVIDIA's diluted earnings per share for fiscal 2024?
+how did nvidia's income tax expense change from fy2023 to fy24?,multi_hop,multi_hop_02,0.836,What was NVIDIA's revenue in Q2 FY24?
+How did NVDA's net sales change from FY2022 to FY23?,multi_hop,multi_hop_02,0.721,What was NVIDIA's revenue in Q2 FY24?
+How did NVDA's total net sales change from fiscal 2023 to FY2024?,multi_hop,multi_hop_02,0.739,By how much did NVIDIA's revenue grow from fiscal 2023 to fiscal 2024?
+"whose cost of sales increased more from fiscal 2023 to 2024, microsoft's or nvda's?",multi_hop,multi_hop_10,0.829,"Whose R&D expenses grew faster from fiscal 2023 to fiscal 2024, NVIDIA's or Microsoft's?"
+"Whose long-term debt increased more from fiscal 2022 to FY23, Nvidia's or MSFT's?",multi_hop,multi_hop_10,0.805,"Whose R&D expenses grew faster from fiscal 2023 to fiscal 2024, NVIDIA's or Microsoft's?"
+"Whose cost of sales increased more from FY22 to FY2024, NVIDIA's or Apple Inc.'s",multi_hop,multi_hop_10,0.789,What was NVIDIA's revenue in Q2 FY24?
+"Whose iPhone net sales increased more from FY2022 to FY24, Apple Inc.'s or Microsoft Corporation's",multi_hop,multi_hop_10,0.684,What were Apple's total net sales in fiscal 2023?
+"Whose diluted earnings per share increased more from FY2022 to FY2024, NVIDIA Corporation's or AAPL's",multi_hop,multi_hop_10,0.818,What was NVIDIA's diluted earnings per share for fiscal 2024?
+"Whose long-term debt increased more from fiscal year 2023 to FY24, Apple's or Microsoft Corporation's?",multi_hop,multi_hop_10,0.749,Did Apple's R&D spending grow faster than its revenue from fiscal 2022 to fiscal 2023?
+"Whose gross profit increased more from fiscal year 2023 to FY24, AAPL's or NVIDIA Corporation's",multi_hop,multi_hop_10,0.839,What was NVIDIA's gross profit in fiscal 2023?
+"Whose net income increased more from fiscal 2022 to FY2024, AAPL's or Microsoft's?",multi_hop,multi_hop_10,0.773,What was Microsoft's net income in fiscal year 2023?
+"Whose total net sales increased more from fiscal 2023 to FY24, Microsoft Corporation's or NVDA's",multi_hop,multi_hop_10,0.761,What was Microsoft's net income in fiscal year 2023?
+"whose research and development expenses increased more from fiscal year 2022 to fy2023, apple inc.'s or nvidia's?",multi_hop,multi_hop_10,0.829,"Whose R&D expenses grew faster from fiscal 2023 to fiscal 2024, NVIDIA's or Microsoft's?"
+"Whose total revenue increased more from FY2023 to FY2024, NVDA's or Apple's",multi_hop,multi_hop_10,0.744,Why did Apple's Services revenue increase in fiscal 2024?
+"Whose deferred revenue increased more from 2023 to FY24, NVIDIA Corporation's or AAPL's",multi_hop,multi_hop_10,0.789,What was NVIDIA's revenue in Q2 FY24?
+"whose cost of sales increased more from fiscal year 2022 to 2023, microsoft's or nvda's?",multi_hop,multi_hop_10,0.812,"Whose R&D expenses grew faster from fiscal 2023 to fiscal 2024, NVIDIA's or Microsoft's?"
+how does the trend in msft's capital expenditures compare with its operating expenses over fy22 to 2023?,multi_hop,multi_hop_11,0.706,What was Microsoft's net income in fiscal year 2023?
+How does the trend in MSFT's income tax expense compare with its operating income over 2023 to FY24?,multi_hop,multi_hop_11,0.759,What was Microsoft's net income in fiscal year 2023?
+How does the trend in NVIDIA's long-term debt compare with its total assets over FY2023 to FY2024?,multi_hop,multi_hop_11,0.818,What was NVIDIA's revenue in Q2 FY24?
+how does the trend in aapl's share repurchases compare with its total assets over 2023 to 2024,multi_hop,multi_hop_11,0.729,What was Apple's diluted earnings per share for fiscal 2023?
+How does the trend in NVDA's capital expenditures compare with its dividends paid over FY23 to FY24,multi_hop,multi_hop_11,0.712,What was NVIDIA's revenue in Q2 FY24?
+How does the trend in Microsoft's iPhone net sales compare with its total net sales over 2023 to 2024,multi_hop,multi_hop_11,0.817,What were Apple's total net sales in fiscal 2023?
+How does the trend in AAPL's total assets compare with its gross profit over 2023 to fiscal 2024?,multi_hop,multi_hop_11,0.749,Did Apple's net income rise or fall each year from fiscal 2022 to fiscal 2024?
+How does the trend in NVIDIA Corporation's capital expenditures compare with its cash and cash equivalents over fiscal year 2023 to FY24?,multi_hop,multi_hop_11,0.838,What was NVIDIA's revenue in Q2 FY24?
+What will NVDA's share repurchases be in fiscal year 2026?,unanswerable,unanswerable_01,0.718,What was NVIDIA's diluted earnings per share for fiscal 2024?
+what will aapl's operating expenses be in fiscal year 2026?,unanswerable,unanswerable_01,0.729,What was Apple's operating income in fiscal 2022?
+What will Microsoft's Data Center revenue be in FY2027?,unanswerable,unanswerable_01,0.842,What revenue does Microsoft forecast for fiscal 2030?
+What will Apple Inc.'s long-term debt be in 2030?,unanswerable,unanswerable_01,0.782,What were Apple's total assets at the end of fiscal 2024?
+What will MSFT's capital expenditures be in fiscal 2028,unanswerable,unanswerable_01,0.729,How much did Microsoft spend on research and development in fiscal year 2024?
+What will NVIDIA Corporation's iPhone net sales be in fiscal 2028?,unanswerable,unanswerable_01,0.791,What was NVIDIA's revenue for fiscal year 2024?
+What will Apple's Services net sales be in 2030?,unanswerable,unanswerable_01,0.833,What were Apple's total net sales in fiscal 2023?
+What will AAPL's capital expenditures be in FY2027,unanswerable,unanswerable_01,0.708,What were Apple's total assets at the end of fiscal 2024?
+What will AAPL's net income be in fiscal year 2026?,unanswerable,unanswerable_01,0.756,What was Apple's operating income in fiscal 2022?
+predict apple's stock price for fy2027.,unanswerable,unanswerable_02,0.76,What was Apple's diluted earnings per share for fiscal 2023?
+Predict NVIDIA's stock price for fiscal year 2026.,unanswerable,unanswerable_02,0.827,What was NVIDIA's revenue for fiscal year 2024?
+Predict Apple Inc.'s stock price for fiscal 2028.,unanswerable,unanswerable_02,0.814,What was Apple's diluted earnings per share for fiscal 2023?
+Predict AAPL's stock price for the year 2029.,unanswerable,unanswerable_02,0.713,What was Apple's diluted earnings per share for fiscal 2023?
+Predict Apple Inc.'s stock price for 2027.,unanswerable,unanswerable_02,0.79,What was Apple's diluted earnings per share for fiscal 2023?
+Predict Apple's stock price for fiscal 2028.,unanswerable,unanswerable_02,0.818,What was Apple's revenue in fiscal 2023?
+Predict NVIDIA's stock price for the year 2029.,unanswerable,unanswerable_02,0.815,What was NVIDIA's diluted earnings per share for fiscal 2024?
+Predict NVDA's stock price for the year 2029.,unanswerable,unanswerable_02,0.721,What was NVIDIA's diluted earnings per share for fiscal 2024?
+Predict Apple Inc.'s stock price for FY2027.,unanswerable,unanswerable_02,0.76,What was Apple's diluted earnings per share for fiscal 2023?
+Predict MSFT's stock price for fiscal 2026.,unanswerable,unanswerable_02,0.721,What revenue does Microsoft forecast for fiscal 2030?
+predict microsoft's stock price for fiscal 2026.,unanswerable,unanswerable_02,0.825,What revenue does Microsoft forecast for fiscal 2030?
+Predict NVDA's stock price for 2030.,unanswerable,unanswerable_02,0.727,What was NVIDIA's diluted earnings per share for fiscal 2024?
+Predict Microsoft Corporation's stock price for 2027.,unanswerable,unanswerable_02,0.783,What revenue does Microsoft forecast for fiscal 2030?
+Predict Microsoft Corporation's stock price for the year 2029.,unanswerable,unanswerable_02,0.791,What was Microsoft's net income in fiscal year 2023?
+What is the names of all its customers at Apple Inc.?,unanswerable,unanswerable_03,0.663,Who is Apple's independent auditor?
+what is the revenue from each single app store developer at apple?,unanswerable,unanswerable_03,0.715,What was Apple's revenue in fiscal 2023?
+What is the internal sales targets for next year at NVDA?,unanswerable,unanswerable_03,0.668,What was NVIDIA's revenue for fiscal year 2024?
+What is the names of all its customers at MSFT?,unanswerable,unanswerable_03,0.608,Which companies make NVIDIA's chips?
+What is the names of all its customers at NVIDIA Corporation?,unanswerable,unanswerable_03,0.843,Which companies make NVIDIA's chips?
+What is next quarter's exact stock price at NVIDIA Corporation?,unanswerable,unanswerable_03,0.833,What was NVIDIA's diluted earnings per share for fiscal 2024?
+What is the salary of each engineer at MSFT?,unanswerable,unanswerable_03,0.579,How much did Microsoft pay for Activision Blizzard?
+What is the number of employees in Munich at Apple?,unanswerable,unanswerable_03,0.686,How did Apple's number of employees change from fiscal 2022 to fiscal 2023?
+what is the password policy of its servers at msft,unanswerable,unanswerable_03,0.562,What is the nature of Microsoft's relationship with OpenAI?
+what is next quarter's exact stock price at apple,unanswerable,unanswerable_03,0.793,What was Apple's diluted earnings per share for fiscal 2023?
+What is the cost of the CEO's car at Nvidia?,unanswerable,unanswerable_03,0.789,Who is NVIDIA's chief financial officer?
+What is the number of employees in Munich at Microsoft,unanswerable,unanswerable_03,0.739,How many employees does NVIDIA have in Germany?
+What is the names of all its customers at AAPL?,unanswerable,unanswerable_03,0.585,Which companies make NVIDIA's chips?
+What is the password policy of its servers at AAPL?,unanswerable,unanswerable_03,0.503,What is the nature of Microsoft's relationship with OpenAI?

@@ -1,0 +1,65 @@
+{
+  "generated": 1006,
+  "dropped_for_overlap": 223,
+  "dropped_per_label": {
+    "exact": 65,
+    "semantic": 7,
+    "temporal": 51,
+    "relational": 34,
+    "multi_hop": 44,
+    "unanswerable": 22
+  },
+  "split_sizes": {
+    "train": 498,
+    "val": 88,
+    "test": 197
+  },
+  "per_label": {
+    "train": {
+      "semantic": 103,
+      "temporal": 72,
+      "unanswerable": 91,
+      "multi_hop": 81,
+      "exact": 61,
+      "relational": 90
+    },
+    "val": {
+      "unanswerable": 18,
+      "relational": 12,
+      "temporal": 17,
+      "semantic": 18,
+      "exact": 12,
+      "multi_hop": 11
+    },
+    "test": {
+      "exact": 30,
+      "semantic": 40,
+      "temporal": 28,
+      "relational": 30,
+      "multi_hop": 32,
+      "unanswerable": 37
+    }
+  },
+  "test_templates": [
+    "exact_00",
+    "exact_02",
+    "exact_05",
+    "multi_hop_02",
+    "multi_hop_10",
+    "multi_hop_11",
+    "relational_02",
+    "relational_04",
+    "relational_10",
+    "semantic_02",
+    "semantic_04",
+    "semantic_07",
+    "temporal_02",
+    "temporal_08",
+    "temporal_09",
+    "unanswerable_01",
+    "unanswerable_02",
+    "unanswerable_03"
+  ],
+  "overlap_threshold": 0.85,
+  "config_hash": "0944c59c"
+}

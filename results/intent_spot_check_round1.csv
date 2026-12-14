@@ -1,0 +1,31 @@
+text,label,template,max_eval_similarity,closest_eval_query,correct,note,checked_by,date
+"Which had higher income tax expense in FY23, AAPL or NVIDIA",multi_hop,multi_hop_03,0.802,What was NVIDIA's revenue in Q2 FY24?,y,,Rahul Devagiri,2026-12-14
+Find the exact figure for MSFT's cost of sales.,exact,exact_05,0.634,"How much cash and cash equivalents did Microsoft hold on June 30, 2024?",y,,Rahul Devagiri,2026-12-14
+How does AAPL describe its approach to intellectual property?,semantic,semantic_08,0.547,What risks does Apple face from where its products are manufactured?,y,,Rahul Devagiri,2026-12-14
+What concerns does AAPL raise about climate change?,semantic,semantic_07,0.558,What risks does Apple face from where its products are manufactured?,y,,Rahul Devagiri,2026-12-14
+What factors influenced Apple's income tax expense?,semantic,semantic_09,0.739,Did Apple's net income rise or fall each year from fiscal 2022 to fiscal 2024?,y,,Rahul Devagiri,2026-12-14
+How does AAPL describe its approach to geopolitical tensions,semantic,semantic_08,0.624,Why is NVIDIA exposed to tensions between Taiwan and China?,y,,Rahul Devagiri,2026-12-14
+By what percentage did Apple Inc.'s capital expenditures grow between FY24 and 2024,multi_hop,multi_hop_04,0.827,What were Apple's total assets at the end of fiscal 2024?,n,compares the same year twice (FY24 and 2024) [note written by the AI from the student's review],Rahul Devagiri,2026-12-14
+What did NVIDIA Corporation report as cash and cash equivalents for the latest fiscal year?,temporal,temporal_09,0.833,What was NVIDIA's revenue for fiscal year 2024?,y,,Rahul Devagiri,2026-12-14
+What was Apple Inc.'s operating expenses in the previous quarter?,temporal,temporal_03,0.835,What was Apple's operating income in fiscal 2022?,y,,Rahul Devagiri,2026-12-14
+How does antitrust investigations affect AAPL's business?,semantic,semantic_02,0.626,What risks does Apple face from where its products are manufactured?,y,,Rahul Devagiri,2026-12-14
+When did NVDA's fiscal year 2024 end?,temporal,temporal_05,0.783,What was NVIDIA's revenue for fiscal year 2024?,y,,Rahul Devagiri,2026-12-14
+How does Microsoft Corporation describe its approach to inflation?,semantic,semantic_08,0.726,What revenue does Microsoft forecast for fiscal 2030?,y,,Rahul Devagiri,2026-12-14
+How is NVIDIA exposed to inflation?,semantic,semantic_05,0.797,What was NVIDIA's revenue in Q2 FY24?,y,,Rahul Devagiri,2026-12-14
+Who is the CEO of the company that acquired GitHub,relational,relational_06,0.648,Who is the chief financial officer of the company that acquired Activision Blizzard?,y,,Rahul Devagiri,2026-12-14
+How is Nvidia exposed to climate change,semantic,semantic_05,0.794,Why is NVIDIA exposed to tensions between Taiwan and China?,y,,Rahul Devagiri,2026-12-14
+What amount of net sales did AAPL disclose in fiscal 2024?,exact,exact_07,0.783,What were Apple's total net sales in the first quarter of fiscal 2024?,y,,Rahul Devagiri,2026-12-14
+Compare NVDA's and NVIDIA's income tax expense in FY2022.,multi_hop,multi_hop_00,0.827,What was NVIDIA's revenue in Q2 FY24?,n,compares the same company twice (NVDA and NVIDIA) [note written by the AI from the student's review],Rahul Devagiri,2026-12-14
+gross margin of MSFT in the second quarter of fiscal 2024,temporal,temporal_08,0.757,What was Microsoft's total revenue in the first two quarters of fiscal 2024 combined?,y,,Rahul Devagiri,2026-12-14
+Who is the chairman of the company that acquired Arm,relational,relational_06,0.656,"Which company did NVIDIA agree to buy from SoftBank, and what happened to the deal?",n,false premise: Arm was never acquired [note written by the AI from the student's review],Rahul Devagiri,2026-12-14
+What is Sony's strategy on antitrust investigations?,unanswerable,unanswerable_11,0.557,What segments does Microsoft report?,y,,Rahul Devagiri,2026-12-14
+will nvidia corporation acquire alphabet in 2030?,unanswerable,unanswerable_10,0.784,Which networking company did NVIDIA acquire in 2020?,y,,Rahul Devagiri,2026-12-14
+How does the trend in Microsoft Corporation's income tax expense compare with its operating income over FY22 to FY2023?,multi_hop,multi_hop_11,0.825,How did Microsoft's net income change between fiscal 2022 and fiscal 2024?,y,,Rahul Devagiri,2026-12-14
+what company did microsoft corporation acquire?,relational,relational_03,0.702,Who is the chief financial officer of the company that acquired Activision Blizzard?,y,,Rahul Devagiri,2026-12-14
+What period does Microsoft Corporation's fiscal year 2023 cover,temporal,temporal_07,0.847,What was Microsoft's net income in fiscal year 2023?,y,,Rahul Devagiri,2026-12-14
+NVIDIA Corporation cash and cash equivalents fiscal 2022,exact,exact_02,0.841,What was NVIDIA's revenue for fiscal year 2024?,y,,Rahul Devagiri,2026-12-14
+Summarise what Microsoft writes about regulation.,semantic,semantic_10,0.751,What segments does Microsoft report?,y,,Rahul Devagiri,2026-12-14
+tell me the cost of the ceo's car for aapl.,unanswerable,unanswerable_07,0.65,What was Apple's operating income in fiscal 2022?,y,,Rahul Devagiri,2026-12-14
+What is the CEO's home address at NVIDIA?,unanswerable,unanswerable_03,0.812,Who is NVIDIA's chief financial officer?,y,,Rahul Devagiri,2026-12-14
+What is Amazon's strategy on artificial intelligence?,unanswerable,unanswerable_11,0.642,What is the nature of Microsoft's relationship with OpenAI?,y,,Rahul Devagiri,2026-12-14
+Which companies has Apple bought?,relational,relational_07,0.724,What were Apple's total net sales in fiscal 2025?,y,,Rahul Devagiri,2026-12-14

@@ -199,6 +199,15 @@ retrieval:
 nlu:
   intent_model_base: distilbert-base-uncased
   intent_labels: [exact, semantic, temporal, relational, multi_hop, unanswerable]
+  intent_data_dir: data/nlu               # generated training data (committed: small, reproducible)
+  samples_per_template: 14                # distinct queries generated from each template
+  test_template_share: 0.25               # share of each label's TEMPLATES held out for the test split
+  val_share: 0.15                         # share of the remaining queries used for validation
+  # Overlap check (master prompt C.1): a generated query is dropped if its cosine similarity to
+  # any evaluation query is above this (bge-small embeddings), so training and eval stay disjoint
+  overlap_threshold: 0.85
+  lowercase_share: 0.25                   # share of queries lowercased (users type carelessly)
+  drop_question_mark_share: 0.3
   nli_model: cross-encoder/nli-deberta-v3-small
   overlap_similarity_threshold: 0.85
 

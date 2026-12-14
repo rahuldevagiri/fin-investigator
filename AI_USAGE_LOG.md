@@ -319,3 +319,11 @@ _Full Phase 6 entry follows at the end of the phase. Disclosures recorded as the
   (closest e03, NVIDIA revenue FY2024; d-e03 asks NVIDIA net income FY2024).
 - Consequence: dev and eval share question patterns, so dev scores are expected to be close to eval
   scores.
+- **Dev set verification (2026-12-14):** the AI first cross-checked all 16 entries against the
+  indexed filing text: the column headers above every table row, the percentages (recomputed in
+  Python), the text answers, and for d-u01 that no Microsoft document mentions fiscal 2027. It
+  found no errors. I then went through `eval/DEV_VERIFICATION_CHECKLIST.md` and marked all three
+  boxes for every entry. My marked copy is kept as
+  `eval/DEV_VERIFICATION_CHECKLIST_marked_2026-12-14.md`. At my request, the AI recorded the 16
+  entries as verified in the draft.
+- **[Student]** _(how you checked: which entries you opened on sec.gov, anything unclear)_

@@ -1,0 +1,532 @@
+{
+  "model": "distilbert-base-uncased (fine-tuned)",
+  "training": {
+    "base_model": "distilbert-base-uncased",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "n_train": 498,
+    "n_val": 88,
+    "best_epoch": 4,
+    "best_val_macro_f1": 0.9769,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.5779,
+        "val_macro_f1": 0.5557,
+        "seconds": 4.0
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.6345,
+        "val_macro_f1": 0.8931,
+        "seconds": 5.8
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1916,
+        "val_macro_f1": 0.9647,
+        "seconds": 7.5
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0898,
+        "val_macro_f1": 0.9769,
+        "seconds": 9.3
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0527,
+        "val_macro_f1": 0.9769,
+        "seconds": 11.1
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.0415,
+        "val_macro_f1": 0.9769,
+        "seconds": 12.8
+      }
+    ],
+    "settings": {
+      "output_dir": "models/intent_distilbert",
+      "max_length": 48,
+      "batch_size": 16,
+      "epochs": 6,
+      "learning_rate": 5e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1
+    },
+    "seed": 42,
+    "config_hash": "7b3d23e3"
+  },
+  "config_hash": "7b3d23e3",
+  "template_test": {
+    "macro_f1": 0.7528,
+    "accuracy": 0.7513,
+    "per_label_f1": {
+      "exact": 0.417,
+      "semantic": 0.833,
+      "temporal": 1.0,
+      "relational": 0.689,
+      "multi_hop": 0.968,
+      "unanswerable": 0.611
+    },
+    "confusion": {
+      "exact": {
+        "exact": 10,
+        "semantic": 0,
+        "temporal": 0,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 20
+      },
+      "semantic": {
+        "exact": 0,
+        "semantic": 30,
+        "temporal": 0,
+        "relational": 10,
+        "multi_hop": 0,
+        "unanswerable": 0
+      },
+      "temporal": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 28,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 0
+      },
+      "relational": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 0,
+        "relational": 21,
+        "multi_hop": 0,
+        "unanswerable": 9
+      },
+      "multi_hop": {
+        "exact": 0,
+        "semantic": 2,
+        "temporal": 0,
+        "relational": 0,
+        "multi_hop": 30,
+        "unanswerable": 0
+      },
+      "unanswerable": {
+        "exact": 8,
+        "semantic": 0,
+        "temporal": 0,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 29
+      }
+    },
+    "n": 197,
+    "errors": [
+      {
+        "text": "what was nvda's total revenue in fy2022",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was AAPL's net income in fiscal 2022?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was Microsoft's total assets in FY2023?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was AAPL's capital expenditures in FY2022?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was NVDA's net sales in FY23?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was MSFT's dividends paid in fiscal 2022",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for MSFT's cost of sales.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Apple's operating expenses.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "find the exact figure for nvidia corporation's total net sales.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Nvidia's long-term debt.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for MSFT's net sales.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "find the exact figure for msft's diluted earnings per share.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Microsoft Corporation's Intelligent Cloud revenue.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Microsoft Corporation's revenue.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Microsoft Corporation's diluted earnings per share.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Microsoft's net income.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for Microsoft's iPhone net sales.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for AAPL's diluted earnings per share.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for MSFT's gross profit.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Find the exact figure for AAPL's long-term debt.",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "what does aapl say about cloud services",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "what does apple inc. say about china?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does Nvidia say about artificial intelligence",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "what does nvda say about export controls?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does NVIDIA say about manufacturing partners",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does AAPL say about inflation?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does NVIDIA Corporation say about the gaming business",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does MSFT say about the gaming business",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does AAPL say about intellectual property?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What does Microsoft Corporation say about cloud services?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "What are NVIDIA Corporation's reportable segments",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are NVIDIA's reportable segments?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are AAPL's reportable segments",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are MSFT's reportable segments?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are NVIDIA Corporation's reportable segments?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are MSFT's reportable segments",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are NVDA's reportable segments?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are NVIDIA's reportable segments",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "what are nvda's reportable segments",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "How did Nvidia's total assets change from fiscal year 2022 to fiscal year 2023?",
+        "gold": "multi_hop",
+        "predicted": "semantic"
+      },
+      {
+        "text": "how did aapl's revenue change from fiscal year 2023 to fiscal 2024?",
+        "gold": "multi_hop",
+        "predicted": "semantic"
+      },
+      {
+        "text": "Predict NVIDIA's stock price for fiscal year 2026.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict Apple Inc.'s stock price for fiscal 2028.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict AAPL's stock price for the year 2029.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict NVIDIA's stock price for the year 2029.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict NVDA's stock price for the year 2029.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict Apple Inc.'s stock price for FY2027.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict MSFT's stock price for fiscal 2026.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      },
+      {
+        "text": "Predict Microsoft Corporation's stock price for the year 2029.",
+        "gold": "unanswerable",
+        "predicted": "exact"
+      }
+    ]
+  },
+  "eval_queries": {
+    "macro_f1": 0.6275,
+    "accuracy": 0.6727,
+    "per_label_f1": {
+      "exact": 0.182,
+      "semantic": 0.75,
+      "temporal": 0.833,
+      "relational": 0.667,
+      "multi_hop": 0.833,
+      "unanswerable": 0.5
+    },
+    "confusion": {
+      "exact": {
+        "exact": 1,
+        "semantic": 0,
+        "temporal": 2,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 7
+      },
+      "semantic": {
+        "exact": 0,
+        "semantic": 6,
+        "temporal": 0,
+        "relational": 2,
+        "multi_hop": 2,
+        "unanswerable": 0
+      },
+      "temporal": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 10,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 0
+      },
+      "relational": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 0,
+        "relational": 5,
+        "multi_hop": 0,
+        "unanswerable": 3
+      },
+      "multi_hop": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 2,
+        "relational": 0,
+        "multi_hop": 10,
+        "unanswerable": 0
+      },
+      "unanswerable": {
+        "exact": 0,
+        "semantic": 0,
+        "temporal": 0,
+        "relational": 0,
+        "multi_hop": 0,
+        "unanswerable": 5
+      }
+    },
+    "n": 55,
+    "errors": [
+      {
+        "text": "What were Apple's total net sales in fiscal 2023?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was NVIDIA's revenue for fiscal year 2024?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was Apple's diluted earnings per share for fiscal 2023?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was Microsoft's net income in fiscal year 2023?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was NVIDIA's gross profit in fiscal 2023?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What were Apple's total assets at the end of fiscal 2024?",
+        "gold": "exact",
+        "predicted": "temporal"
+      },
+      {
+        "text": "How much cash and cash equivalents did Microsoft hold on June 30, 2024?",
+        "gold": "exact",
+        "predicted": "temporal"
+      },
+      {
+        "text": "What were NVIDIA's research and development expenses in fiscal 2024?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was Apple's operating income in fiscal 2022?",
+        "gold": "exact",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What drove the growth of Microsoft's Azure business in fiscal 2024?",
+        "gold": "semantic",
+        "predicted": "multi_hop"
+      },
+      {
+        "text": "What is the nature of Microsoft's relationship with OpenAI?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "Which companies make NVIDIA's chips?",
+        "gold": "semantic",
+        "predicted": "relational"
+      },
+      {
+        "text": "Did Microsoft reduce its workforce in fiscal 2023?",
+        "gold": "semantic",
+        "predicted": "multi_hop"
+      },
+      {
+        "text": "Who is NVIDIA's chief financial officer?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What are Apple's reportable segments?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "Who is Apple's independent auditor?",
+        "gold": "relational",
+        "predicted": "unanswerable"
+      },
+      {
+        "text": "What was Microsoft's total revenue in the first two quarters of fiscal 2024 combined?",
+        "gold": "multi_hop",
+        "predicted": "temporal"
+      },
+      {
+        "text": "How many people did Microsoft and NVIDIA employ at the end of fiscal 2024?",
+        "gold": "multi_hop",
+        "predicted": "temporal"
+      }
+    ]
+  },
+  "cpu_ms_per_query": {
+    "p50": 41.5,
+    "p95": 56.0
+  }
+}

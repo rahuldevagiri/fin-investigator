@@ -1,0 +1,5 @@
+model,test_set,macro_f1,accuracy,n,f1_exact,f1_semantic,f1_temporal,f1_relational,f1_multi_hop,f1_unanswerable
+tfidf+logreg,template_test,0.7251,0.7665,197,0.25,0.889,0.755,0.931,0.708,0.818
+tfidf+logreg,eval_queries,0.6263,0.6909,55,0.167,0.571,0.87,0.889,0.8,0.462
+distilbert,template_test,0.7528,0.7513,197,0.417,0.833,1.0,0.689,0.968,0.611
+distilbert,eval_queries,0.6275,0.6727,55,0.182,0.75,0.833,0.667,0.833,0.5

@@ -38,3 +38,8 @@ Thumbs.db
 
 # course material (not redistributed)
 docs/NLP_Examination_WS2026.*
+
+# Colab upload bundle (rebuilt by scripts/make_colab_bundle.py)
+colab_bundle.zip
+intent_distilbert.zip
+intent_distilbert_scope_rule.zip

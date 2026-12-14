@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # fin-investigator: central configuration.
 # Every tunable number lives here (no magic numbers in code).
 # Paths are relative to the project root.
@@ -210,6 +210,19 @@ nlu:
   # have no single intent and are left out)
   eval_category_to_intent: {exact: exact, semantic: semantic, temporal: temporal, relational: relational,
                             multi_hop: multi_hop, unanswerable: unanswerable}
+  # Labels decided by the scope rule (src/nlu/scope.py) instead of the classifier, in the
+  # "scope_rule" variant. Reason: the first run showed both classifiers predicting "unanswerable"
+  # for plain in-scope questions (results/intent_comparison.csv, variant six_labels).
+  rule_labels: [unanswerable]
+  finetune:                               # DistilBERT fine-tuning (src/nlu/intent_finetune.py)
+    output_dir: models/intent_distilbert  # gitignored; the Colab run is downloaded here (6 labels)
+    output_dir_scope_rule: models/intent_distilbert_scope_rule   # 5 labels + scope rule
+    max_length: 48                        # tokens; the longest training query is far shorter
+    batch_size: 16
+    epochs: 6                             # the best epoch on the validation split is kept
+    learning_rate: 5.0e-5
+    weight_decay: 0.01
+    warmup_ratio: 0.1                     # share of steps with a rising learning rate
   baseline:                               # TF-IDF + logistic regression
     ngram_range: [1, 2]
     min_df: 1

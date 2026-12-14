@@ -274,8 +274,9 @@ reasoning:
   # Claims (src/reasoning/claims.py): lines above a claim searched for a segment heading / period cue
   context_lines: 6
 
-# Contradiction checks (src/reasoning/contradictions.py). Numbers within the tolerance are the same
-# fact (verification.numeric_rel_tolerance), or within half the precision of a rounded number.
+# Contradiction checks (src/reasoning/contradictions.py). Two numbers are the same fact only if they
+# differ by at most half the precision of the more rounded one (no percentage tolerance: a 0.4%
+# segment recast must still show up as a restatement).
 contradictions:
   # periods whose length differs by at least this many days are flagged (53- vs 52-week years)
   period_length_days: 5

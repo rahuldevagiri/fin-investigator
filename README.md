@@ -6,7 +6,8 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 6 (transformer NLU: intent classifier, ML router, NLI; dev set) complete**.
+> Status: **Phase 7 (multi-step reasoning, structured claims, contradiction checks, five-section
+> report) complete**.
 > Sections marked *TODO* are filled in by later phases.
 
 ## Requirement mapping (exam brief, Section 4)
@@ -16,8 +17,8 @@ own answers against the evidence before showing them.
 | A | Doc processing: >=3 formats, classification, dedup, NER/relations, metadata, incremental indexing | `src/ingest/`, `src/storage/` *(P2)* |
 | B | Adaptive retrieval: lexical + semantic + graph, router, temporal, BM25 from scratch | `src/retrieval/` (bm25, dense, fusion, temporal, graph, router, search) *(P3; ML router P6)* |
 | C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/` (intent data, TF-IDF baseline, DistilBERT, scope rule, NLI), `notebooks/finetune_colab.ipynb` *(P6)*; NER in `src/ingest/extract.py` *(P2)* |
-| D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py` *(P7)* |
-| E | Contradiction & evidence intelligence | `src/reasoning/contradictions.py` *(P7)* |
+| D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py`, `multistep.py`, `experiments/multistep_ablation.py` *(P7)* |
+| E | Contradiction & evidence intelligence | `src/reasoning/claims.py`, `contradictions.py`, `report.py` *(P7)* |
 | F | Self-evaluating generation + independent verifier evaluation | `src/verification/` *(P8)* |
 | G | Resource-constrained optimisation experiments | `experiments/`, `results/` *(P9)* |
 | Eval | >=50 verified queries, metrics, baselines, ablation, failure analysis | `eval/`, `results/` *(P5, P9)* |
@@ -80,6 +81,10 @@ Start the app (Phase 4). It opens at http://localhost:8501; the first question t
 streamlit run app/app.py
 ```
 
+- **Investigate:** multi-step answer and contradiction checks as a five-section report (supported
+  facts, conflicting evidence, inferences, missing information, uncertainty). Pick a demo question
+  or type your own (company, metric and fiscal year, e.g. "Which had higher R&D expense in fiscal
+  2023, Microsoft or NVIDIA?").
 - **Ask:** an extractive answer (exact XBRL numbers + the best evidence sentences, with citations),
   the router's reasons and the evidence chunks. No LLM is needed.
 - **Compare retrievers:** one question, several strategies side by side.
@@ -99,6 +104,21 @@ python -m src.nlu.scope "What will Apple's revenue be in fiscal 2027?"   # scope
 python -m src.nlu.nli                        # NLI sanity pairs (without / with source context)
 python -m src.retrieval.search "Apple total net sales FY2023" router_ml  # router driven by the classifier
 ```
+
+Multi-step reasoning and contradictions (Phase 7). Results go to `results/`:
+
+```powershell
+python -m experiments.decomposition_check    # plans for the multi-hop questions -> decomposition_plans.csv
+python -m src.reasoning.multistep "Did Apple's R&D spending grow faster than its revenue from fiscal 2022 to fiscal 2023?"
+python -m experiments.multistep_ablation     # single-pass vs multi-step retrieval -> multistep_ablation.json (--set dev for dev)
+python -m src.reasoning.claims NVDA eps_diluted FY2024   # structured claims for one number
+python -m experiments.claims_sample          # claim stats + a 30-claim sample to label
+python -m experiments.contradiction_cases    # eval contradiction cases + corpus scan -> contradiction_cases.json
+python -m src.reasoning.report "Was Microsoft's revenue $105.4 billion in fiscal 2024?"   # five-section report
+```
+
+Labelled files (`decomposition_plans.csv`, `claims_sample.csv`) are never overwritten: a rerun
+writes a `_new.csv` file instead.
 
 Fine-tuning on Google Colab: run `python -m scripts.make_colab_bundle` (writes `colab_bundle.zip`),
 upload it in `notebooks/finetune_colab.ipynb`, run the cells, download the model zip and unpack it

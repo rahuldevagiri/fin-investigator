@@ -749,3 +749,134 @@ question.
    the difference is significant.
 6. **Why a separate dev set?** If settings are tuned on the eval set, the eval numbers are no longer
    a fair test. The dev set asks different facts, so tuning on it does not leak eval answers.
+
+## Phase 7: Multi-step reasoning and contradictions (`src/reasoning/`)
+
+### What it does
+For one question the system now:
+1. **Decomposes** it into sub-questions (`decompose.py`).
+2. **Answers each sub-question** with an exact XBRL lookup plus its own retrieval, and does all
+   arithmetic in Python (`multistep.py`).
+3. **Turns numbers into structured claims** (`claims.py`).
+4. **Checks the claims against each other** and explains every disagreement
+   (`contradictions.py`).
+5. **Writes a five-section report** (`report.py`), shown in the app's Investigate tab.
+
+### 1. Decomposition (`decompose.py`)
+- Rule-based: companies x metrics x periods. "Did Apple's R&D grow faster than its revenue from
+  fiscal 2022 to fiscal 2023?" becomes 4 sub-questions (2 metrics x 2 years).
+- **Operations** come from cue words in the config: compare ("which", "higher"), change ("grow",
+  "decline"), ratio ("as a percentage of"), sum ("combined"). "First two quarters" expands to Q1, Q2.
+- **Segment check:** "Data Center revenue" is a part of NVIDIA, not its total revenue, so it is not
+  looked up as total revenue.
+- **Why rules, not an LLM?** Our questions have a fixed shape (company, metric, period), the rules
+  are fast, deterministic and explainable, and every plan can be checked by hand (15 of 15 judged
+  correct). An LLM decomposition with a rule fallback is planned with the LLM in Phase 8.
+
+### 2. Multi-step execution (`multistep.py`)
+- Each sub-question gets an exact number from the XBRL facts and passages from its own short query
+  ("Apple Inc. R&D FY2023").
+- **Arithmetic in Python, never in the language model:** a model can produce a plausible but wrong
+  number; Python cannot. Every calculation is written out in the trace.
+- **Ratios change in percentage points:** a margin going from 12.4% to 12.0% is -0.4 pp. A "growth
+  rate of a percentage" (-3.2%) would be misleading.
+- **Restated numbers:** the latest filing's value is used, so all numbers in a comparison share one
+  basis (NVIDIA EPS after the 10-for-1 split), and the restatement is reported.
+- **Ablation, single-pass vs multi-step** (12 eval multi-hop questions, same k; the sub-question
+  lists are merged round-robin):
+
+  | metric | single-pass | multi-step |
+  |---|---|---|
+  | Recall@5 | 0.208 | 0.375 |
+  | Recall@20 | 0.347 | 0.611 |
+  | all evidence found @20 | 0.167 | 0.583 |
+  | MRR | 0.151 | 0.284 |
+  | time per question | 67 ms | 174 ms |
+
+  One query for "Apple R&D and revenue in 2022 and 2023" finds passages for some parts only; a
+  query per part finds each part. The price is about 2.6x the time. On the 3 dev questions the
+  result is mixed (MRR better, all-found@5 worse), and I report that too.
+
+### 3. Structured claims (`claims.py`)
+A claim is: entity, metric, period, value, unit, scope, kind, precision, source. Three sources:
+- **XBRL facts:** one claim per filing that reports the number, so a restatement becomes two
+  claims with different filing dates.
+- **Text sentences** from the Phase 2 relations. The period is read from the claim's own line, else
+  a full period in the 2 lines above, else the document's period. The scope comes from a known
+  segment name on the line or in the first heading above; GAAP/non-GAAP from the line itself;
+  "outlook" for forecasts.
+- **10-K segment tables** (Microsoft): the year comes from the header column, values only if
+  "(In millions)" is stated.
+- **precision** is the place value of the last written digit: "$64.7 billion" has precision 0.1
+  billion. The rounding check needs it.
+- **kind "effect"**: "an increase in operating income of $135 million" is an amount that affected
+  operating income, not operating income itself. These are kept apart.
+- Measured on a random sample of 30: 24 correct; tables 7 of 7, text 17 of 23. Text errors come
+  from the Phase 2 extraction (a nearby amount taken as the metric).
+
+### 4. Contradiction checks (`contradictions.py`)
+Two numbers that disagree are explained by the **first** check that applies, in this order:
+
+| order | check | example |
+|---|---|---|
+| 1 | period | FY2023 vs FY2024; also 53- vs 52-week years |
+| 2 | entity | $105,362M is Intelligent Cloud, not Microsoft |
+| 3 | scope | NVIDIA EPS $11.93 GAAP vs $12.96 non-GAAP |
+| 4 | terminology | "total net sales" = revenue (handled by the terminology map, a note only) |
+| 5 | units / rounding | $383.3 billion = $383,285 million within rounding |
+| 6 | restatement | NVIDIA EPS FY2024: $11.93 (Feb 2024), $1.19 after the split (Feb 2025) |
+| 7 | genuine | nothing explains it: check both sources |
+
+- **Why this order?** The cheap, common explanations come first, and a difference only counts as
+  "the same number" once period, entity and scope match. The first version compared values first,
+  and $105.4 billion "matched" the Intelligent Cloud segment.
+- **Equal within rounding, not within a percentage.** Microsoft recast its FY2022 Intelligent Cloud
+  revenue from $75,251M to $74,965M (0.4%). A 0.5% tolerance hid that restatement, so only half the
+  precision of the more rounded number counts as equal.
+- **Restatement = two official numbers** (XBRL or 10-K table) for the same period from different
+  filing dates.
+- **Sentences without numbers:** NLI both ways round (a small model is not symmetric), then a date
+  check. For Activision Blizzard, NLI says "contradiction" (p = 0.99) for $68.7 billion vs $75.4
+  billion, but the sentences name different dates (January 2022 agreement, October 2023
+  completion), so it is a period difference.
+- **Corpus scan** (3 companies x key metrics x FY2022-24): 141 consistent, 60 entity, 13
+  restatement, 10 scope, 3 genuine. All 3 genuine pairs are extraction errors. So with this data
+  "genuine" mostly means "one claim was read wrongly", and the report says so.
+
+### 5. The report (`report.py`)
+| section | content |
+|---|---|
+| Supported facts | quoted numbers, each with filing and accession |
+| Conflicting evidence | disagreeing claims with their label and explanation |
+| Inferences | our own calculations (growth, ratio, ranking): not stated in any filing |
+| Missing information | numbers the corpus does not give; text-only steps |
+| Uncertainty | restated values, unequal period lengths, rounding, likely extraction errors |
+
+If the question states a number ("Was Microsoft's revenue $105.4 billion in fiscal 2024?") the
+report answers yes or no and says what the number really is.
+
+### Limitations
+- The decomposition rules, the claim fixes and the contradiction checks were developed while seeing
+  the eval questions; the 3 dev multi-hop questions and the corpus scan are the fairer checks.
+- Segment tables are only read for Microsoft.
+- "Compare" always ranks the highest first, also for "which was lower".
+- Questions without a known metric are answered with passages only.
+- The claims sample labels were corrected by the AI and accepted by me (see AI_USAGE_LOG).
+
+### Likely examiner questions
+1. **Why not let the LLM do the maths?** Language models predict text and can write a plausible
+   wrong number. Python computes exactly, and the trace shows every step.
+2. **How do you know at least 2 documents contributed?** The result lists every source (filing and
+   accession, or chunk), and the multi-hop answers use several (for example the FY2022 and FY2023
+   10-Ks for the R&D question).
+3. **NVIDIA's EPS is $11.93 in one filing and $1.19 in another. Is that a contradiction?** No, a
+   restatement: the 10-for-1 stock split in 2024. Both claims are official and from different
+   filing dates, which is how the check recognises it.
+4. **Why does the period check come before the value comparison?** An 8-K quarter number can equal a
+   number from another year by chance; equal values only mean "the same fact" once period, entity
+   and scope match.
+5. **Why keep "Inferences" apart from "Supported facts"?** A fact is quoted and can be checked in the
+   filing; an inference is our calculation. Mixing them would make a computed +14.0% look like a
+   number the company reported.
+6. **Your multi-step retrieval is 2.6x slower. Is it worth it?** For multi-hop questions, yes:
+   all-evidence-found@20 rises from 0.167 to 0.583. Single-pass questions still use one search.

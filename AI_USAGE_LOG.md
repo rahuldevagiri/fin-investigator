@@ -407,3 +407,108 @@ command and review every output, and it writes code only when I ask it to. Rule 
 - **Not yet checked by me:** the DistilBERT paper (arXiv:1910.01108; the "~97% of BERT's quality
   with 40% fewer parameters" claim in the `intent_finetune.py` docstring) and the DeBERTaV3 paper
   (arXiv:2111.09543) are listed under "to verify" in `docs/REFERENCES.md`.
+
+
+## Phase 7: Multi-step reasoning, claims, contradictions and the report (2026-12-14)
+
+**What I asked / did myself:**
+- Asked the AI to build Phase 7 (master prompt Sections D/E) step by step: rule-based question
+  decomposition, a multi-step executor, structured claims, the contradiction checks and the
+  five-section report with a UI demo. I asked the AI to write the contradiction checks itself
+  (CLAUDE.md lists them as student-written; this is a deviation I chose).
+- Judged all 15 decomposition plans (`results/decomposition_plans.csv`): 15 of 15 correct.
+- Labelled the 30-claim sample (`results/claims_sample.csv`), see the disclosures below.
+- **[Student]** _(how you checked the plans and the claims, in your own words)_
+
+**What the AI generated:**
+- `src/reasoning/decompose.py`: splits a question into sub-questions (company x metric x period),
+  finds the operations (compare, change, ratio, sum) from cue words in `configs/default.yaml`
+  (`reasoning.operations`), "first N quarters", and a segment check ("Data Center revenue" is not
+  the company's total revenue)
+- `src/reasoning/multistep.py`: per sub-question an exact XBRL lookup plus its own retrieval; all
+  arithmetic in Python (growth, percentage points for ratios, sums, rankings); every step and source
+  written out
+- `src/reasoning/claims.py`: structured claims (entity, metric, period, value, unit, scope, kind,
+  precision, source) from three sources: XBRL facts (one claim per filing), the Phase 2 text
+  relations (scope and period resolved from the claim's own line and the lines above), and the
+  segment rows of Microsoft's 10-K tables. Amounts that only affected a metric (provisions,
+  amortization, "an increase in operating income of $135 million") are kept as kind `effect`.
+- `src/reasoning/contradictions.py`: the ordered checks period, entity, scope, terminology,
+  units/rounding, restatement, then genuine; NLI plus a date check for sentences without numbers
+- `src/reasoning/report.py`: the five sections (supported facts, conflicting evidence, inferences,
+  missing information, uncertainty) and a yes/no check of a number stated in the question
+- The Investigate tab in `app/app.py` with 4 demo questions (2 multi-hop, 2 contradiction cases)
+- `experiments/decomposition_check.py`, `experiments/multistep_ablation.py`,
+  `experiments/claims_sample.py`, `experiments/contradiction_cases.py`
+- The Phase 7 sections of this log, `docs/VIVA_NOTES.md` and the README
+
+**How it was verified:**
+- Decomposition: eval multi-hop questions 12 of 12 with the right companies, 12 of 12 multi-step,
+  9 of 12 with every number available in XBRL; dev 3/3/2. I judged every plan.
+- Multi-step answers were compared with the filings: Apple R&D +14.0% vs revenue -2.8% (FY2022 to
+  FY2023); Microsoft Q1+Q2 FY2024 revenue $56,517M + $62,020M = $118,537M (matches the 10-Q); gross
+  margin FY2024 NVIDIA 72.7% vs Apple 46.2%.
+- Claims: every fix was tested on the sentence that showed the problem (list below), then the
+  30-claim random sample (seed 42) was labelled.
+- Contradiction checks: run on the eval contradiction questions c01-c05 plus Microsoft's FY2022
+  segment recast; each got the label the eval reference answer gives. The two Activision Blizzard
+  sentences were checked to appear word for word in Microsoft's 10-Ks.
+- Report and UI: the 4 demo questions were run from the command line; the $105.4 billion question
+  was run in the app.
+
+**Results (all from scripts, files in `results/`):**
+- Single-pass vs multi-step retrieval, 12 eval multi-hop questions (`multistep_ablation.json`):
+  - Recall@5 0.208 to 0.375; Recall@20 0.347 to 0.611; all-evidence-found@20 0.167 to 0.583
+  - MRR 0.151 to 0.284; time per question 67 ms to 174 ms
+  - The single-pass numbers equal the Phase 5 router numbers for this category.
+- The same on the 3 dev multi-hop questions (`multistep_ablation_dev.json`) is mixed: MRR 0.500 to
+  0.778 and Recall@10 0.667 to 0.833, but all-evidence-found@5 0.667 to 0.333.
+- Claims: 192 claims, 72 from tables, 0 with an unknown period (`claims_stats.json`). Labelled
+  sample: 24 of 30 correct; table claims 7 of 7, text claims 17 of 23.
+- Corpus-wide contradiction scan (3 companies x key metrics x FY2022-FY2024,
+  `contradiction_cases.json`): 141 consistent, 60 entity, 13 restatement, 10 scope, 3 genuine. All 3
+  genuine pairs are text-extraction errors, not disagreements between filings.
+- c01 (Activision Blizzard $68.7B vs $75.4B): NLI says contradiction (p = 0.99); the date check
+  labels it a period difference (January 2022 agreement vs October 2023 completion).
+
+**Disclosures and corrections:**
+- **The decomposition rules were written while seeing the eval multi-hop questions.** The 12/12
+  results on eval are therefore optimistic; the 3 dev questions are the fairer check.
+- **No LLM decomposition yet.** The master prompt describes an optional LLM decomposition with a
+  rule fallback; only the rules exist. Planned for Phase 8, together with the LLM.
+- **The claim rules were fixed one example at a time** (12 fixes), each on a sentence the AI
+  noticed while testing, for example: a segment name after "revenue" was missed; a CFO quote's
+  "fiscal year" set the period of an unrelated number; "during 2023" was overridden by the line
+  above; "(In millions)" above the table header was missed; a truncated last table row ("$77") was
+  read. Then the random sample measured the result.
+- **Claims sample labels: AI-corrected, accepted by me.** I first marked the 6 table rows `n`
+  because I compared the table's numbers in millions with the `value` column in full dollars. I
+  also marked 6 wrong rows `y`: 4 amounts that are not the metric (inventory provisions,
+  amortization), 1 wrong period (the $550M is fiscal 2022), 1 wrong scope ($88.5B is GAAP, not
+  non-GAAP). The AI explained both, I agreed, and the AI changed the 12 labels plus row 21 (another
+  table row) and wrote the notes. My first labels are kept in the column `correct_student_first`,
+  and every changed note ends with "[AI label, accepted by the student]". So this sample is not an
+  independent check by me.
+- **The effect filter was tuned on the contradiction scan.** The first scan had 16 genuine pairs,
+  all effect amounts; the filter reduced them to 3. On the labelled sample it removes exactly rows
+  4, 9 and 27 (all `n`) and no correct row. The labelled sample was drawn before the filter (213
+  claims); the stats now show 192.
+- **No percentage tolerance in the contradiction checks.** The 0.5% tolerance `verification.numeric_rel_tolerance` first hid Microsoft's
+  segment recast (Intelligent Cloud FY2022 $75,251M vs $74,965M, 0.4%). Only the rounding of the
+  shorter number counts as equal now.
+- **The check order was corrected:** the first version compared the values before the period and
+  entity checks, so $105.4 billion matched the Intelligent Cloud number as "consistent". Now the
+  differences are checked first.
+- **The contradiction checks and the report were written while seeing c01-c05**, so the demo cases
+  show that the method works, not how well it generalises. The corpus-wide scan is the broader
+  check.
+- **Bugs found and fixed while testing:** `claims_from_text(kinds=("effect",))` crashed with a
+  `KeyError`; choosing a demo question in the app did not reach the question box (a keyed text box
+  keeps its own value).
+- **Known limitations:** segment tables are only read for Microsoft (NVIDIA's and Apple's tables use
+  another layout); "compare" always ranks the highest first, also for questions like "which was
+  lower"; sub-questions without a metric are answered by retrieved passages only; segment growth
+  uses rounded press-release numbers.
+- The ablation ran under config hash 203af486. Later Phase 7 changes only added config entries that
+  retrieval does not read (`reasoning.context_lines` and the `contradictions` section), so the hash
+  changed but the ablation numbers do not depend on it.

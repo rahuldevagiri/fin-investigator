@@ -290,6 +290,14 @@ llm:
   temperature: 0.0
   max_tokens: 512
   timeout_seconds: 120
+  num_ctx: 4096                # Ollama context window in tokens (its default 2048 is too small)
+  # Evidence given to the LLM (src/llm/generate.py)
+  context_passages: 5          # retrieved passages in the prompt (Phase 9 varies this)
+  passages_per_sub_question: 2 # for multi-step questions: best passages of every sub-question
+  passage_chars: 1200          # each passage is cut to this many characters
+  # numbers_first | numbers_last (XBRL + calculations nearest the question). numbers_last chosen on
+  # the 6 dev exact/multi-hop questions: cited 0.67 vs 0.50, grounded 1.00 vs 0.92 (prompt_order_dev.csv)
+  evidence_order: numbers_last
 
 verification:
   numeric_rel_tolerance: 0.005  # 0.5% to absorb rounding (e.g. 383,285 vs 383.3 bn)

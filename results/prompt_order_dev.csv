@@ -1,0 +1,19 @@
+order,id,cited,grounded,seconds,answer
+numbers_first,d-e01,1.0,1.0,3.6,"Apple spent 31,370 million USD on research and development in fiscal 2024. [1]"
+numbers_first,d-e02,1.0,1.0,3.2,"Microsoft's operating income for fiscal year 2024 was $109,433 million USD. [3]"
+numbers_first,d-e03,1.0,1.0,3.3,"NVIDIA reported a net income of 29,760 million USD for fiscal 2024, as stated in [1]."
+numbers_first,d-m01,0.0,1.0,3.6,INSUFFICIENT EVIDENCE
+numbers_first,d-m02,0.0,1.0,26.2,"The operating income for Apple in fiscal 2023 was $114,301 million (CALCULATION).
+The operating income for Microsoft in fiscal 2023 was $88,523 million (CALCULATION).
+Apple had a larger operating income in fiscal 2023."
+numbers_first,d-m03,0.0,0.5,4.6,"NVIDIA's net income developed significantly between fiscal 2022 and fiscal 2024. In fiscal 2022, NVIDIA reported a net income of $9,752 million. In fiscal 2024, the net income increased to $29,760 million. This represents a significant increase of $20,008 million, or 204.4% in net income from fiscal 2022 to fiscal 2024."
+numbers_last,d-e01,1.0,1.0,3.0,"Apple spent $31,370 million USD on research and development in fiscal 2024. [6]"
+numbers_last,d-e02,1.0,1.0,3.3,"Microsoft's operating income for fiscal year 2024 was 109,433 million USD. [6]"
+numbers_last,d-e03,1.0,1.0,3.2,"NVIDIA reported a net income of 29,760 million USD for fiscal 2024. [6]"
+numbers_last,d-m01,0.0,1.0,2.5,INSUFFICIENT EVIDENCE
+numbers_last,d-m02,1.0,1.0,3.0,Microsoft reported a larger operating income in fiscal 2023 compared to Apple. [11]
+numbers_last,d-m03,0.0,1.0,7.1,"NVIDIA's net income developed significantly between fiscal 2022 and fiscal 2024. According to the calculations based on the provided XBRL data:
+
+- From fiscal 2022 to fiscal 2023, NVIDIA's net income decreased by 55.2% from $9,752 million to $4,368 million.
+- From fiscal 2023 to fiscal 2024, NVIDIA's net income increased by 581.3% from $4,368 million to $29,760 million.
+- Overall, from fiscal 2022 to fiscal 2024, NVIDIA's net income increased by 205.2%, which can be calculated by taking the ratio of the net income in fiscal 2024 to the net income in fiscal 2022 (29,760 / 9,752) and then subtracting 1, resulting in a factor of 3.05."

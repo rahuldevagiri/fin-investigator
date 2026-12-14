@@ -206,6 +206,15 @@ nlu:
   # Overlap check (master prompt C.1): a generated query is dropped if its cosine similarity to
   # any evaluation query is above this (bge-small embeddings), so training and eval stay disjoint
   overlap_threshold: 0.85
+  # Eval categories used as gold intent labels for the second test set (the "contradiction" traps
+  # have no single intent and are left out)
+  eval_category_to_intent: {exact: exact, semantic: semantic, temporal: temporal, relational: relational,
+                            multi_hop: multi_hop, unanswerable: unanswerable}
+  baseline:                               # TF-IDF + logistic regression
+    ngram_range: [1, 2]
+    min_df: 1
+    c_grid: [0.1, 0.3, 1.0, 3.0, 10.0]   # inverse regularisation strength, chosen on the validation split
+    max_iter: 2000
   lowercase_share: 0.25                   # share of queries lowercased (users type carelessly)
   drop_question_mark_share: 0.3
   nli_model: cross-encoder/nli-deberta-v3-small

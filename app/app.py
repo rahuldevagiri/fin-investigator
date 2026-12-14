@@ -1,6 +1,9 @@
-﻿"""Streamlit app, version 1 (Phase 4): Ask, Compare retrievers, Upload, Corpus.
+"""Streamlit app: Investigate (Phase 7), Ask, Compare retrievers, Upload, Corpus.
 
 Run:  streamlit run app/app.py
+
+- Investigate: multi-step answer + contradiction checks, shown as the five-section report
+  (supported facts, conflicting evidence, inferences, missing information, uncertainty).
 
 - Ask: router-based retrieval + extractive answer (exact XBRL numbers + best evidence
   sentences with citations). No LLM yet: nothing is generated, everything shown is quoted.
@@ -25,11 +28,19 @@ import streamlit as st                                  # noqa: E402
 
 from scripts.build_index import index_files            # noqa: E402
 from src.reasoning.extractive import answer as extractive_answer   # noqa: E402
+from src.reasoning.report import investigate             # noqa: E402
 from src.retrieval.search import STRATEGIES, Retriever  # noqa: E402
 from src.utils.config import load_config                # noqa: E402
 
 cfg = load_config()
 ALLOWED_TYPES = ["htm", "html", "txt", "pdf", "json"]
+# demo questions for the Investigate tab: 2 multi-hop, 2 contradiction cases (master prompt, Phase 7)
+DEMO_QUESTIONS = [
+    "Did Apple's R&D spending grow faster than its revenue from fiscal 2022 to fiscal 2023?",
+    "Compare the gross margin percentage of Apple and NVIDIA in fiscal 2024.",
+    "What was NVIDIA's diluted earnings per share for fiscal 2024?",
+    "Was Microsoft's revenue $105.4 billion in fiscal 2024?",
+]
 
 
 @st.cache_resource(show_spinner="Loading indexes and the embedding model (about 15 s the first time) ...")
@@ -73,7 +84,34 @@ st.title("Financial filings investigator")
 st.caption("Apple, Microsoft and NVIDIA SEC filings, FY2022-FY2024. Extractive mode: answers are quoted "
            "evidence and exact XBRL numbers, not generated text.")
 
-tab_ask, tab_compare, tab_upload, tab_corpus = st.tabs(["Ask", "Compare retrievers", "Upload", "Corpus"])
+tab_inv, tab_ask, tab_compare, tab_upload, tab_corpus = st.tabs(
+    ["Investigate", "Ask", "Compare retrievers", "Upload", "Corpus"])
+
+# ---------------------------------------------------------------------------------- Investigate
+with tab_inv:
+    demo = st.selectbox("Demo question (or type your own below)", [""] + DEMO_QUESTIONS)
+    # a keyed text box keeps its own state, so the demo is not copied into it: typed text wins
+    query_i = st.text_input("Question", key="inv_query",
+                            placeholder="e.g. Did Apple's R&D spending grow faster than its revenue?") or demo
+    if query_i:
+        with st.spinner("Decomposing, retrieving per sub-question, checking claims ..."):
+            rep = investigate(query_i, get_retriever())
+        st.subheader("Answer")
+        show_literal([rep.answer])
+        for title, lines in rep.sections():
+            st.markdown(f"**{title}** ({len(lines)})")
+            if lines:
+                show_literal([ln.text for ln in lines], small=[ln.source for ln in lines])
+            else:
+                st.caption("none")
+        res = rep.result
+        with st.expander(f"Plan: {len(res.plan.sub_questions)} sub-questions, operations "
+                         f"{res.plan.operations or ['lookup']}, {res.n_sources} sources"):
+            for f in res.findings:
+                st.markdown(f"**{html.escape(f.sub.text)}**")
+                st.dataframe(hits_table(f.hits), hide_index=True, width="stretch")
+            st.markdown("**Sources that contributed**")
+            show_literal(res.sources)
 
 # ---------------------------------------------------------------------------------- Ask
 with tab_ask:

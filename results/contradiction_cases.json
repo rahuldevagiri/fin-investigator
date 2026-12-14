@@ -1,0 +1,254 @@
+{
+  "c02 NVIDIA diluted EPS FY2024": {
+    "expected": "scope (non-GAAP $12.96) and restatement ($1.19 after the stock split)",
+    "reference": "NVDA eps_diluted FY2024 = $11.93 [level, consolidated] (NVDA 10-K filed for FY 2024, 2024-02-21, 0001045810-24-000029)",
+    "labels": {
+      "restatement": 2,
+      "consistent": 1,
+      "scope": 1
+    },
+    "pairs": [
+      {
+        "label": "restatement",
+        "a": "NVDA eps_diluted FY2024 = $11.93 [level, consolidated] (NVDA 10-K filed for FY 2024, 2024-02-21, 0001045810-24-000029)",
+        "b": "NVDA eps_diluted FY2024 = $1.19 [level, consolidated] (NVDA 10-K filed for FY 2025, 2025-02-26, 0001045810-25-000023)",
+        "why": "restated: $11.93 in the filing of 2024-02-21, $1.19 in the later filing of 2025-02-26"
+      },
+      {
+        "label": "restatement",
+        "a": "NVDA eps_diluted FY2024 = $11.93 [level, consolidated] (NVDA 10-K filed for FY 2024, 2024-02-21, 0001045810-24-000029)",
+        "b": "NVDA eps_diluted FY2024 = $1.19 [level, consolidated] (NVDA 10-K filed for FY 2026, 2026-02-25, 0001045810-26-000021)",
+        "why": "restated: $11.93 in the filing of 2024-02-21, $1.19 in the later filing of 2026-02-25"
+      },
+      {
+        "label": "consistent",
+        "a": "NVDA eps_diluted FY2024 = $11.93 [level, consolidated] (NVDA 10-K filed for FY 2024, 2024-02-21, 0001045810-24-000029)",
+        "b": "NVDA eps_diluted FY2024 = $11.93 [level, GAAP] (NVDA 8-K Q4 FY2024, 2024-02-21, chunk 1486)",
+        "why": "same value; the source says 'earnings per diluted share', which is the same line item as eps diluted"
+      },
+      {
+        "label": "scope",
+        "a": "NVDA eps_diluted FY2024 = $11.93 [level, consolidated] (NVDA 10-K filed for FY 2024, 2024-02-21, 0001045810-24-000029)",
+        "b": "NVDA eps_diluted FY2024 = $12.96 [level, non-GAAP] (NVDA 8-K Q4 FY2024, 2024-02-21, chunk 1486)",
+        "why": "different scope: GAAP vs non-GAAP"
+      }
+    ]
+  },
+  "c03 Apple revenue FY2023": {
+    "expected": "consistent; terminology (net sales = revenue)",
+    "reference": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2023, 2023-11-03, 0000320193-23-000106)",
+    "labels": {
+      "consistent": 3
+    },
+    "pairs": [
+      {
+        "label": "consistent",
+        "a": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2023, 2023-11-03, 0000320193-23-000106)",
+        "b": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2024, 2024-11-01, 0000320193-24-000123)",
+        "why": "same value"
+      },
+      {
+        "label": "consistent",
+        "a": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2023, 2023-11-03, 0000320193-23-000106)",
+        "b": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2025, 2025-10-31, 0000320193-25-000079)",
+        "why": "same value"
+      },
+      {
+        "label": "consistent",
+        "a": "AAPL revenue FY2023 = $383,285.0 million [level, consolidated] (AAPL 10-K filed for FY 2023, 2023-11-03, 0000320193-23-000106)",
+        "b": "AAPL revenue FY2023 = $383,300.0 million [level, consolidated] (AAPL 10-K FY2023, 2023-11-03, chunk 1115)",
+        "why": "same value after rounding (the shorter number is rounded); the source says 'total net sales', which is the same line item as revenue"
+      }
+    ]
+  },
+  "c04 Microsoft revenue $105.4 billion FY2024?": {
+    "expected": "entity: $105.4 billion is the Intelligent Cloud segment",
+    "reference": "MSFT revenue FY2024 = $245,122.0 million [level, consolidated] (MSFT 10-K filed for FY 2024, 2024-07-30, 0000950170-24-087843)",
+    "labels": {
+      "genuine": 1,
+      "entity": 1
+    },
+    "pairs": [
+      {
+        "label": "genuine",
+        "a": "MSFT revenue FY2024 = $105,400.0 million [level, consolidated] (MSFT  , , question c04)",
+        "b": "MSFT revenue FY2024 = $245,122.0 million [level, consolidated] (MSFT 10-K filed for FY 2024, 2024-07-30, 0000950170-24-087843)",
+        "why": "no period, entity, scope, unit or restatement difference explains it: check both sources (an extraction error is the most common cause)"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2024 = $105,400.0 million [level, consolidated] (MSFT  , , question c04)",
+        "b": "MSFT revenue FY2024 = $105,362.0 million [level, Intelligent Cloud] (MSFT 10-K FY2024, 2024-07-30, chunk 1616 (table))",
+        "why": "different entity: whole company vs Intelligent Cloud"
+      }
+    ]
+  },
+  "c05 Apple FY2023 vs FY2022 like-for-like?": {
+    "expected": "period: FY2023 had 53 weeks, FY2022 52",
+    "period_note": "FY2023 has 371 days and FY2022 364 days (53 vs 52 weeks)"
+  },
+  "extra: Microsoft segment revenue FY2022 (recast)": {
+    "expected": "restatement: segment revenue recast in the FY2023 10-K",
+    "reference": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+    "labels": {
+      "consistent": 7,
+      "entity": 9,
+      "restatement": 4
+    },
+    "pairs": [
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2023, 2023-07-27, 0000950170-23-035122)",
+        "why": "same value"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2024, 2024-07-30, 0000950170-24-087843)",
+        "why": "same value"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "why": "different entity: whole company vs Productivity and Business Processes"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $75,251.0 million [level, Intelligent Cloud] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "why": "different entity: whole company vs Intelligent Cloud"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $59,655.0 million [level, More Personal Computing] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "why": "different entity: whole company vs More Personal Computing"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "why": "same value"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "different entity: whole company vs Productivity and Business Processes"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $74,965.0 million [level, Intelligent Cloud] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "different entity: whole company vs Intelligent Cloud"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $59,941.0 million [level, More Personal Computing] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "different entity: whole company vs More Personal Computing"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "same value"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "different entity: whole company vs Productivity and Business Processes"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $74,965.0 million [level, Intelligent Cloud] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "different entity: whole company vs Intelligent Cloud"
+      },
+      {
+        "label": "entity",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $59,941.0 million [level, More Personal Computing] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "different entity: whole company vs More Personal Computing"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K filed for FY 2022, 2022-07-28, 0001564590-22-026876)",
+        "b": "MSFT revenue FY2022 = $198,270.0 million [level, consolidated] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "same value"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "same value"
+      },
+      {
+        "label": "consistent",
+        "a": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $63,364.0 million [level, Productivity and Business Processes] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "same value"
+      },
+      {
+        "label": "restatement",
+        "a": "MSFT revenue FY2022 = $75,251.0 million [level, Intelligent Cloud] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $74,965.0 million [level, Intelligent Cloud] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "restated: $75,251.0 million in the filing of 2022-07-28, $74,965.0 million in the later filing of 2023-07-27"
+      },
+      {
+        "label": "restatement",
+        "a": "MSFT revenue FY2022 = $75,251.0 million [level, Intelligent Cloud] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $74,965.0 million [level, Intelligent Cloud] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "restated: $75,251.0 million in the filing of 2022-07-28, $74,965.0 million in the later filing of 2024-07-30"
+      },
+      {
+        "label": "restatement",
+        "a": "MSFT revenue FY2022 = $59,655.0 million [level, More Personal Computing] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $59,941.0 million [level, More Personal Computing] (MSFT 10-K FY2023, 2023-07-27, chunk 806 (table))",
+        "why": "restated: $59,655.0 million in the filing of 2022-07-28, $59,941.0 million in the later filing of 2023-07-27"
+      },
+      {
+        "label": "restatement",
+        "a": "MSFT revenue FY2022 = $59,655.0 million [level, More Personal Computing] (MSFT 10-K FY2022, 2022-07-28, chunk 261 (table))",
+        "b": "MSFT revenue FY2022 = $59,941.0 million [level, More Personal Computing] (MSFT 10-K FY2024, 2024-07-30, chunk 1685 (table))",
+        "why": "restated: $59,655.0 million in the filing of 2022-07-28, $59,941.0 million in the later filing of 2024-07-30"
+      }
+    ]
+  },
+  "scan: all companies x key metrics x FY2022-FY2024": {
+    "expected": "mostly consistent / explained; genuine = to be inspected",
+    "labels": {
+      "consistent": 141,
+      "genuine": 3,
+      "entity": 60,
+      "restatement": 13,
+      "scope": 10
+    },
+    "genuine_pairs": [
+      {
+        "a": "AAPL revenue FY2024 = $391,035.0 million [level, consolidated] (AAPL 10-K filed for FY 2024, 2024-11-01, 0000320193-24-000123)",
+        "b": "AAPL revenue FY2024 = $5,100.0 million [level, consolidated] (AAPL 10-Q Q2 FY2024, 2024-05-03, chunk 1510)",
+        "text": "d revenue as of December 31, 2022, $5.1 billion of revenue recognized in the six months ended March 30, 2024 that was included in deferred revenue as of September 30, 2023, and $5.5 billion of revenue"
+      },
+      {
+        "a": "MSFT net_income FY2023 = $72,361.0 million [level, consolidated] (MSFT 10-K filed for FY 2023, 2023-07-27, 0000950170-23-035122)",
+        "b": "MSFT net_income FY2023 = $3,000.0 million [level, consolidated] (MSFT 10-K FY2023, 2023-07-27, chunk 831)",
+        "text": "income of $3.7 billion and net income of $3.0 billion, or $0.40 per both basic and diluted share."
+      },
+      {
+        "a": "NVDA rd_expense FY2023 = $7,339.0 million [level, consolidated] (NVDA 10-K filed for FY 2023, 2023-02-24, 0001045810-23-000017)",
+        "b": "NVDA rd_expense FY2023 = $585.0 million [level, consolidated] (NVDA 10-K FY2022, 2022-03-18, chunk 140)",
+        "text": "Future amortization expense related to the net carrying amount of intangible assets, excluding in-process research and development, as of January 30, 2022 is estimated to be $585 million in fiscal yea"
+      }
+    ]
+  },
+  "c01 Activision Blizzard price (NLI on the two sentences)": {
+    "expected": "not a contradiction: announcement value ($68.7B, Jan 2022) vs purchase price at completion ($75.4B, Oct 2023): different measure and date",
+    "label": "period",
+    "p_contradiction": 0.9947,
+    "explanation": "NLI sees a contradiction (p = 0.99), but the sentences describe different dates (January 18 2022 vs October 13 2023): not the same moment"
+  }
+}

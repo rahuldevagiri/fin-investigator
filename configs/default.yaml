@@ -274,6 +274,14 @@ reasoning:
   # Claims (src/reasoning/claims.py): lines above a claim searched for a segment heading / period cue
   context_lines: 6
 
+# Contradiction checks (src/reasoning/contradictions.py). Numbers within the tolerance are the same
+# fact (verification.numeric_rel_tolerance), or within half the precision of a rounded number.
+contradictions:
+  # periods whose length differs by at least this many days are flagged (53- vs 52-week years)
+  period_length_days: 5
+  # NLI for text claims: a pair is a possible contradiction if P(contradiction) is above this
+  nli_contradiction_threshold: 0.5
+
 llm:
   provider: ollama             # ollama | openai_compatible | none (extractive only)
   ollama_base_url: http://localhost:11434

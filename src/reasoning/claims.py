@@ -28,6 +28,14 @@ cfg = load_config()
 COMPANY_TICKERS = {c["name"]: c["ticker"] for c in cfg["companies"]}
 MONEY_RE = re.compile(r"\$?([\d,]+(?:\.(\d+))?)\s*(billion|million|thousand)?", re.IGNORECASE)
 SCALE = {"billion": 1e9, "million": 1e6, "thousand": 1e3, None: 1.0}
+# An amount right after these words is an EFFECT on the metric, not the metric itself:
+# "an increase in operating income of $135 million", "inventory provisions which were $125 million",
+# "amortization expense ... $585 million", "revenue recognized ... included in deferred revenue".
+# Found in the claims sample (results/claims_sample.csv) and the contradiction scan: all 16 pairs
+# labelled "genuine" were such effects. Such claims are kept with kind "effect", never as a level.
+EFFECT_WORDS = {"effect", "benefit", "impact", "impacted", "provision", "provisions", "amortization",
+                "deferred", "increase", "decrease", "charge", "charges"}
+EFFECT_WINDOW_WORDS = 12
 OUTLOOK_RE = re.compile(r"\boutlook\b|\bexpected to be\b|\bis expected\b|\bwe expect\b", re.IGNORECASE)
 QUARTER_WORDS_RE = re.compile(r"\bquarter\b|\bquarterly\b|\bthree months\b", re.IGNORECASE)
 YEAR_WORDS_RE = re.compile(r"\b(fiscal year|fiscal-year|full year|full-year|fiscal 20\d\d|annual)\b", re.IGNORECASE)
@@ -62,19 +70,35 @@ class Claim:
     value: float            # in the base unit: USD, USD per share
     unit: str               # "USD" or "USD/shares"
     scope: str              # "consolidated", a segment name, "GAAP", "non-GAAP", "outlook", ...
-    kind: str               # "level" (the amount) or "change" (an increase / decrease)
+    kind: str               # "level" (the amount), "change" (an increase / decrease) or "effect"
+                            # (an amount that affected the metric: provision, amortization, ...)
     precision: float        # place value of the last written digit (0 for exact XBRL values)
     source: Source
     period_note: str = ""   # how the period was decided
 
+    def describe_value(self) -> str:
+        """$245,122.0 million / $11.93 (per share)."""
+        if self.unit == "USD" and abs(self.value) >= 1e6:
+            return f"${self.value / 1e6:,.1f} million"
+        return f"${self.value:,.2f}"
+
     def describe(self) -> str:
-        shown = f"${self.value / 1e6:,.1f} million" if self.unit == "USD" and abs(self.value) >= 1e6 \
-            else f"${self.value:,.2f}"
+        shown = self.describe_value()
         return (f"{self.entity} {self.metric} {self.period or '(period?)'} = {shown} "
                 f"[{self.kind}, {self.scope}] ({self.source.cite()})")
 
 
 # ----------------------------------------------------------------------------- helpers
+
+def is_effect(line: str, value_text: str) -> bool:
+    """True if one of EFFECT_WORDS is among the EFFECT_WINDOW_WORDS words before the amount."""
+    digits = re.search(r"[\d.,]+", value_text)
+    position = line.find(digits.group(0)) if digits else -1
+    if position < 0:
+        return False
+    before = re.findall(r"[a-z]+", line[:position].lower())[-EFFECT_WINDOW_WORDS:]
+    return bool(EFFECT_WORDS & set(before))
+
 
 def line_with(sentence: str, value_text: str) -> str:
     """The line of a (multi-line) extracted sentence that contains the amount: scope and period
@@ -235,7 +259,9 @@ def claims_from_facts(conn, ticker: str, metric: str, period: Period) -> list[Cl
 def claims_from_text(conn, ticker: str, metric: str, kinds: tuple[str, ...] = ("level",)) -> list[Claim]:
     """Text claims for (ticker, metric) from the Phase 2 relations, all periods."""
     company = next(name for name, t in COMPANY_TICKERS.items() if t == ticker)
-    predicates = [{"level": "reports_metric", "change": "reports_change"}[k] for k in kinds]
+    # "level" and "effect" both come from reports_metric relations ("effect" is decided per line)
+    predicates = sorted({{"level": "reports_metric", "effect": "reports_metric",
+                          "change": "reports_change"}[k] for k in kinds})
     rows = conn.execute(f"""SELECT r.*, v.form, v.fiscal_period, v.filing_date FROM relations r
                             JOIN chunk_view v USING (chunk_id)
                             WHERE r.subject=? AND r.object=? AND r.predicate IN ({','.join('?' * len(predicates))})
@@ -266,6 +292,10 @@ def claims_from_text(conn, ticker: str, metric: str, kinds: tuple[str, ...] = ("
         else:
             period, note = period_from_above(previous, line, ticker, r["fiscal_period"])
         kind = "level" if r["predicate"] == "reports_metric" else "change"
+        if kind == "level" and is_effect(line, r["value"] or ""):
+            kind = "effect"
+        if kind not in kinds:
+            continue
         claims.append(Claim(ticker, metric, period, value, unit, scope, kind, precision,
                             Source("text", ticker, r["form"], r["fiscal_period"], r["filing_date"],
                                    f"chunk {r['chunk_id']}", " ".join((r["evidence"] or "").split())), note))

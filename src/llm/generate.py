@@ -88,6 +88,8 @@ def collect_evidence(result: MultiStepResult, query_hits: list[Hit], n_passages:
     for step in result.steps:
         if "restated in a later filing" not in step:
             add("calculation", step, "computed by the system from the XBRL items")
+    if result.steps and result.answer:                  # the conclusion of the calculations
+        add("calculation", f"Result: {result.answer}", "computed by the system from the XBRL items")
 
     # passages: the question's own search, plus the best ones of every sub-question
     hits = list(query_hits[:n_passages])

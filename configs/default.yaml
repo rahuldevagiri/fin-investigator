@@ -301,5 +301,15 @@ llm:
 
 verification:
   numeric_rel_tolerance: 0.005  # 0.5% to absorb rounding (e.g. 383,285 vs 383.3 bn)
-  nli_entail_threshold: 0.5
+  nli_entail_threshold: 0.5     # a claim is supported if P(entailment) >= this for its evidence
+  nli_contradiction_threshold: 0.5  # ... and contradicted if P(contradiction) >= this
   max_retries: 2
+  # Verifier (src/verification/verifier.py), step 8.2
+  min_claim_words: 3            # shorter pieces ("Yes.") are not checked as claims
+  nli_max_premises: 12          # NLI reads only the premises sharing most words with the claim (CPU time)
+  lead_in_starts: [to determine, to answer, to compare, let's, let us]   # sentences that state nothing
+  min_supported_share: 0.5      # after the retries: show the answer if at least this share of claims
+                                # is supported (unsupported ones removed), else abstain
+  retries:                      # what a retry changes: more passages, then another retriever
+    - {k: 10, strategy: router}
+    - {k: 10, strategy: hybrid}

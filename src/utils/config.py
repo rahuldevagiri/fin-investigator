@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,8 @@ from dotenv import load_dotenv
 # This file is src/utils/config.py, so the project root is two folders up from src/.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "default.yaml"
+# eval/run_all.py sets this, so every script it starts reads the same config file
+CONFIG_ENV_VAR = "FININV_CONFIG"
 
 
 class Config(dict):
@@ -37,7 +40,7 @@ class Config(dict):
 
 def load_config(config_path: str | Path | None = None) -> Config:
     """Read the YAML config and load secrets from .env into environment variables."""
-    path = Path(config_path) if config_path else DEFAULT_CONFIG
+    path = Path(config_path or os.environ.get(CONFIG_ENV_VAR) or DEFAULT_CONFIG)
     if not path.is_absolute():
         path = PROJECT_ROOT / path
 

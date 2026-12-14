@@ -1,0 +1,12 @@
+{
+  "generated": "2026-12-14 23:44 UTC",
+  "config": "C:\\Projects\\fin-investigator\\configs\\default.yaml",
+  "config_hash": "e7e4356c",
+  "steps": [
+    {
+      "step": "hardware",
+      "exit_code": 0,
+      "seconds": 2.7
+    }
+  ]
+}

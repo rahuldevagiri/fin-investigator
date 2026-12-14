@@ -1,0 +1,37 @@
+{
+  "cpu": "AMD Ryzen 5 4600H with Radeon Graphics",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "cpu_max_mhz": 3000,
+  "ram_total_gb": 7.4,
+  "ram_available_gb_at_start": 0.8,
+  "os": "Windows 11 (build 10.0.26300)",
+  "python": "3.11.9",
+  "packages": {
+    "torch": "2.15.0",
+    "transformers": "5.27.1",
+    "sentence-transformers": "6.3.0",
+    "faiss-cpu": "1.16.1",
+    "streamlit": "1.68.0"
+  },
+  "ollama_models": [
+    {
+      "name": "qwen2.5:1.5b-instruct",
+      "size_mb": 940
+    },
+    {
+      "name": "qwen2.5:0.5b-instruct",
+      "size_mb": 379
+    },
+    {
+      "name": "qwen2.5:3b-instruct",
+      "size_mb": 1841
+    },
+    {
+      "name": "qwen2.5:7b-instruct",
+      "size_mb": 4466
+    }
+  ],
+  "generated": "2026-12-14 23:44 UTC",
+  "config_hash": "e7e4356c"
+}

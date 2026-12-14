@@ -123,7 +123,7 @@ if __name__ == "__main__":
     nli = NLI()
     report = {"model": N["nli_model"], "labels": nli.labels, "note": "8 hand-written sanity pairs, not an evaluation"}
     for name, make_premise in (("without_context", lambda t, f, p, text: text),
-                               ("with_context", with_context)):
+                               ("with_context", lambda t, f, p, text: with_context(text, t, f, p))):
         pairs = [(make_premise(t, f, p, text), h) for t, f, p, text, h, _ in TEST_PAIRS]
         rows = []
         print(f"--- premise {name}")

@@ -6,8 +6,8 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 5 (verified evaluation set, retrieval metrics) complete**. Sections marked *TODO* are filled in by
-> later phases.
+> Status: **Phase 6 (transformer NLU: intent classifier, ML router, NLI; dev set) complete**.
+> Sections marked *TODO* are filled in by later phases.
 
 ## Requirement mapping (exam brief, Section 4)
 
@@ -15,7 +15,7 @@ own answers against the evidence before showing them.
 |---|---|---|
 | A | Doc processing: >=3 formats, classification, dedup, NER/relations, metadata, incremental indexing | `src/ingest/`, `src/storage/` *(P2)* |
 | B | Adaptive retrieval: lexical + semantic + graph, router, temporal, BM25 from scratch | `src/retrieval/` (bm25, dense, fusion, temporal, graph, router, search) *(P3; ML router P6)* |
-| C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/`, `notebooks/` *(P6)* |
+| C | Transformer NLU: fine-tuned intent classifier vs baseline, NLI, NER | `src/nlu/` (intent data, TF-IDF baseline, DistilBERT, scope rule, NLI), `notebooks/finetune_colab.ipynb` *(P6)*; NER in `src/ingest/extract.py` *(P2)* |
 | D | Multi-step retrieval: decomposition, combined evidence | `src/reasoning/decompose.py` *(P7)* |
 | E | Contradiction & evidence intelligence | `src/reasoning/contradictions.py` *(P7)* |
 | F | Self-evaluating generation + independent verifier evaluation | `src/verification/` *(P8)* |
@@ -88,6 +88,28 @@ streamlit run app/app.py
 
 XBRL fact lookup from the command line: `python -m src.reasoning.facts`.
 
+Transformer NLU (Phase 6). Results go to `results/intent_*.json|csv` and `results/nli_sanity.json`:
+
+```powershell
+python -m src.nlu.intent_data                # generate template questions -> data/nlu/ (train/val/test)
+python -m src.nlu.intent_baseline            # TF-IDF + logistic regression, both variants
+python -m src.nlu.intent_finetune --variant scope_rule   # DistilBERT; slow on CPU, see Colab below
+python -m src.nlu.intent_classifier          # evaluate the DistilBERT models -> results/intent_comparison.csv
+python -m src.nlu.scope "What will Apple's revenue be in fiscal 2027?"   # scope rule for one question
+python -m src.nlu.nli                        # NLI sanity pairs (without / with source context)
+python -m src.retrieval.search "Apple total net sales FY2023" router_ml  # router driven by the classifier
+```
+
+Fine-tuning on Google Colab: run `python -m scripts.make_colab_bundle` (writes `colab_bundle.zip`),
+upload it in `notebooks/finetune_colab.ipynb`, run the cells, download the model zip and unpack it
+into `models/`:
+
+```powershell
+Expand-Archive -Path "$env:USERPROFILE\Downloads\intent_distilbert_scope_rule.zip" -DestinationPath models -Force
+```
+
+The models in `models/` are not committed.
+
 ## Reproduce the evaluation
 
 The evaluation set is 60 queries in 7 categories, each with a reference answer, evidence snippets
@@ -96,12 +118,21 @@ and built into `eval/queries.jsonl` plus `eval/VERIFICATION_CHECKLIST.md`:
 
 ```powershell
 python -m eval.build_queries                 # check snippets + XBRL numbers, build the set
-python -m eval.run_retrieval                 # Recall@k, MRR, nDCG@10 for bm25/dense/graph/hybrid/router
+python -m eval.run_retrieval                 # Recall@k, MRR, nDCG@10 for bm25/dense/graph/hybrid/router/router_ml
 python -m eval.evidence "total net sales" --ticker AAPL --form 10-K --period FY2023   # find evidence
 ```
 
 Results go to `results/retrieval_summary.csv`, `results/retrieval_per_query.csv` and
 `results/retrieval_eval.json`.
+
+A separate **dev set** (16 queries, also verified by the student) is used for tuning, so the eval
+set stays untouched until the final numbers. It asks different facts from the eval set (no shared
+evidence snippet or id):
+
+```powershell
+python -m eval.build_queries --set dev       # eval/dev_queries.jsonl + eval/DEV_VERIFICATION_CHECKLIST.md
+python -m eval.run_retrieval --set dev       # results/dev_retrieval_*.csv|json
+```
 
 *TODO (P9)*: one command for everything, `python -m eval.run_all --config configs/default.yaml`.
 

@@ -610,3 +610,142 @@ Caveats:
    and the period boost reorders the top. This helps precision at the top, not depth.
 6. **Why the unanswerable and trap queries?** To test whether the system abstains or notices
    different periods and scopes, instead of always giving an answer (Phases 7 and 8).
+
+## Phase 6: Transformer NLU (`src/nlu/`), ML router, NLI and the dev set
+
+### What it does
+1. **Intent classifier:** labels each question as `exact`, `semantic`, `temporal`, `relational`,
+   `multi_hop` or `unanswerable`. The router uses the label to pick the retrieval weights
+   (strategy `router_ml`).
+2. **Scope rule:** decides `unanswerable` with two rules instead of the classifier (option B).
+3. **NLI model:** says whether an evidence sentence supports (entailment), contradicts or does not
+   decide (neutral) a claim. It will be used by the contradiction checks (Phase 7) and the verifier
+   (Phase 8).
+4. **Dev set:** 16 extra queries for tuning, so the 60 eval queries are only used for final
+   numbers.
+
+### Training data (`intent_data.py`)
+- There is no labelled intent data for SEC questions, so questions are **generated from templates**
+  (for example "What was {company}'s {metric} in {year}?"), with companies, metrics and years filled
+  in. 1,006 were generated.
+- **Template-level split:** 18 whole templates (3 per label) are held out for the test set. If the
+  same template appeared in train and test, the test would only measure memorising the template.
+- **Overlap filter (`overlap.py`):** a generated question is dropped if its bge-small cosine to
+  any eval query is above 0.85, so the classifier cannot learn the eval questions in advance. 223
+  were dropped. Final split: 498 train, 88 validation, 197 test.
+- **Side effect:** 65 of the dropped questions were `exact`, because the eval set contains the most
+  typical exact wording. This is why `exact` is the weakest label (below).
+
+### Two classifiers
+- **Baseline: TF-IDF + logistic regression** (`intent_baseline.py`). Word 1-2-grams, C chosen on the
+  validation set. Fast and explainable: the top features per label are saved.
+- **DistilBERT, fine-tuned** (`intent_finetune.py`). A pretrained encoder (67.0 M parameters,
+  counted) with a classification layer on the [CLS] position. Trained 6 epochs on a Colab T4 GPU;
+  the best epoch (2) was kept by validation macro-F1.
+
+**Why an encoder-only model?** Classification needs one label for the whole question. An encoder
+reads the whole question in both directions at once and gives one vector per question. A decoder
+(GPT-style) is built to generate text, which we do not need here, and it is larger and slower.
+DistilBERT is a smaller, distilled version of BERT, so it runs on the laptop CPU at about 38 ms per
+question.
+
+### Scope rule vs classifier (option B) (`scope.py`)
+- A question is out of scope if it asks about a fiscal year after 2024 (the last year in the
+  corpus), or if it asks about something owned by a company that is not in the corpus (spaCy finds
+  the owner: "Tesla's ..." or "... of Amazon").
+- **Why a rule here?** `unanswerable` is not a style of question but a fact about the corpus. A
+  classifier only sees the words; the rule checks the question against what we actually have.
+- **Measured:** precision 1.0 on both test sets (it never flags a good question); recall 0.65 on
+  held-out templates and 0.8 on eval. It misses questions about undisclosed details ("employees in
+  Germany"), which the verifier must catch later.
+- With option B the classifier is trained on the other 5 labels only.
+
+### Results (macro-F1, `results/intent_comparison.csv`)
+| Model | Labels | Held-out templates | Eval queries |
+|---|---|---|---|
+| TF-IDF + LR | 6 | 0.725 | 0.626 |
+| TF-IDF + LR | 5 + rule | 0.676 | 0.642 |
+| DistilBERT | 6 | 0.753 | 0.627 |
+| **DistilBERT** | **5 + rule** | **0.777** | **0.681** |
+
+- **Macro-F1** = the average F1 over the labels, so a small label counts as much as a large one.
+  Accuracy would hide a weak label.
+- All scores drop on the eval queries: real questions are worded differently from templates.
+- `exact` is the weak point: 1 of 10 eval exact questions right; 8 are predicted `temporal`.
+  Cause: the overlap filter (above). It is not very harmful, because the temporal route still
+  keeps the year filter.
+- Validation macro-F1 reached 1.0 at epoch 2: the validation set uses the same templates as
+  training, so it overestimates. That is why the separate held-out templates exist.
+
+### The ML router (`router_ml`)
+- The DistilBERT label picks the retrieval weights from `router.ml_intent_weights` in the config.
+  The company filter, the period boost and the BM25 query stay rule-based.
+- Eval set (`results/retrieval_summary.csv`):
+
+| strategy | R@1 | R@5 | R@10 | R@20 | MRR | nDCG@10 | p50 ms |
+|---|---|---|---|---|---|---|---|
+| router (rules) | **0.273** | 0.564 | 0.621 | 0.748 | **0.434** | 0.451 | 40.7 |
+| router_ml | 0.236 | **0.588** | **0.709** | **0.815** | 0.420 | **0.460** | 93.6 |
+
+- **R@10 vs MRR:** `router_ml` finds more of the evidence in the top 10 and 20 (recall), but the
+  first correct chunk is slightly lower on average (MRR). For a verifier that reads the top 10,
+  recall matters more; for a user reading the first result, MRR matters more. The differences are
+  small for 55 queries and are tested for significance in Phase 9.
+- Cost: about 50 ms more per query (the classifier).
+
+### NLI (`nli.py`)
+- **Model:** `cross-encoder/nli-deberta-v3-small` (141.9 M parameters, counted), trained on SNLI
+  and MultiNLI. The label order is read from the model's config.
+- **Cross-encoder vs bi-encoder:** a bi-encoder (like our bge-small for search) encodes the two
+  texts separately and compares two vectors; fast, because the vectors can be stored. A
+  cross-encoder reads both texts together, so attention can compare words directly ("fell" vs
+  "grew"). That is much more accurate for entailment, but it needs one model run per pair. That is
+  fine for checking about 10 evidence sentences, and far too slow for searching all 1,941 chunks for every query.
+- **Source context:** filings say "we" or "the Company", not "Apple". Without context the model
+  correctly says "neutral" to "Apple's net sales fell". So `with_context` puts the source in front:
+  "Apple Inc., annual report for fiscal 2023: Total net sales decreased ...".
+- **Sanity pairs (8, hand-written, `results/nli_sanity.json`):** 2/8 as expected without context,
+  6/8 with it. The 2 remaining errors: a claim about iPhone sales judged a contradiction instead of
+  neutral, and a claim with the total ($383.3 billion) when the sentence gives only the change.
+  The model does not do arithmetic, which is why the verifier also checks numbers directly
+  (Phase 8).
+
+### Size vs accuracy
+- Small models were chosen on purpose: 7.4 GB RAM and no GPU on the laptop. DistilBERT (67.0 M) and
+  DeBERTa-v3-small (141.9 M) both run on the CPU. A larger model (BERT-large, DeBERTa-large) would
+  probably be more accurate, but would be slower for every query and would need more memory.
+- The trade-off is measured, not assumed: 38 ms per question for intent, and the router's extra
+  latency is in the table above.
+
+### Dev set
+- 16 queries (exact 3, semantic 3, temporal 3, relational 2, multi-hop 3, contradiction 1,
+  unanswerable 1), same format and checks as the eval set, verified by me.
+- **Kept apart from eval by facts:** no shared id or evidence snippet. A similarity limit of 0.95
+  only catches near-copies; 0.85 rejected 11 of 16 queries that ask different facts with the same
+  sentence pattern (see AI_USAGE_LOG).
+
+### Limitations
+- The templates and the eval queries have the same author (the AI), so they may share a style.
+- Only 55 eval queries for intent; one question changes a label's F1 a lot.
+- The scope rule was adjusted after a false alarm on an eval query, so its eval numbers are
+  optimistic.
+- The NLI check is 8 pairs: a sanity check, not an evaluation. The real test is the Phase 8
+  verifier set.
+
+### Likely examiner questions
+1. **Why fine-tune DistilBERT instead of using an LLM to classify?** An LLM call takes seconds on
+   this laptop; DistilBERT takes 38 ms and gives a probability. It is also a measured comparison
+   against a TF-IDF baseline, which the brief asks for.
+2. **Your validation score is 1.0. Is the model perfect?** No. Validation uses the same templates as
+   training. The held-out templates (0.777) and the real eval queries (0.681) are the honest numbers.
+3. **Why decide `unanswerable` with a rule?** Whether a question can be answered depends on the
+   corpus, not on the wording. The rule checks the corpus years and companies; it never raised a
+   false alarm in either test set.
+4. **Why a cross-encoder for NLI but a bi-encoder for search?** Search must compare one query with
+   1,941 stored chunk vectors, so the texts are encoded separately. NLI compares a few pairs and needs
+   word-to-word attention between them.
+5. **`router_ml` has better R@10 but worse MRR. Which is better?** It depends on the reader: the
+   verifier reads the top 10, so recall matters there. Both are reported, and Phase 9 tests whether
+   the difference is significant.
+6. **Why a separate dev set?** If settings are tuned on the eval set, the eval numbers are no longer
+   a fair test. The dev set asks different facts, so tuning on it does not leak eval answers.

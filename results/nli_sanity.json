@@ -101,95 +101,95 @@
     ]
   },
   "with_context": {
-    "as_expected": 4,
+    "as_expected": 6,
     "n": 8,
     "pairs": [
       {
-        "premise": "10-K, FY2023 for Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.: AAPL",
+        "premise": "Apple Inc., annual report for fiscal 2023: Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.",
         "hypothesis": "Apple's net sales fell in fiscal 2023.",
         "expected": "entailment",
-        "predicted": "neutral",
+        "predicted": "entailment",
         "probs": {
-          "contradiction": 0.0011,
-          "entailment": 0.0058,
-          "neutral": 0.9931
+          "contradiction": 0.0003,
+          "entailment": 0.9982,
+          "neutral": 0.0015
         }
       },
       {
-        "premise": "10-K, FY2023 for Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.: AAPL",
+        "premise": "Apple Inc., annual report for fiscal 2023: Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.",
         "hypothesis": "Apple's net sales grew in fiscal 2023.",
         "expected": "contradiction",
         "predicted": "contradiction",
         "probs": {
-          "contradiction": 0.9987,
-          "entailment": 0.0004,
-          "neutral": 0.0009
+          "contradiction": 0.9989,
+          "entailment": 0.0007,
+          "neutral": 0.0004
         }
       },
       {
-        "premise": "10-K, FY2023 for Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.: AAPL",
+        "premise": "Apple Inc., annual report for fiscal 2023: Total net sales decreased 3% or $11.0 billion during 2023 compared to 2022.",
         "hypothesis": "Apple's iPhone sales grew in fiscal 2023.",
         "expected": "neutral",
         "predicted": "contradiction",
         "probs": {
-          "contradiction": 0.9936,
-          "entailment": 0.0002,
-          "neutral": 0.0062
+          "contradiction": 0.9356,
+          "entailment": 0.0007,
+          "neutral": 0.0637
         }
       },
       {
-        "premise": "10-K, FY2024 for Revenue for fiscal year 2024 was $60.9 billion, up 126% from a year ago.: NVDA",
+        "premise": "NVIDIA Corporation, annual report for fiscal 2024: Revenue for fiscal year 2024 was $60.9 billion, up 126% from a year ago.",
         "hypothesis": "NVIDIA's revenue more than doubled in fiscal 2024.",
         "expected": "entailment",
-        "predicted": "neutral",
+        "predicted": "entailment",
         "probs": {
-          "contradiction": 0.0653,
-          "entailment": 0.2872,
-          "neutral": 0.6476
+          "contradiction": 0.0067,
+          "entailment": 0.9833,
+          "neutral": 0.01
         }
       },
       {
-        "premise": "10-K, FY2024 for Revenue for fiscal year 2024 was $60.9 billion, up 126% from a year ago.: NVDA",
+        "premise": "NVIDIA Corporation, annual report for fiscal 2024: Revenue for fiscal year 2024 was $60.9 billion, up 126% from a year ago.",
         "hypothesis": "NVIDIA's revenue in fiscal 2024 was $26.97 billion.",
         "expected": "contradiction",
         "predicted": "contradiction",
         "probs": {
-          "contradiction": 0.9937,
-          "entailment": 0.0003,
-          "neutral": 0.0059
+          "contradiction": 0.9987,
+          "entailment": 0.0005,
+          "neutral": 0.0009
         }
       },
       {
-        "premise": "10-K, FY2023 for Total net sales were $383,285 million in 2023.: AAPL",
+        "premise": "Apple Inc., annual report for fiscal 2023: Total net sales were $383,285 million in 2023.",
         "hypothesis": "Total net sales were $383.3 billion in 2023.",
         "expected": "entailment",
         "predicted": "contradiction",
         "probs": {
-          "contradiction": 0.989,
-          "entailment": 0.0044,
-          "neutral": 0.0066
+          "contradiction": 0.9795,
+          "entailment": 0.0156,
+          "neutral": 0.0049
         }
       },
       {
-        "premise": "10-K, FY2024 for On October 13, 2023, we completed our acquisition of Activision Blizzard, Inc.: MSFT",
+        "premise": "Microsoft Corporation, annual report for fiscal 2024: On October 13, 2023, we completed our acquisition of Activision Blizzard, Inc.",
         "hypothesis": "Microsoft completed the Activision Blizzard acquisition in October 2023.",
         "expected": "entailment",
         "predicted": "entailment",
         "probs": {
-          "contradiction": 0.0008,
-          "entailment": 0.9912,
-          "neutral": 0.008
+          "contradiction": 0.0002,
+          "entailment": 0.9967,
+          "neutral": 0.0031
         }
       },
       {
-        "premise": "10-K, FY2024 for On October 13, 2023, we completed our acquisition of Activision Blizzard, Inc.: MSFT",
+        "premise": "Microsoft Corporation, annual report for fiscal 2024: On October 13, 2023, we completed our acquisition of Activision Blizzard, Inc.",
         "hypothesis": "Microsoft cancelled the Activision Blizzard acquisition.",
         "expected": "contradiction",
         "predicted": "contradiction",
         "probs": {
-          "contradiction": 0.9987,
+          "contradiction": 0.9994,
           "entailment": 0.0002,
-          "neutral": 0.0011
+          "neutral": 0.0004
         }
       }
     ]

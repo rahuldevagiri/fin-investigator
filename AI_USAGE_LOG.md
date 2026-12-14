@@ -294,36 +294,116 @@ command and review every output, and it writes code only when I ask it to. Rule 
   build crashed and left `queries.jsonl` empty. Now dates are written as text, the status is
   checked, and the file is written only once it is complete.
 
-## Phase 6: NLU, intent routing and NLI (in progress, 2026-12-14)
+## Phase 6: NLU, intent routing, NLI and the dev set (2026-12-14)
 
-_Full Phase 6 entry follows at the end of the phase. Disclosures recorded as they happen:_
+**What I asked / did myself:**
+- Asked the AI to build the Phase 6 NLU parts (master prompt Section 7): intent training data, a
+  TF-IDF baseline, a fine-tuned DistilBERT, plugging the classifier into the router, an NLI wrapper,
+  and a small dev set for tuning.
+- Spot-checked 30 generated intent questions (round 1, `results/intent_spot_check_round1.csv`).
+- Ran the DistilBERT fine-tuning on Google Colab (free T4 GPU) with `notebooks/finetune_colab.ipynb`,
+  because it was too slow on my laptop CPU. I then evaluated the models on my laptop.
+- Chose option B (scope rule plus 5-label classifier) and option A for the dev-set similarity limit
+  (see below).
+- Verified the 16 dev-set entries with the checklist.
+- **[Student]** _(how you checked the spot-check rows and the dev entries, in your own words)_
 
-**Dev set (`eval/dev_queries_draft.yaml`, built with `python -m eval.build_queries --set dev`):**
-- The AI drafted 16 dev queries (exact 3, semantic 3, temporal 3, relational 2, multi-hop 3,
-  contradiction 1, unanswerable 1). All are `pending` until I verify them with
-  `eval/DEV_VERIFICATION_CHECKLIST.md`.
-- Automatic checks: every evidence snippet found (18 of 18), XBRL numbers equal (7 of 7), no id or
-  evidence snippet shared with the eval set.
-- **The similarity limit was changed after the first build failed.** The first build used the
-  intent-training limit `nlu.overlap_threshold` (0.85, bge-small cosine). 11 of 16 dev queries were
-  rejected (0.868 to 0.942), although each asks a different fact than its closest eval query. Example:
-  "What was Microsoft's operating income for fiscal year 2024?" vs eval e05 (Microsoft net income
-  FY2023), 0.908. Short questions with the same pattern embed close together whatever the fact.
-- Options considered: (A) a dev-only limit of 0.95 that catches only near-copies, (B) rewording the
-  11 queries until they fall below 0.85, (C) dropping them. **I chose A**: rewording would make the
-  dev queries unnatural (for example "bottom line" instead of "net income"), which would favour dense
-  over BM25 on dev and give tuning results that do not carry over to eval. Facts stay separate through
-  the id and snippet checks. Config: `eval.dev.max_eval_similarity: 0.95`.
-- Every dev query's highest similarity to an eval query and the closest eval id are stored in
-  `eval/dev_queries.jsonl` (`max_eval_similarity`, `closest_eval_query`). The highest is d-e03, 0.942
-  (closest e03, NVIDIA revenue FY2024; d-e03 asks NVIDIA net income FY2024).
-- Consequence: dev and eval share question patterns, so dev scores are expected to be close to eval
-  scores.
-- **Dev set verification (2026-12-14):** the AI first cross-checked all 16 entries against the
-  indexed filing text: the column headers above every table row, the percentages (recomputed in
-  Python), the text answers, and for d-u01 that no Microsoft document mentions fiscal 2027. It
-  found no errors. I then went through `eval/DEV_VERIFICATION_CHECKLIST.md` and marked all three
-  boxes for every entry. My marked copy is kept as
-  `eval/DEV_VERIFICATION_CHECKLIST_marked_2026-12-14.md`. At my request, the AI recorded the 16
-  entries as verified in the draft.
-- **[Student]** _(how you checked: which entries you opened on sec.gov, anything unclear)_
+**What the AI generated:**
+- `src/nlu/intent_data.py`: question templates for 6 intents and the generated train/val/test data
+  in `data/nlu/` (template-level split: 18 templates held out for the test set)
+- `src/nlu/overlap.py`: drops generated questions too close to an eval query (bge-small cosine
+  above `nlu.overlap_threshold` 0.85)
+- `src/nlu/intent_baseline.py` (TF-IDF + logistic regression), `src/nlu/intent_finetune.py`
+  (DistilBERT), `src/nlu/intent_classifier.py`, `src/nlu/intent_eval.py`
+- `src/nlu/scope.py`: rule that marks a question out of scope (future fiscal year, or a company that
+  is not in the corpus)
+- `router_ml` strategy in `src/retrieval/router.py` and `src/retrieval/search.py`
+- `src/nlu/nli.py`: NLI wrapper around `cross-encoder/nli-deberta-v3-small`, with 8 sanity pairs
+- `scripts/make_colab_bundle.py` and the Colab notebook
+- The dev set: `eval/dev_queries_draft.yaml`, plus `--set dev` in `eval/build_queries.py` and
+  `eval/run_retrieval.py`
+- The Phase 6 sections of this log, `docs/VIVA_NOTES.md` and the README
+
+**How it was verified:**
+- Intent data: 1,006 questions generated, 223 dropped by the overlap filter, final split 498 train,
+  88 validation, 197 test (`results/intent_data_report.json`). I spot-checked 30 rows.
+- Classifiers are scored on two test sets: held-out templates (197) and the 55 eval queries outside the
+  contradiction category, with their gold intent. Main metric: macro-F1
+  (`results/intent_comparison.csv`).
+- The DistilBERT run on Colab logged the same config hash as my laptop (40dec8cd), so it was trained
+  with the same settings and data.
+- The NLI model's label order was read from the model's own config, not assumed. The model card's
+  own examples gave the expected labels before our pairs were tried.
+- `router_ml` was evaluated with the same script and metrics as the other strategies; all earlier
+  strategies reproduced their Phase 5 numbers exactly.
+- Dev set: every snippet found (18 of 18), XBRL numbers equal (7 of 7), no id or snippet shared
+  with the eval set. The AI cross-checked all 16 entries; I then marked every checklist box.
+
+**Results (all from scripts, files in `results/`):**
+- Intent macro-F1, held-out templates / eval queries:
+  - TF-IDF baseline, 6 labels: 0.725 / 0.626
+  - TF-IDF baseline, 5 labels + scope rule: 0.676 / 0.642
+  - DistilBERT, 6 labels: 0.753 / 0.627
+  - DistilBERT, 5 labels + scope rule: 0.777 / 0.681 (38 ms per query on my CPU, p50)
+- Retrieval on the eval set: `router_ml` R@10 0.709 vs 0.621 for the rule router, but MRR 0.420 vs
+  0.434 and p50 latency 93.6 ms vs 40.7 ms.
+- NLI sanity pairs: 2 of 8 as expected without source context, 6 of 8 with it
+  (`results/nli_sanity.json`). This is a sanity check, not an evaluation.
+
+**Disclosures and corrections:**
+- **My spot-check (round 1): 27 `y`, 3 `n`.** At first I marked rows 5, 6, 7 and 16 as wrong (I
+  expected `unanswerable` or `multi_hop`). The AI explained why they are `semantic`, and I agreed and
+  changed them. I missed 3 generator bugs that the AI pointed out: a comparison of the same year with
+  itself, the same company twice ("NVDA" vs "NVIDIA"), and a false premise ("the company that
+  acquired Arm"; NVIDIA's deal was cancelled). These became the 3 `n` rows. My `note` column was
+  empty, so the AI wrote the 3 notes, each marked as written by the AI from my review. The generator
+  was fixed and the data regenerated.
+- **The AI overwrote my labelled spot-check file** when it regenerated the data (the file was not
+  committed yet; the same mistake happened in Phase 2). It rebuilt my 30 rows by rerunning the old,
+  deterministic generator logic, attached my labels, and checked them against my screenshot: all 30
+  matched. A guard now stops a rerun from overwriting a labelled file.
+- **The templates and the eval queries have the same author (the AI).** Similar phrasing could make
+  the classifier look better on the eval queries than on real users' questions. The overlap filter
+  reduces this, but cannot remove a shared style.
+- **The overlap filter removed the typical `exact` wording from training** (65 of the 223 dropped
+  questions were `exact`), because the eval set contains such questions. Result: DistilBERT gets only
+  1 of 10 `exact` eval queries right; 8 are predicted `temporal`.
+- **Option B and the scope rule were adjusted using eval queries.** The first scope rule flagged any
+  year before 2022 and gave a false alarm on eval query r06 ("…NVIDIA acquire in 2020?"). The corpus
+  does contain earlier years, so the rule now checks only years after 2024. The scope rule's eval
+  numbers (precision 1.0, recall 0.8) are therefore optimistic.
+- **A bug in the scope rule found on the held-out templates:** owner names were cut short ("Apple
+  Inc." became "Inc."), giving 2 false alarms. Fixed.
+- **Encoding incident:** reading `scope.py` through PowerShell turned the curly apostrophe into
+  `â€™s`. Fixed; the code now writes it as `"’s"`.
+- **NLI context wording and a script bug.** The AI tried three ways of putting the source (company,
+  report, period) in front of the evidence sentence on the same 8 pairs. The last wording was first
+  recorded as 4 of 8. While writing these docs the AI found that the sanity script passed the
+  arguments in the wrong order, so the premises were garbled ("10-K, FY2023 for …: AAPL"). After the
+  fix the same wording gives 6 of 8. The wording is not tuned further here; it will be checked on the
+  Phase 8 verifier pairs.
+- **Dev set: the similarity limit was changed after the first build failed.** The first build used
+  the intent-training limit `nlu.overlap_threshold` (0.85, bge-small cosine). 11 of 16 dev queries
+  were rejected (0.868 to 0.942), although each asks a different fact than its closest eval query.
+  Example: "What was Microsoft's operating income for fiscal year 2024?" vs eval e05 (Microsoft net
+  income FY2023), 0.908. Short questions with the same pattern embed close together whatever the
+  fact.
+  - Options considered: (A) a dev-only limit of 0.95 that catches only near-copies, (B) rewording
+    the 11 queries until they fall below 0.85, (C) dropping them. **I chose A**: rewording would make
+    the dev queries unnatural (for example "bottom line" instead of "net income"), which would favour
+    dense over BM25 on dev and give tuning results that do not carry over to eval. Facts stay
+    separate through the id and snippet checks. Config: `eval.dev.max_eval_similarity: 0.95`.
+  - Every dev query's highest similarity to an eval query and the closest eval id are stored in
+    `eval/dev_queries.jsonl` (`max_eval_similarity`, `closest_eval_query`). The highest is d-e03,
+    0.942 (closest e03, NVIDIA revenue FY2024; d-e03 asks NVIDIA net income FY2024).
+  - Consequence: dev and eval share question patterns, so dev scores are expected to be close to
+    eval scores.
+- **Dev set verification:** the AI first cross-checked all 16 entries against the indexed filing
+  text: the column headers above every table row, the percentages (recomputed in Python), the text
+  answers, and for d-u01 that no Microsoft document mentions fiscal 2027. It found no errors. I then
+  went through `eval/DEV_VERIFICATION_CHECKLIST.md` and marked all three boxes for every entry. My
+  marked copy is kept as `eval/DEV_VERIFICATION_CHECKLIST_marked_2026-12-14.md`. At my request, the
+  AI recorded the 16 entries as verified in the draft.
+- **Not yet checked by me:** the DistilBERT paper (arXiv:1910.01108; the "~97% of BERT's quality
+  with 40% fewer parameters" claim in the `intent_finetune.py` docstring) and the DeBERTaV3 paper
+  (arXiv:2111.09543) are listed under "to verify" in `docs/REFERENCES.md`.

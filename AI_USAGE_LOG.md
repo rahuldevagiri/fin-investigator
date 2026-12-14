@@ -239,3 +239,57 @@ command and review every output, and it writes code only when I ask it to. Rule 
   `st.html` after HTML-escaping.
 - A nested f-string caused a syntax error in the app; fixed.
 - Replaced Streamlit's deprecated `use_container_width` argument with `width="stretch"`.
+
+---
+
+## Phase 5: Evaluation set and retrieval metrics (2026-12-14)
+
+**What I asked / did myself:**
+- Asked the AI to draft the 60 evaluation queries (master prompt Section 4), with the planned
+  number per category.
+- **Verified all 60 entries myself** against the SEC sources using `eval/VERIFICATION_CHECKLIST.md`,
+  and found no errors. I then asked the AI to write my verification into the draft file. Each entry
+  records `verified_by`, the date, and a note saying the record was written by the AI at my request.
+- **[Student]** _(how you checked: which entries you opened in the source, anything that was hard
+  to find)_
+
+**What the AI generated:**
+- `eval/queries_draft.yaml`: 60 queries with reference answers, evidence snippets and the numbers
+  to cross-check against XBRL
+- `eval/evidence.py`: rebuilds each document's text from its chunks and finds snippets
+- `eval/build_queries.py`: checks the draft and builds `eval/queries.jsonl`, the checklist and
+  `results/eval_set_build.json`
+- `eval/metrics.py`: relevance by evidence span, Recall@k, MRR, nDCG@k
+- `eval/run_retrieval.py`: evaluates all five strategies, with results in
+  `results/retrieval_*.csv|json`
+- The Phase 5 sections of this log, `docs/VIVA_NOTES.md` and the README
+
+**How it was verified:**
+- Every evidence snippet is found automatically in the stated company, form and period: 76 of 76.
+- Every number listed under `xbrl` equals the XBRL company facts: 51 of 51.
+- Every multi-hop query has evidence from at least 2 documents.
+- Every evidence item is covered by at least one indexed chunk, so no item is impossible to
+  retrieve.
+- The rebuilt document text has exactly the parsed length (3,608,538 characters), and overlapping
+  chunks never disagree.
+- `metrics.py` has a self-test with a hand-calculated nDCG example (0.920).
+- Unanswerable queries were checked by searching the corpus (Tesla and AMD appear only as
+  competitor mentions; there are no FY2025 facts and no 2030 forecast).
+- The multi-hop percentages were computed in Python, not by the AI.
+- I verified all 60 entries against the sources.
+
+**Disclosures and corrections:**
+- **The relevance rule was widened after the first run.** With exact-snippet relevance, e01 scored
+  0 for the router, although the router returned a correct table showing the same number. Now any
+  table row in the same company's filings with the same line-item label and the same value also
+  counts. The rule is applied automatically to every table-row snippet and was never chosen per
+  query. First-run results for the record: router R@5 0.491 and MRR 0.381; hybrid R@5 0.409 and MRR
+  0.283. After the change: router 0.564 / 0.434, hybrid 0.509 / 0.339.
+- **The router is not tuned on held-out data.** Its rules (Phase 3) were developed with example
+  queries that are close to e01 ("Apple total net sales FY2023") and r02 (the Activision CFO), so its
+  scores on those two are optimistic. Later tuning will use a separate dev set.
+- **Snippets use the parser's table format** ("label | value | ..."). In the SEC HTML the same text
+  appears as table cells.
+- **Build bug:** YAML read the verification date as a date object, which JSON could not write. The
+  build crashed and left `queries.jsonl` empty. Now dates are written as text, the status is
+  checked, and the file is written only once it is complete.

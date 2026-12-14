@@ -6,7 +6,7 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 4 (Streamlit app v1, extractive answers) complete**. Sections marked *TODO* are filled in by
+> Status: **Phase 5 (verified evaluation set, retrieval metrics) complete**. Sections marked *TODO* are filled in by
 > later phases.
 
 ## Requirement mapping (exam brief, Section 4)
@@ -90,7 +90,20 @@ XBRL fact lookup from the command line: `python -m src.reasoning.facts`.
 
 ## Reproduce the evaluation
 
-*TODO (P9)*: `python -m eval.run_all --config configs/default.yaml`
+The evaluation set is 60 queries in 7 categories, each with a reference answer, evidence snippets
+and an XBRL cross-check, all verified by the student. It is edited in `eval/queries_draft.yaml`
+and built into `eval/queries.jsonl` plus `eval/VERIFICATION_CHECKLIST.md`:
+
+```powershell
+python -m eval.build_queries                 # check snippets + XBRL numbers, build the set
+python -m eval.run_retrieval                 # Recall@k, MRR, nDCG@10 for bm25/dense/graph/hybrid/router
+python -m eval.evidence "total net sales" --ticker AAPL --form 10-K --period FY2023   # find evidence
+```
+
+Results go to `results/retrieval_summary.csv`, `results/retrieval_per_query.csv` and
+`results/retrieval_eval.json`.
+
+*TODO (P9)*: one command for everything, `python -m eval.run_all --config configs/default.yaml`.
 
 ## Repository layout
 

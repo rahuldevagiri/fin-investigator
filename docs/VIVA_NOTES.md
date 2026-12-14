@@ -504,3 +504,109 @@ This is an illustration only. The measured comparison on 60 verified queries com
    the cut pieces; the overlap keeps the full sentence in the neighbouring chunk.
 5. **What happens if I upload the same filing twice, or under a new name?** It is skipped: the
    SHA-256 of the content is the same, whatever the file is called.
+
+---
+
+## Phase 5: Evaluation set and retrieval metrics (`eval/`)
+
+### The evaluation set
+There are 60 queries, all verified by me against the SEC sources:
+
+| Category | Number | Example |
+|---|---|---|
+| exact | 10 | Apple total net sales FY2023 ($383,285M) |
+| semantic | 10 | Why did Apple's Services revenue increase in FY2024? |
+| temporal | 10 | Microsoft revenue for the quarter ended Dec 31, 2023 (= Q2 FY2024) |
+| relational | 8 | CFO of the company that acquired Activision Blizzard |
+| multi_hop | 12 | Did Apple's R&D grow faster than revenue FY2022 to FY2023? (evidence from 2+ documents) |
+| contradiction | 5 | Activision price: $68.7B announced vs $75.4B at completion |
+| unanswerable | 5 | Tesla's net income (Tesla is only mentioned as a competitor) |
+
+Each entry has: the query, a reference answer, evidence (document, section, exact snippet), the
+number of documents needed, an XBRL cross-check of every number, and my verification record.
+
+**How it is built:** `eval/queries_draft.yaml` is edited by hand. `python -m eval.build_queries`
+checks it and writes `eval/queries.jsonl` and the checklist. The build stops if any check fails:
+- a snippet is not found
+- a number differs from XBRL
+- a multi-hop query has fewer than 2 documents
+- an id is duplicated
+
+### Relevance (how we decide that a retrieved chunk is "right")
+- **Not by chunk id:** chunk ids change when the chunk size changes (Phase 9 grid). Instead,
+  relevance uses positions in the document text. Each snippet has its occurrences (document, start,
+  end). A chunk is relevant if it covers at least 50% of the snippet's characters at one occurrence.
+- **The same fact in another table:** a table-row snippet also matches every row in the same
+  company's filings with the same line-item label and the same value. Example: "Total net sales |
+  $383,285 | (3)%" in MD&A states the same fact as "Total net sales | 383,285 | 394,328" in Item 8.
+  This rule was added after the first run showed a correct result scored as wrong (see
+  AI_USAGE_LOG). It is applied to every table row automatically.
+
+### Metrics (`eval/metrics.py`)
+- **Recall@k:** the share of the query's evidence items covered by the top k chunks. A two-item
+  multi-hop question needs both items for 1.0.
+- **MRR:** 1 / the rank of the first relevant chunk. It measures how quickly the user sees
+  something useful.
+- **nDCG@10:** each chunk gains 1 if it covers an evidence item that no higher chunk has covered
+  yet (a duplicate earns nothing), discounted by 1/log2(rank+1). It is divided by the best possible
+  score.
+
+**Worked example (redo on paper).** Two evidence items, covered by the chunks at ranks 1 and 3:
+
+| Metric | Calculation | Result |
+|---|---|---|
+| Recall@5 | both items in the top 5 | 1.0 |
+| MRR | first relevant chunk at rank 1 | 1.0 |
+| DCG | 1/log2(2) + 1/log2(4) = 1 + 0.5 | 1.5 |
+| Ideal DCG | 1 + 1/log2(3) = 1 + 0.631 | 1.631 |
+| nDCG@10 | 1.5 / 1.631 | **0.92** |
+
+### First results (55 answerable queries, `results/retrieval_summary.csv`)
+| strategy | R@1 | R@5 | R@10 | R@20 | MRR | nDCG@10 | p50 ms |
+|---|---|---|---|---|---|---|---|
+| bm25 | 0.14 | 0.37 | 0.51 | 0.57 | 0.27 | 0.31 | 6 |
+| dense | 0.16 | 0.44 | 0.56 | 0.74 | 0.31 | 0.34 | 51 |
+| graph | 0.05 | 0.09 | 0.11 | 0.13 | 0.07 | 0.08 | 1 |
+| hybrid (router off) | 0.18 | 0.51 | **0.66** | **0.77** | 0.34 | 0.38 | 58 |
+| router | **0.27** | **0.56** | 0.62 | 0.75 | **0.43** | **0.45** | 52 |
+
+What the table shows:
+- **The router is best at the top of the list** (R@1, MRR, nDCG), which is what the user sees. The
+  company filter and the period boost push the right filing up.
+- **Fixed hybrid is better deeper down** (R@10, R@20) and on temporal questions. The company filter
+  removes candidates, and the router has no recall advantage beyond the top 5.
+- **Dense beats BM25 here,** unlike on the "391,035" example in Phase 3. Most queries are worded
+  in natural language, not as exact numbers.
+- **Graph alone is weak:** it only helps relationship questions (R@5 0.62 there).
+- **Multi-hop recall is about 0.2 for every strategy.** One retrieval pass rarely finds all the
+  evidence for a question that needs two or three documents. This is the measured motivation for
+  decomposition (Phase 7).
+
+Caveats:
+- 55 queries is a small sample: one query changes R@5 by about 0.02.
+- The router's rules were written while looking at queries similar to two eval queries.
+- The full comparison with baselines and ablations comes in Phase 9.
+
+### Limitations
+- One reference answer per query, which the AI drafted and I verified. A second annotator would
+  give inter-annotator agreement.
+- Relevance counts only the listed evidence (plus equivalent table rows). Another passage that also
+  answers the question counts as wrong, so the metrics are a lower bound.
+- The 50% overlap threshold is a choice (config `eval.min_snippet_overlap`).
+- There is no separate dev set yet; it is needed before any tuning.
+
+### Likely examiner questions
+1. **Why not define relevance by chunk id?** Chunk ids change when the chunk size changes, so the
+   chunk-size experiment would need new labels. Document positions do not change.
+2. **How do you know the reference answers are right?** Three checks: every snippet is found
+   automatically, every number is cross-checked against XBRL, and I verified every entry against
+   the SEC source.
+3. **You changed the relevance rule after seeing results. Isn't that cheating?** The first rule
+   scored a correct answer (the same number in a different table) as wrong. The fix is a general
+   rule applied to all table rows, not a per-query choice. Both results are reported.
+4. **Why is multi-hop recall so low?** A single query embedding or keyword set cannot point to two
+   different filings at once. Decomposition retrieves per sub-question.
+5. **Why does hybrid beat the router at k = 20?** The company filter shrinks the candidate list,
+   and the period boost reorders the top. This helps precision at the top, not depth.
+6. **Why the unanswerable and trap queries?** To test whether the system abstains or notices
+   different periods and scopes, instead of always giving an answer (Phases 7 and 8).

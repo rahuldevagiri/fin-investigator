@@ -24,7 +24,7 @@ d-t02-supported,supported,supported,contradicted,unsupported,0.35,0.594,,"Micros
 d-t02-unsupported,unsupported,unsupported,contradicted,unsupported,0.031,0.909,"$109,433 million","Microsoft's operating income for fiscal year 2024 was $109,433 million."
 d-t02-wrong_number,wrong_number,unsupported,contradicted,unsupported,0.057,0.912,"$25,150 million; XBRL: MSFT net_income Q2 FY2024 is 21,870 million USD, not $25,150 million","Microsoft's net income in the second quarter of fiscal 2024 was $25,150 million."
 d-t03-supported,supported,supported,unsupported,unsupported,0.456,0.452,,"Apple's net income in the six months ended March 30, 2024 was $57,552 million."
-d-t03-wrong_number,wrong_number,unsupported,unsupported,unsupported,0.433,0.498,,"Apple's net income in the six months ended March 34, 2024 was $57,552 million."
+d-t03-wrong_number,wrong_number,unsupported,unsupported,unsupported,0.905,0.059,"$66,185 million","Apple's net income in the six months ended March 30, 2024 was $66,185 million."
 d-t03-wrong_period,wrong_period,unsupported,unsupported,unsupported,0.46,0.443,,"Apple's net income in the six months ended March 30, 2023 was $57,552 million."
 d-r01-supported,supported,supported,supported,supported,0.996,0.997,,Satya Nadella is Microsoft's Chairman and Chief Executive Officer.
 d-r01-wrong_company,wrong_company,unsupported,unsupported,unsupported,0.0,0.0,,Satya Nadella is Apple's Chairman and Chief Executive Officer.

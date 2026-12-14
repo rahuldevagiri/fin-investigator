@@ -1,0 +1,18 @@
+{
+  "set": "eval",
+  "thresholds": {
+    "nli_entail_threshold": 0.5,
+    "nli_contradiction_threshold": 0.5
+  },
+  "seconds_per_pair": 1.2,
+  "n": 164,
+  "precision": 0.946,
+  "recall": 0.972,
+  "f1": 0.959,
+  "accuracy": 0.945,
+  "supported_rejected": 0.109,
+  "recall_unsupported": 1.0,
+  "recall_wrong_company": 1.0,
+  "recall_wrong_number": 1.0,
+  "recall_wrong_period": 0.875
+}

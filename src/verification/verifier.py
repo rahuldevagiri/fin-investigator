@@ -62,6 +62,7 @@ class Number:
     value: float          # scaled: "$383.3 billion" -> 383.3e9
     digits: float         # as written: 383.3 (tables write "$26,251" and mean millions)
     percent: bool
+    line: str = ""        # evidence only: the line (table row) the number is on
 
 
 @dataclass
@@ -157,19 +158,42 @@ def close(a: float, b: float) -> bool:
     return abs(a - b) <= V["numeric_rel_tolerance"] * max(abs(a), abs(b)) + 1e-9
 
 
-def number_matches(n: Number, pool: list[Number]) -> bool:
+def row_words(text: str) -> set[str]:
+    """Content words of a claim or an evidence line, for the row check (no numbers, no company
+    names, no generic words such as "total" or "fiscal" from verification.row_check_ignore)."""
+    words = {w for w in re.findall(r"[a-z]{3,}", text.lower())}
+    return words - STOP - set(V["row_check_ignore"])
+
+
+def number_matches(n: Number, pool: list[Number], claim_words: set[str] | None = None) -> bool:
     """A claim number matches if the evidence has the same kind of number with the same value,
     either scaled ($383.3 billion = 383,285 million) or as written ($26,251 in a table "in
-    millions" = $26,251 million). Signs are ignored: "decreased 2.8%" vs "-2.8%"."""
+    millions" = $26,251 million). Signs are ignored: "decreased 2.8%" vs "-2.8%".
+    Row check: a number from a passage only counts if its LINE shares a content word with the
+    claim. "Cash and cash equivalents | $7,280" does not support "operating expenses were $7,280
+    million" (a real miss on dev question d-m01 before this check)."""
     for e in pool:
         if n.percent != e.percent:
+            continue
+        if e.line and claim_words is not None and not (claim_words & row_words(e.line)):
             continue
         if close(abs(n.value), abs(e.value)) or close(abs(n.digits), abs(e.digits)):
             return True
     return False
 
 
-def evidence_numbers(item: Evidence) -> list[Number]:
+def evidence_numbers(item: Evidence, conn=None) -> list[Number]:
+    """Numbers of one evidence item. Passages are read again from the database line by line, so
+    each number keeps its line (table row) for the row check."""
+    if item.kind == "passage" and conn is not None and item.chunk_id is not None:
+        row = conn.execute("SELECT text FROM chunks WHERE chunk_id = ?", (item.chunk_id,)).fetchone()
+        if row:
+            pool = []
+            for line in row["text"].splitlines():
+                for n in numbers_in(line):
+                    n.line = line
+                    pool.append(n)
+            return pool
     pool = numbers_in(item.text)
     if item.fact:                                        # the exact XBRL value as well
         pool.append(Number(item.fact.value, item.fact.raw_value, item.fact.raw_value, False))
@@ -302,9 +326,10 @@ def check_claim(text: str, cited: list[int], evidence: list[Evidence], nli: NLI,
     # numeric check: against the cited items plus every XBRL fact
     numbers = numbers_in(text)
     c.numbers = [n.text for n in numbers]
-    pool = [n for e in pool_items for n in evidence_numbers(e)]
+    pool = [n for e in pool_items for n in evidence_numbers(e, conn)]
     pool += [n for e in items.values() if e.kind == "xbrl" for n in evidence_numbers(e)]
-    c.unmatched_numbers = [n.text for n in numbers if not number_matches(n, pool)]
+    claim_words = row_words(text)
+    c.unmatched_numbers = [n.text for n in numbers if not number_matches(n, pool, claim_words)]
     if c.unmatched_numbers:
         c.reasons.append(f"numbers not found in the evidence: {c.unmatched_numbers}")
     conflict = xbrl_conflict(text, conn)

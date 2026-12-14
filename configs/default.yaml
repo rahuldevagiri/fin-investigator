@@ -308,6 +308,10 @@ verification:
   min_claim_words: 3            # shorter pieces ("Yes.") are not checked as claims
   nli_max_premises: 12          # NLI reads only the premises sharing most words with the claim (CPU time)
   lead_in_starts: [to determine, to answer, to compare, let's, let us]   # sentences that state nothing
+  # row check: words that do not tie a number to its line (generic, company, period, unit words)
+  row_check_ignore: [total, fiscal, year, years, quarter, quarters, ended, months, million, billion, reported,
+                     were, was, had, apple, microsoft, nvidia, inc, corporation, company, approximately, about,
+                     january, february, march, april, may, june, july, august, september, october, november, december]
   min_supported_share: 0.5      # after the retries: show the answer if at least this share of claims
                                 # is supported (unsupported ones removed), else abstain
   retries:                      # what a retry changes: more passages, then another retriever

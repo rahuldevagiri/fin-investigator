@@ -28,7 +28,10 @@ import streamlit as st                                  # noqa: E402
 
 from scripts.build_index import index_files            # noqa: E402
 from src.reasoning.extractive import answer as extractive_answer   # noqa: E402
+from src.llm.providers import get_provider                # noqa: E402
+from src.nlu.nli import NLI                              # noqa: E402
 from src.reasoning.report import investigate             # noqa: E402
+from src.verification.verifier import answer_verified    # noqa: E402
 from src.retrieval.search import STRATEGIES, Retriever  # noqa: E402
 from src.utils.config import load_config                # noqa: E402
 
@@ -41,6 +44,52 @@ DEMO_QUESTIONS = [
     "What was NVIDIA's diluted earnings per share for fiscal 2024?",
     "Was Microsoft's revenue $105.4 billion in fiscal 2024?",
 ]
+
+
+# example questions for the verified answer (Phase 8): accepted, partial after retries, abstained
+VERIFY_EXAMPLES = [
+    "What was Microsoft's net income in fiscal 2023?",
+    "How did NVIDIA's total operating expenses change from fiscal 2022 to fiscal 2024?",
+    "What was AMD's revenue in 2023?",
+]
+STATUS_LABEL = {"supported": "supported", "supported_uncited": "supported (citation added by the verifier)",
+                "unsupported": "REMOVED: unsupported", "contradicted": "REMOVED: contradicted"}
+DECISION_TEXT = {"accept": ("success", "Accepted: every claim is supported by the evidence."),
+                 "partial": ("warning", "Partly verified: unsupported claims were removed; see the checks below."),
+                 "abstain": ("error", "Abstained: the answer could not be verified against the sources.")}
+
+
+@st.cache_resource(show_spinner="Loading the NLI model ...")
+def get_nli() -> NLI:
+    return NLI()
+
+
+def show_verified(final) -> None:
+    """The verified answer, its decision, and every claim check of every attempt."""
+    kind, message = DECISION_TEXT[final.decision]
+    getattr(st, kind)(f"{message} ({final.retries} retr{'y' if final.retries == 1 else 'ies'})")
+    show_literal([final.text])
+    v = final.chosen
+    if v and v.answer.llm:
+        st.caption(f"{v.answer.llm.model}: {v.answer.llm.seconds:.1f} s, {v.answer.llm.prompt_tokens} prompt + "
+                   f"{v.answer.llm.completion_tokens} answer tokens ({v.answer.llm.tokens_per_second:.0f} tok/s)")
+    for i, att in enumerate(final.attempts, start=1):
+        chosen = " (shown)" if att is final.chosen else ""
+        with st.expander(f"Attempt {i}{chosen}: {len(att.claims)} claims, supported {att.supported_share:.0%}, "
+                         f"coverage {att.coverage:.0%}" + (" - model said INSUFFICIENT EVIDENCE"
+                                                           if att.abstained_by_model else "")):
+            st.markdown("**Generated answer (before verification)**")
+            st.text(att.answer.text)
+            if att.claims:
+                st.dataframe(pd.DataFrame([{"claim": c.text, "status": STATUS_LABEL[c.status],
+                                            "cites": ", ".join(map(str, c.cited)) or "-",
+                                            "entailment": round(c.entailment, 2),
+                                            "why": "; ".join(c.reasons)} for c in att.claims]),
+                             hide_index=True, width="stretch")
+            if att.not_covered:
+                st.markdown("**Not covered:** " + html.escape(", ".join(att.not_covered)))
+            st.markdown("**Numbered evidence given to the model**")
+            show_literal([e.prompt_line()[:400] for e in att.answer.evidence])
 
 
 @st.cache_resource(show_spinner="Loading indexes and the embedding model (about 15 s the first time) ...")
@@ -119,6 +168,21 @@ with tab_ask:
     col1, col2 = st.columns(2)
     strategy = col1.selectbox("Retrieval strategy", STRATEGIES, index=STRATEGIES.index("router"))
     k = col2.slider("Evidence chunks", 3, 20, cfg["retrieval"]["top_k"])
+
+    # Phase 8: generated answer, checked by the verifier (slow on the CPU, so only on request)
+    with st.container(border=True):
+        st.markdown("**Verified answer** (LLM + verifier; 10-80 s on this laptop)")
+        c1, c2 = st.columns([2, 1])
+        example = c1.selectbox("Example (or use the question above)", [""] + VERIFY_EXAMPLES, key="verify_example")
+        use_llm = c2.radio("Answer by", ["LLM (Ollama)", "No LLM (extractive)"], key="verify_mode") == "LLM (Ollama)"
+        verify_query = query or example
+        if st.button("Generate and verify", disabled=not verify_query):
+            provider = get_provider() if use_llm else None
+            if use_llm and provider is None:
+                st.warning("Ollama is not running: answering in extractive mode.")
+            with st.spinner(f"Generating and verifying: {verify_query}"):
+                show_verified(answer_verified(verify_query, get_retriever(), get_nli(), provider))
+
     if query:
         retriever = get_retriever()
         result = retriever.search(query, strategy, k=k)

@@ -1,0 +1,4 @@
+# Streamlit settings for the demo app (read at start-up).
+# Dark theme, so the app looks the same in every browser.
+[theme]
+base = "dark"

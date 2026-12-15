@@ -6,8 +6,10 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 9 (experiments, full evaluation) and the technical report: see
-> [docs/report/report.md](docs/report/report.md).** Items not completed are listed in its Section 11.
+> Status: **complete for submission.** The technical report, the evaluation results and the AI usage
+> declaration are in [docs/submission/](docs/submission/) (Word) with their Markdown sources in
+> [docs/report/](docs/report/). Planned experiments that were not completed are listed in Section 12
+> of the report.
 
 ## Architecture
 
@@ -254,25 +256,66 @@ python -m eval.build_queries --set dev       # eval/dev_queries.jsonl + eval/DEV
 python -m eval.run_retrieval --set dev       # results/dev_retrieval_*.csv|json
 ```
 
-*TODO (P9)*: one command for everything, `python -m eval.run_all --config configs/default.yaml`.
+All experiments with one command (`eval/run_all.py`; `--list` shows the steps, `--no-llm` skips the
+steps that need Ollama):
+
+```powershell
+python -m eval.run_all --config configs/default.yaml   # everything (several hours on a CPU laptop)
+python -m eval.run_all --list                          # show the steps
+python -m eval.run_all --no-llm                        # only the steps without the LLM
+```
+
+Or step by step:
+
+```powershell
+python -m experiments.hardware                    # machine and software -> results/hardware.json
+python -m experiments.multistep_ablation          # single-pass vs multi-step retrieval
+python -m experiments.verifier_eval --set eval    # verifier precision / recall / F1 on 164 labelled pairs
+python -m experiments.verifier_eval --abstention  # abstention on unanswerable questions (needs Ollama)
+python -m experiments.retrieval_grid              # embedding model / index / chunk size / k (~40 min)
+python -m experiments.llm_grid --fresh            # LLM size and context length (needs Ollama, ~50 min)
+python -m experiments.full_eval --fresh           # full system vs baselines and ablations (needs Ollama, ~3 h)
+python -m experiments.full_eval --retry-errors    # rerun only the questions that failed
+python -m experiments.full_eval --summary-only    # rebuild results/full_eval*.csv and the plot from saved rows
+```
+
+## Submission documents
+
+| Document | Word file | Source |
+|---|---|---|
+| Technical report | [docs/submission/Technical_Report.docx](docs/submission/Technical_Report.docx) | [docs/report/report.md](docs/report/report.md) |
+| Evaluation results | [docs/submission/Evaluation_Results.docx](docs/submission/Evaluation_Results.docx) | [docs/report/evaluation_results.md](docs/report/evaluation_results.md), generated from `results/` and `eval/` |
+| AI usage declaration | [docs/submission/AI_Usage_Documentation.docx](docs/submission/AI_Usage_Documentation.docx) | [docs/report/ai_usage.md](docs/report/ai_usage.md) |
+
+To rebuild them (needs [Node.js](https://nodejs.org) for the Word conversion):
+
+```powershell
+python -m scripts.make_evaluation_doc     # docs/report/evaluation_results.md from the result files
+npm install                               # once: the "docx" package for the converter
+node scripts/md2docx.js docs/report/report.md docs/submission/Technical_Report.docx
+node scripts/md2docx.js docs/report/evaluation_results.md docs/submission/Evaluation_Results.docx
+node scripts/md2docx.js docs/report/ai_usage.md docs/submission/AI_Usage_Documentation.docx
+```
 
 ## Repository layout
 
 ```
 configs/      all settings (default.yaml)
 data/         DATASET_CARD.md, manifest.csv (raw/ and processed/ are rebuilt by scripts)
-scripts/      data download, index build, environment check
+scripts/      data download, index build, environment check, submission document builders
 src/          ingest, retrieval, nlu, reasoning, verification, llm, storage, utils
 app/          Streamlit UI
 eval/         evaluation queries, metrics, run_all
-experiments/  resource-constrained optimisation grids
+experiments/  resource-constrained optimisation grids, full evaluation, ablations
 notebooks/    Colab fine-tuning notebook
 results/      CSVs, plots, run logs
-docs/         exam brief, viva notes, references, report
+docs/         viva notes, references, report sources (report/), Word documents (submission/)
 ```
 
 ## AI usage
 
 Generative AI (Claude Code) was used as a pair programmer. Every significant prompt, generated
 component, verification step and correction is logged in [AI_USAGE_LOG.md](AI_USAGE_LOG.md) and
-summarised in the AI usage declaration (Section 13 of [the report](docs/report/report.md)).
+summarised in the AI usage declaration
+([docs/submission/AI_Usage_Documentation.docx](docs/submission/AI_Usage_Documentation.docx);
+also Section 14 of the [technical report](docs/report/report.md)).

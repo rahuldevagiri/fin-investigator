@@ -43,3 +43,10 @@ docs/NLP_Examination_WS2026.*
 colab_bundle.zip
 intent_distilbert.zip
 intent_distilbert_scope_rule.zip
+
+# Word/Office lock files (created while a document is open)
+~$*
+
+# Node packages for scripts/md2docx.js (installed with npm install)
+node_modules/
+package-lock.json

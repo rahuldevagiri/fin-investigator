@@ -1,0 +1,8 @@
+{
+  "name": "fin-investigator-docs",
+  "private": true,
+  "description": "Only for scripts/md2docx.js (Markdown to Word for the submission documents)",
+  "dependencies": {
+    "docx": "9.16.2"
+  }
+}

@@ -84,9 +84,17 @@ class NLI:
         results = []
         for start in range(0, len(pairs), N["nli_batch_size"]):
             batch = pairs[start:start + N["nli_batch_size"]]
-            enc = self.tokenizer([p for p, _ in batch], [h for _, h in batch], padding=True,
-                                 truncation="only_first",          # shorten the evidence, never the claim
-                                 max_length=N["nli_max_length"], return_tensors="pt")
+            premises, hypotheses = [p for p, _ in batch], [h for _, h in batch]
+            try:
+                enc = self.tokenizer(premises, hypotheses, padding=True,
+                                     truncation="only_first",      # shorten the evidence, never the claim
+                                     max_length=N["nli_max_length"], return_tensors="pt")
+            except Exception:
+                # a claim longer than the whole limit (a small LLM can write one 300-token sentence):
+                # then both sides are shortened. The numeric check still sees the whole claim.
+                log.warning("claim longer than %d tokens: NLI reads only its start", N["nli_max_length"])
+                enc = self.tokenizer(premises, hypotheses, padding=True, truncation="longest_first",
+                                     max_length=N["nli_max_length"], return_tensors="pt")
             probs = self.model(**enc).logits.softmax(dim=-1)
             for row in probs.tolist():
                 p = {label: round(v, 4) for label, v in zip(self.labels, row)}

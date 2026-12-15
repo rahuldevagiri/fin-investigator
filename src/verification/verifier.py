@@ -43,9 +43,12 @@ CITATION_RE = re.compile(r"\[(\d+)\]")
 # names used to see which companies a sentence is about (for the contradiction rule)
 COMPANY_WORDS = {"AAPL": ("apple",), "MSFT": ("microsoft",), "NVDA": ("nvidia",)}
 # a number with an optional sign, dollar sign and unit. Not part of a word (Q1, 10-K, FY2023).
-NUMBER_RE = re.compile(r"(?<![\w.])([-−+])?\$?\s?(\d[\d,]*(?:\.\d+)?)(?![\w-])\s*"
+# Digits are "1,234,567" (commas only between groups of three, so "52, so" gives 52) or "1234";
+# a unit letter may follow directly ("$24,512M", "$9.1B", "$9.1bn").
+NUMBER_RE = re.compile(r"(?<![\w.])([-−+])?\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(M|B|bn)?(?![\w-])\s*"
                        r"(%|percent|pp|percentage points?|billion|million|thousand)?", re.I)
 SCALE = {"billion": 1e9, "million": 1e6, "thousand": 1e3}
+SHORT_UNITS = {"m": "million", "b": "billion", "bn": "billion"}
 YEAR_RE = re.compile(r"(19|20)\d\d")
 SPAN_RE = re.compile(r"\b(?:six|nine|twelve) months\b|\bfirst (?:two|three) quarters\b|\bfirst half\b", re.I)
 MONTH_BEFORE_RE = re.compile(r"(?:January|February|March|April|May|June|July|August|September|October|"
@@ -139,7 +142,8 @@ def numbers_in(text: str) -> list[Number]:
     """Numbers that a claim states. Years and citation numbers are not claims about values."""
     found = []
     for m in NUMBER_RE.finditer(CITATION_RE.sub(" ", text)):
-        sign, digits, unit = m.group(1), m.group(2).replace(",", ""), (m.group(3) or "").lower()
+        sign, digits = m.group(1), m.group(2).replace(",", "")
+        unit = SHORT_UNITS.get((m.group(3) or "").lower()) or (m.group(4) or "").lower()
         if not unit and "$" not in m.group(0) and YEAR_RE.fullmatch(digits):
             continue
         if not unit and MONTH_BEFORE_RE.search(text[:m.start()]):   # the day of a date: "December 31"

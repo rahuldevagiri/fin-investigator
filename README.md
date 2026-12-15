@@ -6,9 +6,8 @@ documents, routes each query to the best retrieval strategy, answers multi-step 
 separates genuine contradictions from period/scope/terminology differences, and verifies its
 own answers against the evidence before showing them.
 
-> Status: **Phase 8 (LLM answers with citations, self-verification with accept / retry / abstain,
-> independent verifier evaluation) complete**.
-> Sections marked *TODO* are filled in by later phases.
+> Status: **Phase 9 (experiments, full evaluation) and the technical report: see
+> [docs/report/report.md](docs/report/report.md).** Items not completed are listed in its Section 11.
 
 ## Requirement mapping (exam brief, Section 4)
 
@@ -193,4 +192,4 @@ docs/         exam brief, viva notes, references, report
 
 Generative AI (Claude Code) was used as a pair programmer. Every significant prompt, generated
 component, verification step and correction is logged in [AI_USAGE_LOG.md](AI_USAGE_LOG.md) and
-summarised in the AI usage declaration (`docs/AI_USAGE_DECLARATION.md`, final phase).
+summarised in the AI usage declaration (Section 13 of [the report](docs/report/report.md)).

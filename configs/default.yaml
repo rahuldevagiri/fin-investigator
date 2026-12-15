@@ -339,3 +339,11 @@ experiments:
     include_extractive: true            # no-LLM floor with the same evidence
     eval_per_category: 3                # eval subset: 3 per answerable category + 2 unanswerable = 20
     eval_unanswerable: 2
+  full_eval:
+    systems:                            # strategy, decomposition, verifier; k = passages (default llm.context_passages)
+      full:             {strategy: router, decompose: true,  verify: true}
+      bm25_rag:         {strategy: bm25,   decompose: false, verify: false, k: 5}
+      dense_rag:        {strategy: dense,  decompose: false, verify: false, k: 5}
+      no_router:        {strategy: hybrid, decompose: true,  verify: true}
+      no_decomposition: {strategy: router, decompose: false, verify: true}
+      no_verifier:      {strategy: router, decompose: true,  verify: false}

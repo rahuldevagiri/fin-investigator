@@ -75,6 +75,7 @@ def answer_rows(fresh: bool) -> None:
     from src.llm.providers import get_provider
     from src.nlu.nli import NLI
     from src.retrieval.search import Retriever
+    from src.verification import verifier as verifier_module
     from src.verification.verifier import verify
 
     done = set()
@@ -90,10 +91,13 @@ def answer_rows(fresh: bool) -> None:
             provider = None if r["model"] == "none" else get_provider("ollama", r["model"])
             if r["model"] != "none" and provider is None:
                 raise RuntimeError("Ollama is not running: start it, then rerun (finished rows are kept)")
+            if provider and not all((r["run"], s, q["id"]) in done for s, qs in sets.items() for q in qs):
+                provider.reset()             # empty Ollama prompt cache: runs of the same model share prompt starts
             for set_name, questions in sets.items():
                 for q in questions:
                     if (r["run"], set_name, q["id"]) in done:
                         continue
+                    verifier_module._NLI_CACHE.clear()   # each answer pays its own NLI time
                     start = time.perf_counter()
                     try:
                         ans = generate(q["query"], retriever, provider, k=r["context"])

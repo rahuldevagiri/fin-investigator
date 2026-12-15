@@ -43,6 +43,10 @@ STEPS = [
     Step("multistep_ablation", ["experiments.multistep_ablation"], note="single-pass vs multi-step"),
     Step("verifier_pairs", ["experiments.verifier_eval", "--set", "eval"], note="verifier P/R/F1"),
     Step("abstention", ["experiments.verifier_eval", "--abstention"], llm=True, note="abstention accuracy"),
+    Step("retrieval_grid", ["experiments.retrieval_grid"], note="embedding / index / chunk size / k (~40 min)"),
+    Step("llm_grid", ["experiments.llm_grid", "--fresh"], llm=True, note="LLM size and context (~50 min)"),
+    Step("full_eval", ["experiments.full_eval", "--fresh"], llm=True,
+         note="full system vs baselines and ablations, 60 questions (~3 h)"),
 ]
 
 

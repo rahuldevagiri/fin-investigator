@@ -14,9 +14,11 @@
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 from src.llm.providers import LLMProvider, LLMResult, get_provider
+from src.reasoning.decompose import Plan
 from src.reasoning.facts import FactAnswer
 from src.reasoning.multistep import MultiStepResult, _label, answer as multistep_answer
 from src.retrieval.search import Hit, Retriever
@@ -131,21 +133,35 @@ def extractive_text(result: MultiStepResult, evidence: list[Evidence]) -> str:
     return " ".join(sentences)
 
 
+def no_decomposition(query: str) -> MultiStepResult:
+    """An empty plan: no sub-questions, no XBRL lookups, no calculations (ablation, Phase 9)."""
+    return MultiStepResult(Plan(query, [], []), [], [], "", [])
+
+
 def generate(query: str, retriever: Retriever, provider: LLMProvider | None | str = "config",
-             k: int | None = None, strategy: str = "router") -> GeneratedAnswer:
+             k: int | None = None, strategy: str = "router", decompose: bool = True,
+             stopwatch=None) -> GeneratedAnswer:
     """Answer `query`. `provider="config"` uses llm.provider from the config; None = extractive.
-    `k` and `strategy` let the verifier ask for a second try with more / other evidence."""
+    `k` and `strategy` let the verifier ask for a second try with more / other evidence.
+    `decompose=False` (ablation and baselines): plain RAG, only the retrieved passages as evidence.
+    `stopwatch` (src.utils.profiling.Stopwatch, optional) times the stages for the evaluation."""
+    def stage(name):
+        return stopwatch.stage(name) if stopwatch else nullcontext()
+
     if provider == "config":
         provider = get_provider()
-    result = multistep_answer(query, retriever.conn, retriever)
+    with stage("decompose_lookup"):           # plan + XBRL numbers + per-sub-question retrieval
+        result = multistep_answer(query, retriever.conn, retriever) if decompose else no_decomposition(query)
     k = k or L["context_passages"]                      # a retry may ask for more passages
-    hits = retriever.search(query, strategy, k=k).hits
+    with stage("retrieve"):
+        hits = retriever.search(query, strategy, k=k).hits
     evidence = collect_evidence(result, hits, k)
     prompt = build_prompt(query, evidence)
     if provider is None:
         return GeneratedAnswer(query, extractive_text(result, evidence), "extractive", evidence, result,
                                prompt=prompt)
-    out = provider.chat(SYSTEM_PROMPT, prompt)
+    with stage("llm"):
+        out = provider.chat(SYSTEM_PROMPT, prompt)
     return GeneratedAnswer(query, out.text, "llm", evidence, result, out, prompt)
 
 

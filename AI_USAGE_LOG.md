@@ -599,3 +599,32 @@ command and review every output, and it writes code only when I ask it to. Rule 
 - **No LLM decomposition** (an optional extra from Phase 7) was built.
 - `seconds_per_pair` in `verifier_eval_dev.json` is 0.0 because the grid had already filled the NLI
   cache; the eval figure (1.23 s per pair) is the real cost.
+
+
+## Phase 9: Experiments, full evaluation and report (2026-12-15)
+
+**What I asked:** run the resource grids, the full evaluation with baselines and ablations, and,
+two hours before the examination, a report draft with what was finished.
+
+**What the AI generated:** `src/utils/profiling.py`, `experiments/hardware.py`, `eval/run_all.py`,
+`experiments/retrieval_grid.py`, `eval/answer_metrics.py`, `experiments/llm_grid.py`,
+`experiments/full_eval.py`, switches in `generate()` / `answer_verified()` (decomposition on/off,
+fixed strategy, stage timing, `OllamaProvider.reset()`), and the draft `docs/report/report.md`.
+
+**How it was verified:** the retrieval grid's base variant reproduced the Phase 5 numbers exactly;
+I reran the whole retrieval grid and the LLM grid myself (recall identical; 3B runs identical,
+0.5B within 0.05); smoke tests on 2 questions before every long run; report numbers copied from
+`results/` files named in each table.
+
+**Corrections and disclosures:**
+- Timing bug: FAISS p50 rounded to whole ms (fixed, rerun).
+- Number parser read "$24,512M" as $24; fixed, verifier pair results unchanged (byte-identical).
+- NLI crashed on claims longer than 256 tokens (from small LLMs); now both sides are truncated.
+- LLM grid CSV columns shifted for rows with fewer fields; fixed, grid restarted from scratch.
+- Ollama prompt cache and the verifier's NLI cache distorted latency comparisons between runs;
+  fixed for the full evaluation (model unloaded before each system, NLI cache cleared per question).
+  The LLM grid latencies are affected and are not used as comparisons in the report.
+- The first full evaluation run was killed (exit code 4, probably out of memory; 2 questions had
+  PyTorch out-of-memory errors) and resumed from its saved rows.
+- Not completed before the deadline: answer-level router and decomposition ablations, LLM grid rerun.
+- **[Student]** _(your own check of the report, in your words)_

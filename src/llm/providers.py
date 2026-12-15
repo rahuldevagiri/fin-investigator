@@ -71,6 +71,17 @@ class OllamaProvider(LLMProvider):
                          data.get("eval_duration", 0) / 1e9)       # Ollama reports nanoseconds
 
 
+    def reset(self) -> None:
+        """Unload the model and load it again with a tiny prompt. Ollama caches recent prompts, so a
+        prompt it has seen before is read in 2 s instead of 8 s; for fair latency measurements each
+        system/run starts with an empty cache. The warm-up keeps the model load time (several
+        seconds) out of the first question's time."""
+        base = L["ollama_base_url"].rstrip("/")
+        requests.post(f"{base}/api/generate", json={"model": self.model, "keep_alive": 0},
+                      timeout=L["timeout_seconds"]).raise_for_status()
+        self.chat("Reply with OK.", "OK?")
+
+
 class OpenAICompatibleProvider(LLMProvider):
     name = "openai_compatible"
 

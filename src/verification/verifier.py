@@ -21,6 +21,7 @@ The answer is NOT checked by asking the LLM whether it is right. Instead:
 from __future__ import annotations
 
 import re
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 from src.llm.generate import INSUFFICIENT, Evidence, GeneratedAnswer, generate
@@ -423,16 +424,24 @@ def shown_text(v: Verification) -> str:
 
 
 def answer_verified(query: str, retriever: Retriever, nli: NLI,
-                    provider: LLMProvider | None | str = "config") -> FinalAnswer:
-    """Generate, verify, and retry with more / other evidence until the answer passes."""
-    attempts = [verify(generate(query, retriever, provider), nli, retriever.conn)]
+                    provider: LLMProvider | None | str = "config", strategy: str = "router",
+                    decompose: bool = True, stopwatch=None) -> FinalAnswer:
+    """Generate, verify, and retry with more / other evidence until the answer passes.
+    `strategy` other than "router" (ablation "router off") is used for every attempt, retries too;
+    `decompose=False` is the ablation "decomposition off". `stopwatch` times the stages (Phase 9)."""
+    def attempt(**kwargs) -> Verification:
+        answer = generate(query, retriever, provider, decompose=decompose, stopwatch=stopwatch, **kwargs)
+        with stopwatch.stage("verify") if stopwatch else nullcontext():
+            return verify(answer, nli, retriever.conn)
+
+    attempts = [attempt(strategy=strategy)]
     for retry in V["retries"][:V["max_retries"]]:
         if attempts[-1].passed:
             break
+        retry_strategy = retry["strategy"] if strategy == "router" else strategy
         log.info("verification failed (supported %.2f, coverage %.2f): retry with k=%s, %s",
-                 attempts[-1].supported_share, attempts[-1].coverage, retry["k"], retry["strategy"])
-        attempts.append(verify(generate(query, retriever, provider, k=retry["k"], strategy=retry["strategy"]),
-                               nli, retriever.conn))
+                 attempts[-1].supported_share, attempts[-1].coverage, retry["k"], retry_strategy)
+        attempts.append(attempt(k=retry["k"], strategy=retry_strategy))
     best = max(attempts, key=lambda v: (v.passed, v.supported_share, v.coverage))
     if best.passed:
         return FinalAnswer(query, "accept", shown_text(best), attempts, best)

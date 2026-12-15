@@ -626,5 +626,7 @@ I reran the whole retrieval grid and the LLM grid myself (recall identical; 3B r
   The LLM grid latencies are affected and are not used as comparisons in the report.
 - The first full evaluation run was killed (exit code 4, probably out of memory; 2 questions had
   PyTorch out-of-memory errors) and resumed from its saved rows.
-- Not completed before the deadline: answer-level router and decomposition ablations, LLM grid rerun.
+- The answer-level router ablation (`no_router`) completed for all 60 questions and is in the
+  report. Not completed: the answer-level no-decomposition (6 of 60) and no-verifier (0 of 60) runs,
+  stopped to free memory for the demonstration, and the LLM grid rerun.
 - **[Student]** _(your own check of the report, in your words)_

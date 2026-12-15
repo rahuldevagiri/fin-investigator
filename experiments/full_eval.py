@@ -170,6 +170,8 @@ def plot(overall: pd.DataFrame) -> None:
     import matplotlib.pyplot as plt
 
     metrics = ["numeric_recall", "token_f1", "faithfulness", "citation_recall"]
+    # plot only systems that answered every question; a partial run (e.g. 6 of 60) is not comparable
+    overall = overall[overall["n"] == overall["n"].max()]
     fig, ax = plt.subplots(figsize=(10, 4))
     width = 0.8 / len(overall)
     for i, (_, r) in enumerate(overall.iterrows()):

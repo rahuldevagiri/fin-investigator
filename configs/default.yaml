@@ -317,3 +317,16 @@ verification:
   retries:                      # what a retry changes: more passages, then another retriever
     - {k: 10, strategy: router}
     - {k: 10, strategy: hybrid}
+
+# ---------------------------------------------------------------- (P9)
+experiments:
+  retrieval_grid:
+    work_dir: data/processed/grid       # gitignored: one config, database and index per variant
+    strategies: [bm25, dense, hybrid, router]
+    chunk_sizes: [256, 512, 1024]       # tokens of the embedding model's tokenizer
+    overlap_divisor: 8                  # overlap = chunk size / 8 (64 for 512, as in the base config)
+    faiss_timing_repeats: 200           # index searches timed alone (without embedding the query)
+    embedding_models:
+      - {label: bge-small, name: BAAI/bge-small-en-v1.5,
+         query_prefix: "Represent this sentence for searching relevant passages: "}
+      - {label: minilm, name: sentence-transformers/all-MiniLM-L6-v2, query_prefix: ""}

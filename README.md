@@ -9,6 +9,89 @@ own answers against the evidence before showing them.
 > Status: **Phase 9 (experiments, full evaluation) and the technical report: see
 > [docs/report/report.md](docs/report/report.md).** Items not completed are listed in its Section 11.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph OFF["Offline: build the index (python -m scripts.build_index)"]
+        RAW["SEC EDGAR files<br/>10-K, 10-Q, 8-K (HTML/TXT/PDF)<br/>XBRL company facts (JSON)"]
+        ING["Ingest<br/>loaders, section splitter,<br/>table rows flattened"]
+        CH["Chunker<br/>512 tokens, 64 overlap"]
+        DD["MinHash / LSH<br/>near-duplicate linking (from scratch)"]
+        EX["Doc-type classifier,<br/>NER + relation rules"]
+        RAW --> ING --> CH --> DD
+        CH --> EX
+        DB[("SQLite<br/>documents, chunks, entities,<br/>relations, XBRL facts")]
+        BM["BM25 index<br/>(from scratch)"]
+        FA["Dense index<br/>bge-small + FAISS flat"]
+        GR["Entity graph"]
+        DD --> DB
+        EX --> DB
+        RAW -- "XBRL facts" --> DB
+        DB --> BM
+        DB --> FA
+        DB --> GR
+    end
+
+    subgraph ON["Online: answer a question (Streamlit app)"]
+        Q["User question"]
+        RT["Router<br/>rules or DistilBERT intent:<br/>weights, company filter, period boost"]
+        DEC["Decomposition<br/>sub-questions + exact XBRL lookup"]
+        RRF["Reciprocal Rank Fusion<br/>(from scratch)"]
+        EV["Numbered evidence<br/>+ Python arithmetic"]
+        LLM["Answer generation<br/>qwen2.5:3b via Ollama<br/>or extractive (no LLM)"]
+        VER["Verifier<br/>citations, numbers (row + XBRL),<br/>NLI entailment, coverage"]
+        DECI{"Decision"}
+        OUT["Answer with sources:<br/>accept / partial / abstain"]
+        CON["Contradiction checks<br/>period, entity, scope, terminology,<br/>units, restatement, genuine"]
+        REP["Investigation report<br/>facts, conflicts, inferences,<br/>missing info, uncertainty"]
+        Q --> RT --> RRF
+        Q --> DEC --> RRF
+        RRF --> EV --> LLM --> VER --> DECI
+        DECI -- "retry: k=10, other strategy" --> RRF
+        DECI --> OUT
+        EV --> CON --> REP
+    end
+
+    BM --> RRF
+    FA --> RRF
+    GR --> RRF
+    DB -- "XBRL facts" --> DEC
+    DB -- "XBRL facts" --> VER
+```
+
+**Path of a question, step by step**
+
+1. **Router** reads the question (numbers and line items, "why/how", relationship words, company,
+   fiscal period) and sets the fusion weights, a company filter and a boost for the asked period.
+2. **Decomposition** splits multi-hop questions (company x metric x period) into sub-questions; each
+   gets an exact XBRL value and its own retrieval. All arithmetic is done in Python.
+3. **Retrieval**: BM25, dense (bge-small + FAISS) and the entity graph each return candidates;
+   **RRF** fuses their ranks: score(d) = sum of w / (60 + rank).
+4. **Generation**: the LLM gets 5 numbered passages and must cite one in every sentence, copy
+   numbers exactly and say INSUFFICIENT EVIDENCE when the passages do not answer.
+5. **Verifier** checks every sentence: citation exists; every number is in the cited evidence on a
+   matching row and equals the XBRL fact; the NLI model (DeBERTa) entails it; every sub-question is
+   covered. It accepts, retries with more or other evidence (at most 2 times), shows only the
+   supported claims (partial) or abstains.
+6. **Contradiction checks** compare structured claims from different filings and explain each
+   difference (other period, segment vs company, GAAP vs non-GAAP, wording, rounding, restatement)
+   before calling anything a genuine contradiction.
+
+| Layer | Code | Storage / model |
+|---|---|---|
+| Ingest + chunking + dedup | `src/ingest/` | files on disk, SQLite |
+| Indexes | `src/retrieval/bm25.py`, `dense.py`, `graph.py` | BM25 in memory, FAISS, SQLite |
+| Router + fusion | `src/retrieval/router.py`, `fusion.py`, `search.py` | rules, DistilBERT (`src/nlu/`) |
+| Multi-step reasoning | `src/reasoning/decompose.py`, `multistep.py` | XBRL facts in SQLite |
+| Contradictions + report | `src/reasoning/claims.py`, `contradictions.py`, `report.py` | NLI cross-encoder |
+| Generation | `src/llm/generate.py`, `providers.py` | Ollama qwen2.5:3b, or extractive |
+| Verification | `src/verification/verifier.py` | NLI cross-encoder, XBRL facts |
+| UI | `app/` | Streamlit |
+| Settings | `configs/default.yaml` | every threshold and parameter |
+
+Full design rationale and results: [docs/report/report.md](docs/report/report.md).
+
 ## Requirement mapping (exam brief, Section 4)
 
 | Req. | What the brief asks | Where it lives |
